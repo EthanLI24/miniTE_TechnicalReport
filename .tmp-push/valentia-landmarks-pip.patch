@@ -1,6 +1,6 @@
-From ba2d2efaad7f1e80cdfda8b737bc7e61d081c97e Mon Sep 17 00:00:00 2001
+From 90599e73d9d0fae34fd667b2b0d0542338e44ee8 Mon Sep 17 00:00:00 2001
 From: Cursor Agent <cursoragent@cursor.com>
-Date: Sat, 28 Nov 2026 19:41:31 +0000
+Date: Sat, 28 Nov 2026 19:41:40 +0000
 Subject: [PATCH] World landmarks tertiary roof/flag pip densify
 
 Hand-place neighbor-above roof pip on overworld icons; full ROM
@@ -99,7 +99,7 @@ index 7413ce0..a688226 100644
  
  
 diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
-index 0727f36..5ebc555 100644
+index 7d904e4..8866914 100644
 --- a/scripts/verify-systems.mjs
 +++ b/scripts/verify-systems.mjs
 @@ -2320,6 +2320,15 @@ mustInclude(
