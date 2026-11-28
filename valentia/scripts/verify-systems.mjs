@@ -1623,6 +1623,7 @@ for (const art of [
   "public/art/world-landmarks.png",
   "public/art/world-map.png",
   "public/art/map-cursor.png",
+  "public/art/cmd-cursor.png",
   "public/art/arrow-fx.png",
 ]) {
   if (!existsSync(join(root, art))) {
@@ -1630,7 +1631,7 @@ for (const art of [
     process.exit(1);
   }
 }
-console.log("OK art-atlases", 18);
+console.log("OK art-atlases", 19);
 mustInclude(
   "scripts/build-slash-fx.py",
   ["bank002", "MELEE", "BOW", "SPARK", "bank007", "ROWS = 3", "FRAMES = 4"],
@@ -1754,14 +1755,38 @@ mustInclude(
   "scripts/build-battler-atlases.py",
   [
     "BANK03",
+    "BANK04",
     "BANK05",
     '"cavalier": ("bank003"',
     '"paladin": ("bank003"',
     '"gold_knight": ("bank003"',
+    '"mage": ("bank004"',
+    '"pegasus_knight": ("bank004"',
     '"revenant": ("bank005"',
     '"bonewalker": ("bank005"',
   ],
-  "battler-bank003-005-strikes",
+  "battler-bank003-004-005-strikes",
+);
+mustInclude(
+  "scripts/build-cmd-cursor.py",
+  ["bank000", "PALETTE_TILE", "cmd-cursor.png", "caret"],
+  "cmd-cursor-bank000-build",
+);
+mustInclude(
+  "src/components/BattleView.css",
+  [
+    "battle__cmd-title",
+    "#000068",
+    'url("/art/cmd-cursor.png")',
+    "cmd-caret-blink",
+    "flex-direction: column",
+  ],
+  "nes-cmd-window-css",
+);
+mustInclude(
+  "src/components/BattleView.tsx",
+  ["NesHeart", "battle__cmd-title", "unit-card__slash", "NesDigits"],
+  "nes-cmd-unit-card",
 );
 mustInclude(
   "src/data/portraits.ts",

@@ -211,31 +211,86 @@
 
 .battle__cmd-strip {
   position: absolute;
-  left: 50%;
+  right: 0.45rem;
   bottom: 3.1rem;
-  transform: translateX(-50%);
+  left: auto;
+  transform: none;
   z-index: 9;
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.3rem;
-  max-width: min(92%, 360px);
-  padding: 0.4rem 0.5rem;
-  background: var(--nes-blue);
-  border: 3px solid var(--nes-ink);
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.15rem;
+  min-width: min(42%, 168px);
+  max-width: min(52%, 200px);
+  padding: 0.35rem 0.4rem 0.4rem;
+  background: #000068;
+  border: 3px solid #f8f8f8;
   box-shadow: 3px 3px 0 #000;
   font-family: "Press Start 2P", "Schibsted Grotesk", monospace;
 }
 
+.battle__cmd-title {
+  margin: 0 0 0.2rem;
+  padding: 0 0.15rem 0.15rem;
+  font-family: inherit;
+  font-size: 0.45rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  color: #f8d030;
+  border-bottom: 1px solid rgba(248, 248, 248, 0.25);
+}
+
 .battle__cmd-strip .battle__btn {
+  position: relative;
   font-family: inherit;
   font-size: 0.48rem;
   letter-spacing: 0.04em;
-  padding: 0.35rem 0.45rem;
+  padding: 0.35rem 0.45rem 0.35rem 1.55rem;
+  text-align: left;
+  background: #000068;
+  border-color: transparent;
+}
+
+.battle__cmd-strip .battle__btn::before {
+  content: "";
+  position: absolute;
+  left: 0.35rem;
+  top: 50%;
+  width: 12px;
+  height: 24px;
+  margin-top: -12px;
+  opacity: 0;
+  pointer-events: none;
+  image-rendering: pixelated;
+  background-image: url("/art/cmd-cursor.png");
+  background-repeat: no-repeat;
+  background-size: 100% 200%;
+  animation: cmd-caret-blink 0.45s steps(2) infinite;
+}
+
+.battle__cmd-strip .battle__btn:not(:disabled):hover::before,
+.battle__cmd-strip .battle__btn:not(:disabled):focus-visible::before {
+  opacity: 1;
+}
+
+.battle__cmd-strip .battle__btn:hover:not(:disabled),
+.battle__cmd-strip .battle__btn:focus-visible:not(:disabled) {
+  background: #000080;
+  border-color: #f8f8f8;
+  color: #f8f8f8;
 }
 
 .battle__cmd-strip .battle__btn:disabled {
   opacity: 0.35;
+}
+
+@keyframes cmd-caret-blink {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 0 100%;
+  }
 }
 
 .battle__side {
@@ -829,8 +884,19 @@
 }
 
 .unit-card__hp {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem;
   margin: 0.35rem 0 0.6rem;
   font-size: 0.9rem;
+}
+
+.unit-card__slash {
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.55rem;
+  color: #a8a8d8;
+  padding: 0 0.1rem;
 }
 
 .unit-card__wpn {

@@ -66,7 +66,7 @@ import {
   ForecastStrip,
   LevelUpPanel,
 } from "./CombatHud";
-import { NesDigits } from "./NesHudGlyphs";
+import { NesDigits, NesHeart } from "./NesHudGlyphs";
 import { SlashFx } from "./SlashFx";
 import { Portrait } from "./Portrait";
 import { SpellFx } from "./SpellFx";
@@ -1348,6 +1348,7 @@ export function BattleView({
 
         {mode.kind === "moved" && (
           <div className="battle__cmd-strip" role="menu" aria-label="指令">
+            <p className="battle__cmd-title">指令</p>
             <button
               type="button"
               className="battle__btn"
@@ -2047,12 +2048,22 @@ function UnitCard({ unit }: { unit: BattleUnit }) {
             {unit.name}
             <span>
               {cls?.name}
-              {unit.level != null ? ` · Lv.${unit.level}` : ""}
+              {unit.level != null ? (
+                <>
+                  {" · Lv."}
+                  <NesDigits value={unit.level} scale={2} />
+                </>
+              ) : (
+                ""
+              )}
               {unit.boss ? " · 首领" : ""}
             </span>
           </p>
           <p className="unit-card__hp">
-            HP {unit.hp}/{unit.maxHp}
+            <NesHeart scale={2} />
+            <NesDigits value={unit.hp} scale={2} />
+            <span className="unit-card__slash">/</span>
+            <NesDigits value={unit.maxHp} scale={2} />
             <span className="unit-card__wpn"> · {equippedWeapon(unit).name}</span>
           </p>
         </div>

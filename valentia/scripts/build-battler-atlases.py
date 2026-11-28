@@ -20,6 +20,7 @@ BANK02 = ROOT / "public/art/chr/bank002.png"
 BANK00 = ROOT / "public/art/chr/bank000.png"
 BANK06 = ROOT / "public/art/chr/bank006.png"
 BANK03 = ROOT / "public/art/chr/bank003.png"
+BANK04 = ROOT / "public/art/chr/bank004.png"
 BANK05 = ROOT / "public/art/chr/bank005.png"
 BANK07 = ROOT / "public/art/chr/bank007.png"
 
@@ -89,19 +90,20 @@ STRIKE_FRAMES: dict[str, StrikeSeq] = {
     "sniper": ("bank006", (2, 6), (3, 6), (4, 6), (3, 6)),
     "bow_knight": ("bank001", (4, 6), (5, 6), (6, 6), (5, 6)),
     # Mage cast vs dread slash — no longer shared
-    "mage": ("bank001", (0, 8), (1, 8), (2, 8), (1, 8)),
-    "sage": ("bank001", (2, 8), (3, 8), (4, 8), (3, 8)),
-    "witch": ("bank001", (0, 8), (2, 8), (4, 8), (2, 8)),
-    "cantor": ("bank001", (2, 8), (4, 8), (6, 8), (4, 8)),
+    "mage": ("bank004", (3, 6), (4, 6), (3, 7), (4, 7)),
+    "sage": ("bank004", (3, 6), (4, 6), (3, 7), (4, 7)),
+    "witch": ("bank004", (3, 6), (4, 6), (3, 7), (4, 7)),
+    "cantor": ("bank004", (3, 6), (4, 6), (3, 7), (4, 7)),
+    "arcanist": ("bank004", (3, 6), (4, 6), (3, 7), (4, 7)),
     "cleric": ("bank002", (3, 2), (4, 2), (5, 2), (4, 2)),
     "saint": ("bank002", (3, 2), (4, 2), (6, 2), (4, 2)),
     "priestess": ("bank002", (5, 2), (6, 2), (4, 2), (6, 2)),
     "princess": ("bank002", (6, 2), (5, 2), (3, 2), (5, 2)),
     "villager": ("bank001", (0, 0), (0, 0), (1, 0), (0, 0)),
-    "pegasus_knight": ("bank001", (0, 10), (1, 10), (2, 10), (1, 10)),
-    "falcon_knight": ("bank001", (2, 10), (3, 10), (4, 10), (3, 10)),
-    "gargoyle": ("bank001", (0, 10), (2, 10), (4, 10), (2, 10)),
-    "deathgoyle": ("bank001", (2, 10), (4, 10), (6, 10), (4, 10)),
+    "pegasus_knight": ("bank004", (0, 0), (1, 0), (0, 1), (1, 1)),
+    "falcon_knight": ("bank004", (0, 0), (1, 0), (0, 1), (1, 1)),
+    "gargoyle": ("bank004", (0, 0), (1, 0), (0, 1), (1, 1)),
+    "deathgoyle": ("bank004", (0, 0), (1, 0), (0, 1), (1, 1)),
     "necrodragon": ("bank001", (0, 12), (1, 12), (2, 12), (1, 12)),
     "mogall": ("bank001", (4, 12), (5, 12), (6, 12), (5, 12)),
     "beast": ("bank001", (0, 12), (2, 12), (4, 12), (2, 12)),
@@ -191,6 +193,7 @@ def build(rgb: tuple[int, int, int]) -> Image.Image:
         "bank001": Image.open(BANK01).convert("RGBA") if BANK01.exists() else None,
         "bank002": Image.open(BANK02).convert("RGBA") if BANK02.exists() else None,
         "bank003": Image.open(BANK03).convert("RGBA") if BANK03.exists() else None,
+        "bank004": Image.open(BANK04).convert("RGBA") if BANK04.exists() else None,
         "bank005": Image.open(BANK05).convert("RGBA") if BANK05.exists() else None,
         "bank006": Image.open(BANK06).convert("RGBA") if BANK06.exists() else None,
         "bank007": Image.open(BANK07).convert("RGBA") if BANK07.exists() else None,
@@ -265,6 +268,8 @@ def main() -> None:
         BANK06.exists(),
         "bank003",
         BANK03.exists(),
+        "bank004",
+        BANK04.exists(),
         "bank005",
         BANK05.exists(),
         "bank007",
