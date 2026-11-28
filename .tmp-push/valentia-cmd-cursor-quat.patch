@@ -1,0 +1,62 @@
+From 3d909a21644d31d38cd2d91c9d76c92551f14fc6 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 19:56:44 +0000
+Subject: [PATCH] Cmd-cursor quaternary tip pip densify
+
+---
+ scripts/build-cmd-cursor.py | 6 ++++++
+ scripts/verify-systems.mjs  | 3 +++
+ 2 files changed, 9 insertions(+)
+
+diff --git a/scripts/build-cmd-cursor.py b/scripts/build-cmd-cursor.py
+index 266b7b5..bb9aa0e 100644
+--- a/scripts/build-cmd-cursor.py
++++ b/scripts/build-cmd-cursor.py
+@@ -17,6 +17,8 @@ CARET_SRC = (3, 12)
+ CARET_OVERLAY = (4, 12)
+ # Tertiary caret edge pip — hand-placed; full ROM UI OAM still WEAK
+ CARET_PIP = (5, 12)
++# Quaternary caret tip pip — denser blink OAM (full ROM UI tables still WEAK)
++CARET_QUAT = (6, 12)
+ 
+ 
+ def tile8(im: Image.Image, tx: int, ty: int) -> Image.Image:
+@@ -76,10 +78,13 @@ def main() -> None:
+     caret_on = colorize_caret(tile8(bank000, *CARET_SRC), dark, mid, hi)
+     tip = colorize_caret(tile8(bank000, *CARET_OVERLAY), dark, mid, hi)
+     pip = colorize_caret(tile8(bank000, *CARET_PIP), dark, mid, hi)
++    quat = colorize_caret(tile8(bank000, *CARET_QUAT), dark, mid, hi)
+     composed = caret_on.copy()
+     composed.paste(tip, (0, 0), tip)
+     # Dense tertiary caret edge pip (brightens ▶ blink)
+     composed.paste(pip, (1, 0), pip)
++    # Quaternary caret tip pip under edge
++    composed.paste(quat, (0, 2), quat)
+     caret_off = Image.new("RGBA", (TILE, TILE), (0, 0, 0, 0))
+     # 2-frame vertical atlas for cmd-caret-blink (on / off)
+     atlas = Image.new("RGBA", (CELL, CELL * 2), (0, 0, 0, 0))
+@@ -96,6 +101,7 @@ def main() -> None:
+         "caret",
+         "dense-overlay=True",
+         "tertiary-pip=True",
++        "quaternary-tip-pip=True",
+         "frames=2",
+     )
+ 
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index c15d88c..cc7fba5 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -2298,6 +2298,9 @@ mustInclude(
+     "CARET_PIP",
+     "tertiary-pip=True",
+     "Dense tertiary caret edge pip",
++    "CARET_QUAT",
++    "Quaternary caret tip pip under edge",
++    "quaternary-tip-pip=True",
+   ],
+   "cmd-cursor-tertiary-pip",
+ );
+-- 
+2.43.0
+
