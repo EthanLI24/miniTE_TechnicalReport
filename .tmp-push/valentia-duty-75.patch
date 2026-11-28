@@ -1,0 +1,96 @@
+From 1cf4bc0be59c0330f1c75e06aa859122d24b00ad Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 19:47:07 +0000
+Subject: [PATCH] =?UTF-8?q?Pulse=20duty=20cycle=2075%=20($4000=20bits=206?=
+ =?UTF-8?q?=E2=80=937)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Complete the 2A03 four-duty set; map/title/ending leads can use
+0.75. Still WEAK vs authentic NSF dumps.
+---
+ scripts/verify-systems.mjs | 11 ++++++++++-
+ src/engine/sfx.ts          | 22 ++++++++++++++--------
+ 2 files changed, 24 insertions(+), 9 deletions(-)
+
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index b77458c..26efb4d 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -627,9 +627,18 @@ mustInclude(
+ );
+ mustInclude(
+   "src/engine/sfx.ts",
+-  ["PeriodicWave", "0.125", "0.25", "0.5", "setPeriodicWave", "leadDuty"],
++  ["PeriodicWave", "0.125", "0.25", "0.5", "0.75", "setPeriodicWave", "leadDuty"],
+   "nes-2a03-duty-pulse",
+ );
++mustInclude(
++  "src/engine/sfx.ts",
++  [
++    "$4000 bits 6–7",
++    "12.5% → 25% → 50% → 75%",
++    "0.75",
++  ],
++  "nes-2a03-duty-75",
++);
+ mustInclude(
+   "scripts/build-world-landmarks.py",
+   ["CELL * 2", "len(PICKS) * CELL * 2"],
+diff --git a/src/engine/sfx.ts b/src/engine/sfx.ts
+index c73f690..ae16f21 100644
+--- a/src/engine/sfx.ts
++++ b/src/engine/sfx.ts
+@@ -26,8 +26,8 @@ let bgmTimer: number | null = null;
+ let bgmKind: BgmKind = "none";
+ let bgmStep = 0;
+ 
+-/** NES 2A03 pulse duty cycles: 12.5% / 25% / 50%. */
+-type DutyCycle = 0.125 | 0.25 | 0.5;
++/** NES 2A03 pulse duty cycles: 12.5% / 25% / 50% / 75% ($4000 bits 6–7). */
++type DutyCycle = 0.125 | 0.25 | 0.5 | 0.75;
+ const dutyWaves = new Map<DutyCycle, PeriodicWave>();
+ 
+ function periodicDuty(ac: AudioContext, duty: DutyCycle): PeriodicWave {
+@@ -848,17 +848,17 @@ function tickBgm() {
+           : bgmKind === "title"
+             ? 0.14
+             : 0.145;
+-  // Lead pulse duty sweeps 12.5% → 25% → 50% like Gaiden phrase accents.
++  // Lead pulse duty sweeps 12.5% → 25% → 50% → 75% like Gaiden phrase accents.
+   const leadDuty: DutyCycle =
+     bgmKind === "battle"
+       ? ([0.125, 0.25, 0.125, 0.5] as const)[bgmStep % 4]!
+       : bgmKind === "map"
+-        ? ([0.125, 0.25, 0.5, 0.25] as const)[bgmStep % 4]!
++        ? ([0.125, 0.25, 0.5, 0.75] as const)[bgmStep % 4]!
+         : bgmKind === "title"
+-          ? ([0.25, 0.125, 0.5, 0.25] as const)[bgmStep % 4]!
++          ? ([0.25, 0.125, 0.5, 0.75] as const)[bgmStep % 4]!
+           : bgmKind === "ending"
+-            ? ([0.5, 0.25, 0.5, 0.125] as const)[bgmStep % 4]!
+-            : ([0.125, 0.25, 0.125, 0.25] as const)[bgmStep % 4]!;
++            ? ([0.5, 0.75, 0.5, 0.125] as const)[bgmStep % 4]!
++            : ([0.125, 0.25, 0.75, 0.25] as const)[bgmStep % 4]!;
+   if (freq > 0) {
+     // Battle lead: short down-sweep + decay; map/title: decay; ending: sustain
+     // lengthIndex picks NES length-counter table entries for note cutoffs
+@@ -892,7 +892,13 @@ function tickBgm() {
+   }
+   // Second pulse channel — harmony uses the complementary duty.
+   const harmDuty: DutyCycle =
+-    leadDuty === 0.125 ? 0.25 : leadDuty === 0.25 ? 0.5 : 0.125;
++    leadDuty === 0.125
++      ? 0.25
++      : leadDuty === 0.25
++        ? 0.5
++        : leadDuty === 0.5
++          ? 0.75
++          : 0.125;
+   if (bgmStep % 2 === 0 && harmFreq > 0) {
+     pulse(harmFreq, dur * 0.85, gain * 0.45, harmDuty, {
+       envelope: "decay",
+-- 
+2.43.0
+
