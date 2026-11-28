@@ -1,0 +1,113 @@
+From f4ab8e1adc6a6d82636f301518e741dceb5eb484 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 20:12:46 +0000
+Subject: [PATCH] APU DMC $4013 sample-length register
+
+Wire nesDmcSampleBytes((N+1)*16) into DmcOpts; map/title/dungeon
+kicks set sampleLength. Full NSF/ROM sample banks still WEAK.
+---
+ scripts/verify-systems.mjs |  4 ++++
+ src/engine/sfx.ts          | 47 ++++++++++++++++++++++++++++++++------
+ 2 files changed, 44 insertions(+), 7 deletions(-)
+
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index bd0e635..9633b25 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -2107,6 +2107,10 @@ mustInclude(
+     "$4010 bit 6",
+     "IRQ path: hold silence",
+     "Still WEAK vs authentic Gaiden NSF",
++    "nesDmcSampleBytes",
++    "$4013 sample length",
++    "(N + 1) × 16",
++    "sampleLength: 1",
+   ],
+   "nes-2a03-dmc-loop-irq",
+ );
+diff --git a/src/engine/sfx.ts b/src/engine/sfx.ts
+index 8186447..5fdc22d 100644
+--- a/src/engine/sfx.ts
++++ b/src/engine/sfx.ts
+@@ -612,8 +612,23 @@ type DmcOpts = {
+   loop?: boolean;
+   /** $4010 bit 7 — when loop is clear, IRQ silences after one shot (default) */
+   irq?: boolean;
++  /**
++   * $4013 sample length register (0–255). Hardware bytes = (N + 1) × 16.
++   * When unset, derive a length from `dur` so one-shots still fit the buffer.
++   * Still WEAK vs authentic NSF sample banks ($4012 address unused).
++   */
++  sampleLength?: number;
+ };
+ 
++/**
++ * Map $4013 sample-length register → byte count ((N + 1) × 16).
++ * Full ROM/NSF sample payloads remain WEAK.
++ */
++export function nesDmcSampleBytes(lengthReg: number): number {
++  const n = Math.max(0, Math.min(255, lengthReg | 0));
++  return (n + 1) * 16;
++}
++
+ function dmcKick(
+   dur = 0.09,
+   gain = 0.028,
+@@ -638,8 +653,11 @@ function dmcKick(
+   const clocksPerSample = dmcHz / ac.sampleRate;
+   let level = 64; // mid 7-bit counter
+   let clockAcc = 0;
+-  // Fake sample byte length (~$4013): one-shot window before loop restart
+-  const sampleBytes = Math.max(1, Math.floor(dur * dmcHz / 8));
++  // $4013 sample length — (N+1)*16 bytes; fallback matches prior dur-derived window
++  const sampleBytes =
++    opts.sampleLength != null
++      ? nesDmcSampleBytes(opts.sampleLength)
++      : Math.max(1, Math.floor((dur * dmcHz) / 8));
+   let bytesLeft = sampleBytes;
+   for (let i = 0; i < len; i++) {
+     if (bytesLeft <= 0) {
+@@ -961,11 +979,21 @@ function tickBgm() {
+     });
+   }
+   if (bgmKind === "map" && bgmStep % 8 === 0) {
+-    // Soft DMC footfall — one-shot IRQ silence (loop clear)
+-    dmcKick(0.06, 0.012, { rateIndex: 10, loop: false, irq: true });
++    // Soft DMC footfall — $4013 length ≈ 1 (32 bytes) one-shot IRQ silence
++    dmcKick(0.06, 0.012, {
++      rateIndex: 10,
++      loop: false,
++      irq: true,
++      sampleLength: 1,
++    });
+   }
+   if (bgmKind === "title" && bgmStep % 16 === 0) {
+-    dmcKick(0.07, 0.014, { rateIndex: 11, loop: false, irq: true });
++    dmcKick(0.07, 0.014, {
++      rateIndex: 11,
++      loop: false,
++      irq: true,
++      sampleLength: 2,
++    });
+   }
+   if (bgmKind === "dungeon" && bgmStep % 8 === 0) {
+     // $400C bit 5 halt — sustained dungeon rumble bed
+@@ -975,8 +1003,13 @@ function tickBgm() {
+       lengthIndex: 16,
+       lengthHalt: true,
+     });
+-    // Dungeon rumble uses loop bit for a short sustained DMC bed
+-    dmcKick(0.1, 0.016, { rateIndex: 9, loop: true, irq: false });
++    // Dungeon rumble uses loop bit + $4013 length for a short sustained DMC bed
++    dmcKick(0.1, 0.016, {
++      rateIndex: 9,
++      loop: true,
++      irq: false,
++      sampleLength: 4,
++    });
+   }
+   if (bgmKind === "ending" && bgmStep % 16 === 8) {
+     noiseBurst(0.05, 0.008, 1800, "long", { nesPeriod: 6 });
+-- 
+2.43.0
+
