@@ -1,0 +1,83 @@
+From c4e04c0ab8f8d5a4972a50c5808c8b5f3b042b37 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 21:04:11 +0000
+Subject: [PATCH] APU triangle $4008 + noise $400C control register decode
+
+---
+ scripts/verify-systems.mjs | 14 ++++++++++++++
+ src/engine/sfx.ts          | 34 ++++++++++++++++++++++++++++++++++
+ 2 files changed, 48 insertions(+)
+
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 333a4a7..53076cd 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -1957,6 +1957,20 @@ mustInclude(
+   ],
+   "nes-2a03-triangle-linear-counter",
+ );
++mustInclude(
++  "src/engine/sfx.ts",
++  [
++    "nesTriangleWrite4008",
++    "nesNoiseWrite400C",
++    "$4008 triangle linear-counter",
++    "linearControl: (v & 0x80) !== 0",
++    "reload: v & 0x7f",
++    "$400C noise control",
++    "lengthHalt: (v & 0x20) !== 0",
++  ],
++  "nes-2a03-triangle-noise-control-regs",
++);
++
+ mustInclude(
+   "src/engine/sfx.ts",
+   [
+diff --git a/src/engine/sfx.ts b/src/engine/sfx.ts
+index 64ac144..23887b4 100644
+--- a/src/engine/sfx.ts
++++ b/src/engine/sfx.ts
+@@ -123,6 +123,40 @@ export function triangleLinearSeconds(
+   return value / NES_FRAME_SEQUENCER_HZ;
+ }
+ 
++/**
++ * Decode a $4008 triangle linear-counter write.
++ * Bit 7 = linear control / halt; bits 0–6 = 7-bit reload value.
++ * Still WEAK vs authentic NSF linear tables.
++ */
++export function nesTriangleWrite4008(reg: number): {
++  linearControl: boolean;
++  reload: number;
++} {
++  const v = reg & 0xff;
++  return {
++    linearControl: (v & 0x80) !== 0,
++    reload: v & 0x7f,
++  };
++}
++
++/**
++ * Decode a $400C noise control write.
++ * Bit 5 = length halt / envelope loop, bit 4 = constant volume,
++ * bits 0–3 = volume / envelope period. Still WEAK vs authentic NSF.
++ */
++export function nesNoiseWrite400C(reg: number): {
++  lengthHalt: boolean;
++  constantVolume: boolean;
++  volume: number;
++} {
++  const v = reg & 0xff;
++  return {
++    lengthHalt: (v & 0x20) !== 0,
++    constantVolume: (v & 0x10) !== 0,
++    volume: v & 0x0f,
++  };
++}
++
+ /**
+  * Hardware triangle is gated by BOTH the linear counter and the length counter
+  * (whichever expires first silences the channel). Length uses the shared
+-- 
+2.43.0
+
