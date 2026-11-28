@@ -1752,13 +1752,19 @@ export function BattleView({
               className={`combat-scene__floor combat-scene__floor--${combatFx.terrain}`}
               aria-hidden
             />
-            <BattlerSprite
-              key={`atk-${combatFx.swing ?? 1}`}
-              classId={combatFx.atkClass}
-              team={combatFx.atkTeam}
-              striking={combatFx.style === "melee" || combatFx.style === "bow"}
-              size={96}
-            />
+            <div className="combat-scene__battler-wrap combat-scene__battler-wrap--atk">
+              <BattlerSprite
+                key={`atk-${combatFx.swing ?? 1}`}
+                classId={combatFx.atkClass}
+                team={combatFx.atkTeam}
+                striking={combatFx.style === "melee" || combatFx.style === "bow"}
+                size={96}
+              />
+              <span className="combat-scene__battler-hp" aria-hidden>
+                <NesHeart scale={1} />
+                <NesDigits value={combatFx.atkHp} scale={1} pad={2} />
+              </span>
+            </div>
             {combatFx.style === "magic" ? (
               <SpellFx
                 key={`spell-${combatFx.swing ?? 1}`}
@@ -1811,14 +1817,20 @@ export function BattleView({
                 className="combat-scene__hit-spark"
               />
             ) : null}
-            <BattlerSprite
-              key={`def-${combatFx.swing ?? 1}`}
-              classId={combatFx.defClass}
-              team={combatFx.defTeam}
-              faceLeft
-              hitFlash
-              size={96}
-            />
+            <div className="combat-scene__battler-wrap combat-scene__battler-wrap--def">
+              <BattlerSprite
+                key={`def-${combatFx.swing ?? 1}`}
+                classId={combatFx.defClass}
+                team={combatFx.defTeam}
+                faceLeft
+                hitFlash
+                size={96}
+              />
+              <span className="combat-scene__battler-hp" aria-hidden>
+                <NesHeart scale={1} />
+                <NesDigits value={combatFx.defHp} scale={1} pad={2} />
+              </span>
+            </div>
             {combatFx.double ? (
               <span className="combat-double" aria-hidden>
                 ×{combatFx.swing ?? 1}

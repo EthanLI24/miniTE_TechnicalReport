@@ -627,7 +627,7 @@ mustInclude(
 );
 mustInclude(
   "src/engine/sfx.ts",
-  ["PeriodicWave", "0.125", "0.25", "setPeriodicWave"],
+  ["PeriodicWave", "0.125", "0.25", "0.5", "setPeriodicWave", "leadDuty"],
   "nes-2a03-duty-pulse",
 );
 mustInclude(
@@ -1203,7 +1203,7 @@ mustInclude(
 );
 mustInclude(
   "src/components/CombatHud.tsx",
-  ["ForecastStrip", "PromoteCeremony", "クラスチェンジ"],
+  ["ForecastStrip", "PromoteCeremony", "クラスチェンジ", "UnitSprite", "fromClassId"],
   "nes-forecast-promote",
 );
 mustInclude(
@@ -1673,8 +1673,27 @@ mustInclude(
 );
 mustInclude(
   "src/components/BattleView.css",
-  ["--move-dither", "--attack-dither", "range-blink", "unit-card__wpn"],
+  [
+    "--move-dither",
+    "--attack-dither",
+    "range-blink",
+    "unit-card__wpn",
+    "cell--heal::after",
+    "cell--talk::after",
+    "cell--trade::after",
+    "4px 4px",
+  ],
   "nes-range-dither-css",
+);
+mustInclude(
+  "src/components/BattleView.tsx",
+  ["combat-scene__battler-wrap", "combat-scene__battler-hp"],
+  "combat-battler-hp-chrome",
+);
+mustInclude(
+  "src/components/BattleView.css",
+  ["promote-ceremony__unit", "promote-glow", "combat-scene__battler-hp"],
+  "promote-unit-sprite-css",
 );
 mustInclude(
   "scripts/build-slash-fx.py",

@@ -357,12 +357,25 @@ function tickBgm() {
           : bgmKind === "title"
             ? 0.14
             : 0.145;
+  // Lead pulse duty sweeps 12.5% → 25% → 50% like Gaiden phrase accents.
+  const leadDuty: DutyCycle =
+    bgmKind === "battle"
+      ? ([0.125, 0.25, 0.125, 0.5] as const)[bgmStep % 4]!
+      : bgmKind === "map"
+        ? ([0.125, 0.25, 0.5, 0.25] as const)[bgmStep % 4]!
+        : bgmKind === "title"
+          ? ([0.25, 0.125, 0.5, 0.25] as const)[bgmStep % 4]!
+          : bgmKind === "ending"
+            ? ([0.5, 0.25, 0.5, 0.125] as const)[bgmStep % 4]!
+            : ([0.125, 0.25, 0.125, 0.25] as const)[bgmStep % 4]!;
   if (freq > 0) {
-    pulse(freq, dur, gain, 0.125);
+    pulse(freq, dur, gain, leadDuty);
   }
-  // Second pulse channel — Gaiden-ish harmony on even steps (25% duty)
+  // Second pulse channel — harmony uses the complementary duty.
+  const harmDuty: DutyCycle =
+    leadDuty === 0.125 ? 0.25 : leadDuty === 0.25 ? 0.5 : 0.125;
   if (bgmStep % 2 === 0 && harmFreq > 0) {
-    pulse(harmFreq, dur * 0.85, gain * 0.45, 0.25);
+    pulse(harmFreq, dur * 0.85, gain * 0.45, harmDuty);
   }
   if (bgmStep % 2 === 0 && bassFreq > 0) {
     tone(bassFreq, dur + 0.04, "triangle", gain * 0.65);

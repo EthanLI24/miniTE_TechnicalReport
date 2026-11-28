@@ -8,6 +8,7 @@ import {
   glyphStyle,
 } from "./NesHudGlyphs";
 import { Portrait } from "./Portrait";
+import { UnitSprite } from "./UnitSprite";
 
 export { NesDigits, NesHeart, NesHpPips, NesLabel } from "./NesHudGlyphs";
 
@@ -201,7 +202,7 @@ interface PromoteCeremonyProps {
   onDone: () => void;
 }
 
-/** Mila shrine promotion flash — portrait + class change + fanfare. */
+/** Mila shrine promotion flash — portrait + map sprites + class path. */
 export function PromoteCeremony({
   characterId,
   name,
@@ -216,12 +217,21 @@ export function PromoteCeremony({
       <div className="battle__modal battle__modal--promote promote-ceremony">
         <p className="promote-ceremony__title">クラスチェンジ</p>
         <div className="promote-ceremony__row">
-          <Portrait
-            characterId={characterId}
-            classId={fromClassId}
-            name={name}
-            size={72}
-          />
+          <div className="promote-ceremony__unit">
+            <Portrait
+              characterId={characterId}
+              classId={fromClassId}
+              name={name}
+              size={64}
+            />
+            <UnitSprite
+              name={name}
+              classId={fromClassId}
+              team="player"
+              hp={1}
+              maxHp={1}
+            />
+          </div>
           <div className="promote-ceremony__copy">
             <h2 className="promote-ceremony__name">{name}</h2>
             <p className="promote-ceremony__path">
@@ -229,13 +239,26 @@ export function PromoteCeremony({
               <NesCaret scale={2} />
               <span className="promote-ceremony__to">{toClass}</span>
             </p>
+            <p className="promote-ceremony__flash" aria-hidden>
+              ★
+            </p>
           </div>
-          <Portrait
-            characterId={characterId}
-            classId={toClassId}
-            name={name}
-            size={72}
-          />
+          <div className="promote-ceremony__unit promote-ceremony__unit--to">
+            <Portrait
+              characterId={characterId}
+              classId={toClassId}
+              name={name}
+              size={64}
+            />
+            <UnitSprite
+              name={name}
+              classId={toClassId}
+              team="player"
+              selected
+              hp={1}
+              maxHp={1}
+            />
+          </div>
         </div>
         <button type="button" className="title__cta" onClick={onDone}>
           继续
