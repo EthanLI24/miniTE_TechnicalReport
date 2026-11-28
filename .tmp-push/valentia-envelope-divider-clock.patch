@@ -1,0 +1,70 @@
+From e5056f9200b652fe7a17767d21f2304ce2824eec Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 21:25:31 +0000
+Subject: [PATCH] APU envelope divider clock step (nesEnvelopeDividerClockStep)
+
+---
+ scripts/verify-systems.mjs | 10 ++++++++++
+ src/engine/sfx.ts          | 25 +++++++++++++++++++++++++
+ 2 files changed, 35 insertions(+)
+
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index fa205a5..6fa77c4 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -1875,6 +1875,16 @@ mustInclude(
+   ],
+   "nes-2a03-envelope-decay-step",
+ );
++mustInclude(
++  "src/engine/sfx.ts",
++  [
++    "nesEnvelopeDividerClockStep",
++    "clockDecay",
++    "period",
++    "divider",
++  ],
++  "nes-2a03-envelope-divider-clock",
++);
+ mustInclude(
+   "src/engine/sfx.ts",
+   [
+diff --git a/src/engine/sfx.ts b/src/engine/sfx.ts
+index 2248ff3..65480ab 100644
+--- a/src/engine/sfx.ts
++++ b/src/engine/sfx.ts
+@@ -528,6 +528,31 @@ export function nesEnvelopeDecayStep(
+     next = 15;
+   }
+   return { level: next, startFlag: false };
++/**
++ * One envelope divider clock (2A03 quarter-frame). The period divider counts
++ * from `period` (volume nibble, 0–15 → period+1) down to 0; when it underflows
++ * it reloads and returns `clockDecay: true` so the decay unit steps.
++ * Writing the envelope control with startFlag set reloads the divider to
++ * `period`. Still WEAK vs authentic NSF — no per-channel CPU divider RAM.
++ */
++export function nesEnvelopeDividerClockStep(
++  divider: number,
++  opts: {
++    period?: number;
++    startFlag?: boolean;
++  } = {},
++): { divider: number; clockDecay: boolean } {
++  const period = Math.max(0, Math.min(15, (opts.period ?? 0) | 0));
++  if (opts.startFlag) {
++    return { divider: period, clockDecay: false };
++  }
++  let d = Math.max(0, divider | 0);
++  if (d > 0) {
++    return { divider: d - 1, clockDecay: false };
++  }
++  return { divider: period, clockDecay: true };
++}
++
+ }
+ 
+ /**
+-- 
+2.43.0
+
