@@ -1,0 +1,62 @@
+From f4771277531e344f208a7cda0c335b8a889fb5e5 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 20:05:17 +0000
+Subject: [PATCH] Portrait quaternary cheek/brow pip densify
+
+Talk faces get cheek pips; bank010/009 faces get brow pips under
+tertiary chrome; full ROM talk-face OAM tables remain WEAK.
+---
+ scripts/build-portraits.py | 8 +++++++-
+ scripts/verify-systems.mjs | 3 +++
+ 2 files changed, 10 insertions(+), 1 deletion(-)
+
+diff --git a/scripts/build-portraits.py b/scripts/build-portraits.py
+index dee7550..a6aca51 100644
+--- a/scripts/build-portraits.py
++++ b/scripts/build-portraits.py
+@@ -47,6 +47,9 @@ def assemble_face(im: Image.Image, mx: int, my: int, tw: int, th: int) -> Image.
+     # (hand-placed; full ROM talk-face OAM still WEAK)
+     pip = meta16(im, mx, max(0, my - 1))
+     out.paste(pip.crop((0, 0, 16, 8)), (tw * 8 - 8, 0), pip.crop((0, 0, 16, 8)))
++    # Quaternary cheek pip — denser talk-face OAM (full ROM tables still WEAK)
++    cheek = meta16(im, mx + 1, my + 1).crop((0, 0, 8, 8))
++    out.paste(cheek, (8, 24), cheek)
+     return out
+ 
+ 
+@@ -58,6 +61,9 @@ def portrait32(im: Image.Image, mx: int, my: int) -> Image.Image:
+     # Dense tertiary shoulder pip for bank010/009 faces
+     pip = meta16(im, mx + 1, my + 1)
+     out.paste(pip.crop((0, 8, 16, 16)), (16, 24), pip.crop((0, 8, 16, 16)))
++    # Quaternary brow pip — denser face OAM (full ROM tables still WEAK)
++    brow = meta16(im, mx, my).crop((8, 0, 16, 8))
++    out.paste(brow, (8, 0), brow)
+     return out
+ 
+ 
+@@ -160,7 +166,7 @@ def main() -> None:
+     print(
+         f"wrote {out.name} slots=32 unique "
+         f"celica@{CELICA_SLOT} saber@{SABER_SLOT} alm@{ALM_SLOT} lukas@{LUKAS_SLOT} "
+-        f"bank003+009+010 tertiary-pip=True"
++        f"bank003+009+010 tertiary-pip=True quaternary-cheek-pip=True"
+     )
+ 
+ 
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index d562d3c..c87f1f1 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -2528,6 +2528,9 @@ mustInclude(
+     "Dense tertiary hair/edge pip",
+     "Dense tertiary shoulder pip",
+     "full ROM talk-face OAM still WEAK",
++    "Quaternary cheek pip",
++    "Quaternary brow pip",
++    "quaternary-cheek-pip=True",
+   ],
+   "portraits-tertiary-pip",
+ );
+-- 
+2.43.0
+
