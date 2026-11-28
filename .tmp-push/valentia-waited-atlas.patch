@@ -1,0 +1,144 @@
+From d0067e1f62a7d45d94c29e9634055938e237b499 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <agent@cursor.com>
+Date: Sat, 28 Nov 2026 19:00:36 +0000
+Subject: [PATCH] Gaiden waited-unit gray palette row on map atlases
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add a third unit-atlas frame colorized to NES gray for post-action
+units instead of CSS desaturate — matches Gaiden waited recolor.
+---
+ scripts/build-unit-atlases.py | 14 ++++++++++----
+ scripts/verify-systems.mjs    | 13 +++++++++----
+ src/components/BattleView.css |  3 ++-
+ src/components/UnitSprite.tsx |  3 ++-
+ src/data/sprites.ts           |  3 ++-
+ 5 files changed, 25 insertions(+), 11 deletions(-)
+
+diff --git a/scripts/build-unit-atlases.py b/scripts/build-unit-atlases.py
+index 297e24c..e6f28db 100644
+--- a/scripts/build-unit-atlases.py
++++ b/scripts/build-unit-atlases.py
+@@ -1,10 +1,11 @@
+ #!/usr/bin/env python3
+ """Rebuild public/art/unit-atlas-{player,enemy}.png from bank012/013 CHR.
+ 
+-Layout: 32×16 cells wide, 2 frames tall.
++Layout: 32×16 cells wide, 3 frames tall.
+   Row 0 = bank012 idle/frame A (ATLAS_INDEX slots)
+   Row 1 = bank013 walk/frame B (same slot layout)
+-CSS steps between rows for NES map-unit bobbing.
++  Row 2 = waited gray palette (Gaiden post-action recolor)
++CSS steps rows 0–1 for NES map-unit bobbing; row 2 for moved units.
+ """
+ from pathlib import Path
+ from PIL import Image
+@@ -14,6 +15,9 @@ BANK_A = ROOT / "public/art/chr/bank012.png"
+ BANK_B = ROOT / "public/art/chr/bank013.png"
+ COUNT = 32
+ CELL = 16
++FRAMES = 3
++# NES-like gray wait palette (desaturated midtones)
++WAITED_RGB = (152, 152, 160)
+ 
+ 
+ def meta16(im: Image.Image, mx: int, my: int) -> Image.Image:
+@@ -67,9 +71,11 @@ def build_frame(bank: Image.Image, rgb: tuple[int, int, int]) -> Image.Image:
+ def build(rgb: tuple[int, int, int]) -> Image.Image:
+     bank_a = Image.open(BANK_A).convert("RGBA")
+     bank_b = Image.open(BANK_B).convert("RGBA") if BANK_B.exists() else bank_a
+-    atlas = Image.new("RGBA", (COUNT * CELL, 2 * CELL), (0, 0, 0, 0))
++    atlas = Image.new("RGBA", (COUNT * CELL, FRAMES * CELL), (0, 0, 0, 0))
+     atlas.paste(build_frame(bank_a, rgb), (0, 0))
+     atlas.paste(build_frame(bank_b, rgb), (0, CELL))
++    # Waited: same idle metas, Gaiden gray palette (not CSS filter)
++    atlas.paste(build_frame(bank_a, WAITED_RGB), (0, CELL * 2))
+     return atlas
+ 
+ 
+@@ -81,7 +87,7 @@ def main() -> None:
+     player.save(ROOT / "public/art/unit-atlas-player.png")
+     enemy.save(ROOT / "public/art/unit-atlas-enemy.png")
+     print(
+-        "wrote unit atlases 32x2 frames from",
++        "wrote unit atlases 32x3 frames (idle/walk/waited) from",
+         BANK_A.name,
+         "+",
+         BANK_B.name if BANK_B.exists() else "bank012",
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 6021436..62e20e6 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -1188,8 +1188,13 @@ mustInclude(
+ );
+ mustInclude(
+   "scripts/build-unit-atlases.py",
+-  ["bank013", "2 frames", "Row 1"],
+-  "unit-atlas-two-frame-build",
++  ["bank013", "FRAMES = 3", "WAITED_RGB", "Row 2"],
++  "unit-atlas-three-frame-waited",
++);
++mustInclude(
++  "src/data/sprites.ts",
++  ["ATLAS_FRAMES = 3"],
++  "atlas-frames-three",
+ );
+ mustInclude(
+   "scripts/build-battler-atlases.py",
+@@ -1298,8 +1303,8 @@ mustInclude(
+   const buf = readFileSync(join(root, "public/art/unit-atlas-player.png"));
+   const w = buf.readUInt32BE(16);
+   const h = buf.readUInt32BE(20);
+-  if (w < 512 || h < 32) {
+-    console.error(`FAIL unit-atlas-frames: expected 512×32, got ${w}×${h}`);
++  if (w < 512 || h < 48) {
++    console.error(`FAIL unit-atlas-frames: expected 512×48, got ${w}×${h}`);
+     process.exit(1);
+   }
+   console.log("OK unit-atlas-frames", { w, h });
+diff --git a/src/components/BattleView.css b/src/components/BattleView.css
+index 3e4cb3e..b2e46f4 100644
+--- a/src/components/BattleView.css
++++ b/src/components/BattleView.css
+@@ -635,7 +635,8 @@
+ }
+ 
+ .unit--moved {
+-  filter: saturate(0.55) brightness(0.85);
++  /* Gray waited look comes from atlas row 2 — no CSS desaturate */
++  filter: none;
+ }
+ 
+ .unit--moved .unit__atlas {
+diff --git a/src/components/UnitSprite.tsx b/src/components/UnitSprite.tsx
+index a264119..14e0cbf 100644
+--- a/src/components/UnitSprite.tsx
++++ b/src/components/UnitSprite.tsx
+@@ -66,7 +66,8 @@ export function UnitSprite({
+         style={{
+           backgroundImage: `url(${sheet})`,
+           backgroundPositionX: `-${atlasIdx * ATLAS_CELL}px`,
+-          backgroundPositionY: 0,
++          // Waited units lock to gray palette row (frame 2)
++          backgroundPositionY: moved ? `-${ATLAS_CELL * 2}px` : 0,
+           backgroundSize: `${ATLAS_COUNT * ATLAS_CELL}px ${ATLAS_FRAMES * ATLAS_CELL}px`,
+         }}
+         aria-hidden
+diff --git a/src/data/sprites.ts b/src/data/sprites.ts
+index a66cc3c..0cb7ca2 100644
+--- a/src/data/sprites.ts
++++ b/src/data/sprites.ts
+@@ -63,7 +63,8 @@ export const ATLAS_INDEX: Record<string, number> = {
+ export const ATLAS_CELL = 16;
+ export const ATLAS_COUNT = 32;
+ /** Vertical walk/idle frames in unit-atlas (bank012 + bank013). */
+-export const ATLAS_FRAMES = 2;
++/** idle / walk / waited-gray (Gaiden post-action palette). */
++export const ATLAS_FRAMES = 3;
+ 
+ export const CLASS_HUE: Record<string, string> = {
+   villager: "#8b7355",
+-- 
+2.43.0
+
