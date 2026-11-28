@@ -7,7 +7,7 @@ Steps:
 1. Clone or cd into Valentia. Fetch and checkout:
    git fetch origin cursor/battle-terrain-tiles-5367
    git checkout -B cursor/battle-terrain-tiles-5367 origin/cursor/battle-terrain-tiles-5367
-   Tip should include Battler-atlas sexdecary densify (flap-primary + hurt-cut). If tip is earlier, WAIT or pull tip after that lands.
+   Tip should include APU lowpass filter (nesApuLowpassInit/Step/Alpha). If tip is earlier, WAIT or pull tip after that lands.
 2. Download the patch:
    curl -fsSL -o /tmp/valentia-unit-septendecary.patch \
      "https://raw.githubusercontent.com/EthanLI24/miniTE_TechnicalReport/cursor/duty-landmarks-crt-5367/.tmp-push/valentia-unit-septendecary.patch"
