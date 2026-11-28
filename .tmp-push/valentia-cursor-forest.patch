@@ -1,0 +1,301 @@
+From 9128966a7c7edffb5a34b58732e2553672047041 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <agent@cursor.com>
+Date: Sat, 28 Nov 2026 19:19:13 +0000
+Subject: [PATCH] Dense map/cmd cursors + forest canopy overlay
+
+Composite secondary bank015/bank000 CHR into map and command
+cursors; overlay forest battle tiles with canopy CHR.
+---
+ public/art/battle-terrain.png   | Bin 2073 -> 2242 bytes
+ public/art/cmd-cursor.png       | Bin 106 -> 152 bytes
+ public/art/map-cursor.png       | Bin 265 -> 393 bytes
+ public/art/terrain/forest.png   | Bin 213 -> 405 bytes
+ scripts/build-battle-terrain.py |   8 +++++++-
+ scripts/build-cmd-cursor.py     |   8 +++++++-
+ scripts/build-map-cursor.py     |  20 +++++++++++++++++---
+ scripts/verify-systems.mjs      |  15 +++++++++++++++
+ 8 files changed, 46 insertions(+), 5 deletions(-)
+
+diff --git a/public/art/battle-terrain.png b/public/art/battle-terrain.png
+index 4d0f1f9ccd8cc61dd6efe61f40e6a1e2056f2197..41c895993d8a7ed182808a85eaedfaa667cffb8f 100644
+GIT binary patch
+delta 2231
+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
+FV1o0ZXW9S&
+
+delta 2061
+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
+
+diff --git a/public/art/cmd-cursor.png b/public/art/cmd-cursor.png
+index 14fcb7e6f0a54d2be46fb8d7f37c82db7f4b9ca8..942a040882d45d2cbdb6f420a91e11401ab77b4d 100644
+GIT binary patch
+delta 122
+zcmd0r!8k#sB;M1-F{ENna)JbF&kH6cC8hrpf9BuYb1<NpXNE>8V;iHIni>xfKaqCO
+zQn2Q+v9b9Ve3Vt^1(U)5`Ig0OtJ!9pwJv*;u%wH-;F#eVwUX%z+BuKvNw6+X5b0?;
+a$jmV1zNGTSZmH`GK;Y@>=d#Wzp$P!)b1hf^
+
+delta 76
+zcmV-S0JHy?0cwyWMlnf5K~#90?aeU_05A*#!KfGv<@r-f0c5F~^>4P`RT`3Xl78Kv
+i?coRj1^fpjN!qw>Hv_dePwkoj0000<MNUMnLSTZO9Ug!H
+
+diff --git a/public/art/map-cursor.png b/public/art/map-cursor.png
+index 4bc8fc5923bb5fc7db46768acdad72a24e17c39b..cb2c0b200b27ddeb03ea637bd150a00454cec134 100644
+GIT binary patch
+delta 367
+zcmV-#0g(QQ0*M2VBYy!<Nkl<Zc$}S8!I6L<3|t%^l#-`K<ViV}VL5qH1W!ug$GyTu
+zL=P@APSC)zNj4)yq>4x-qUK8}m56SSh*SV5rBo5A>NiZ<d7f>}%xygcIF4foLPWKX
+z-2m(@UuHq}m4hRY=^DJ5)9S7=Nh$p@U}i8guIrjU?7epn27e<9Avh7K>Y4f8B`chf
+z?}gI~Y?(n{r_U}hGfF8<!T=t1avJpBJKY2TF~-*#Xbb>$mFGyNDJ7IrYK*aY%Pz(U
+z*aB(M^j+&?y^Rr3ML)9kebj~CJ4MzJ)mo@fh^W2^EQH`TU1)yx@Qm%YMI#1(*#_X&
+zmQ@CAm=vVf!)O$Mg8Z9-O<|cqzuC%q3dpL@K6VcgRrRV$725+~bV)C1tJdA-KAZO=
+zg|E1!-+yl@d;wV6Jt(m7U&uK-J(zQDgSM^aZg0;yyZvjkwSL6)`w#L)u$Y0tuTTI0
+N002ovPDHLkV1nA?sjdJ3
+
+delta 238
+zcmV<K01^L*1Bn8VBYyzUNkl<Zc%0Q#$qmFH3>>0;Pzr_kNja23IXqni<?zcsqDA3m
+zLD6bQijW1K3}a)25KiaZSz7^M6yp=rzI?wHi^x=glrq_`#jV_kkpj$ka8JnNKk#6L
+zDTWZjng5-cF9M}h^9lgqy)UFQGl&Sx4B?#X5@@YOPr<P&pJ#}!D~t$wB*4G}Yb}WA
+zSq~Bg)>;^25`s|`0F>?7>&_;MS2l^FjNkTmJiPiywiOfvO9t*FA1&u+E7F`uvtGPb
+olJ1BmF3-0u*D*0r9w+!c-g88d*X6)P9{>OV07*qoM6N<$f^BeVSO5S3
+
+diff --git a/public/art/terrain/forest.png b/public/art/terrain/forest.png
+index 751f2f2e751eb0333b3670de29a357a2d2f7533b..68884a6321b82aa2d09030094d6efe27e0daa172 100644
+GIT binary patch
+delta 379
+zcmV->0fhe50hI%gBYy#0Nkl<Zc$}S+A#cMl5QV=)1(r4#4TZGGD)NsgEE=lDgQ~J>
+zzoKYWQFt{}6j*7};E>T2)RMxWDU(hk8HnsSSqHW!S+dW5@7|s5=ypp}WdgwQcm!a*
+zUNgjIvjJc>n*osI3V=vNnvm=eia4@EC=w5Y*BpfF@Ep(ygntf(8N>C^X(S?zF^0dw
+zT1%2EBCT};a9Ngqvwi^%aJ#)uPInr|i2+_8zW}H*X~}?yP-X2n-AsD><+M#!uV4f)
+z`8-i&LXs==d#kRLLZpqQJ57ovK_PoVJt*&H1o#Z;PGhYF!1d)vEbEsOI|u(o96A8J
+zJ!>sWDWBcFJahmKzc{eg`W^si-Oa;NxbFl;LrdkfL@DLT#uzTkl6o2(Ism%8=AM8j
+zc8R-JIPPvHgcnHimh5VGSe)m6UK9l%`_4+e3jTtt(HKKf6ullij|-|ySe)m)-97aj
+Zd;=8Am+iKU@Kpc+002ovPDHLkV1hNHsjL71
+
+delta 186
+zcmV;r07d_m1JwbLBYyy#Nkl<Zc$~G9yAgmO5JV5gOkxY56I-wZbE~lrTd)(Vz*r-3
+zy`Pa6@?iHd10k(+5=`kc<)e@_oJS4T#XpSv72q{nyakj#KdTc73yZgaJH76HJLi#a
+zOrsuP@yPXB1890YqTZ`vllmHW4es&yPX^nE0q{<1s2>K%J2P=NfN6b}EFSPP;p@Z0
+o9uL}Y9Ofc6T3ozDgxYX^0jd6BAson+ZU6uP07*qoM6N<$f@siDDgXcg
+
+diff --git a/scripts/build-battle-terrain.py b/scripts/build-battle-terrain.py
+index cfc8b57..5260390 100644
+--- a/scripts/build-battle-terrain.py
++++ b/scripts/build-battle-terrain.py
+@@ -12,6 +12,8 @@ BUILDINGS = ART / "nes-buildings.png"
+ # Gaiden battle object CHR — castle / shrine / warp map tiles (bank015 meta16_chr)
+ CASTLE_CHR = (1, 10)
+ SHRINE_CHR = (2, 8)
++# Dense forest canopy overlay from bank015 (full ROM map OAM unavailable)
++FOREST_OVERLAY_CHR = (0, 8)
+ 
+ # world-landmarks.png pick indices (see build-world-landmarks.py PICKS)
+ LANDMARK_VILLAGE = 4
+@@ -135,10 +137,14 @@ def main() -> None:
+     plains = tile(nes, 0, 3)
+     water = tile(nes, 1, 6)
+     shrine_tile = meta16_chr(bank15, *SHRINE_CHR)
++    # Dense forest: nes forest base + bank015 canopy overlay
++    forest = tile(nes, 1, 3).copy()
++    canopy = meta16_chr(bank15, *FOREST_OVERLAY_CHR)
++    forest.paste(canopy, (0, 0), canopy)
+     # Index order must match BattleView.css .cell--* positions
+     tiles = [
+         plains,  # 0 plains
+-        tile(nes, 1, 3),  # 1 forest
++        forest,  # 1 forest — dense canopy overlay
+         tile(world, 0, 10),  # 2 mountain
+         compose_fort(plains, landmarks),  # 3 fort — landmark fort icon
+         compose_village(plains, landmarks, buildings),  # 4 village — landmark + nes-buildings
+diff --git a/scripts/build-cmd-cursor.py b/scripts/build-cmd-cursor.py
+index 5d937ad..e284565 100644
+--- a/scripts/build-cmd-cursor.py
++++ b/scripts/build-cmd-cursor.py
+@@ -13,6 +13,8 @@ CELL = 16
+ PALETTE_TILE = (0, 13)
+ # Source ▶ caret glyph (level-up pointer CHR)
+ CARET_SRC = (3, 12)
++# Dense secondary caret tip from adjacent UI CHR
++CARET_OVERLAY = (4, 12)
+ 
+ 
+ def tile8(im: Image.Image, tx: int, ty: int) -> Image.Image:
+@@ -70,10 +72,13 @@ def main() -> None:
+     ref = tile8(bank000, *PALETTE_TILE)
+     dark, mid, hi = palette_from_ref(ref)
+     caret_on = colorize_caret(tile8(bank000, *CARET_SRC), dark, mid, hi)
++    tip = colorize_caret(tile8(bank000, *CARET_OVERLAY), dark, mid, hi)
++    composed = caret_on.copy()
++    composed.paste(tip, (0, 0), tip)
+     caret_off = Image.new("RGBA", (TILE, TILE), (0, 0, 0, 0))
+     # 2-frame vertical atlas for cmd-caret-blink (on / off)
+     atlas = Image.new("RGBA", (CELL, CELL * 2), (0, 0, 0, 0))
+-    atlas.paste(caret_on.resize((CELL, CELL), Image.NEAREST), (4, 4))
++    atlas.paste(composed.resize((CELL, CELL), Image.NEAREST), (4, 4))
+     atlas.paste(caret_off, (0, CELL))
+     OUT.parent.mkdir(parents=True, exist_ok=True)
+     atlas.save(OUT)
+@@ -84,6 +89,7 @@ def main() -> None:
+         PALETTE_TILE,
+         "cmd-cursor.png",
+         "caret",
++        "dense-overlay=True",
+         "frames=2",
+     )
+ 
+diff --git a/scripts/build-map-cursor.py b/scripts/build-map-cursor.py
+index c2ab6d7..073d9fe 100644
+--- a/scripts/build-map-cursor.py
++++ b/scripts/build-map-cursor.py
+@@ -12,6 +12,9 @@ CELL = 16
+ # Gaiden battle map cursor: corner brackets on / blink-off (bank015 UI)
+ FRAME_ON = (4, 12)
+ FRAME_OFF = (1, 12)
++# Dense overlay brackets (adjacent UI CHR) — full ROM cursor OAM unavailable
++FRAME_ON_OVERLAY = (5, 12)
++FRAME_OFF_OVERLAY = (2, 12)
+ 
+ 
+ def meta16_chr(im: Image.Image, mx: int, my: int) -> Image.Image:
+@@ -25,18 +28,29 @@ def meta16_chr(im: Image.Image, mx: int, my: int) -> Image.Image:
+     return out
+ 
+ 
++def compose_frame(bank: Image.Image, base_xy: tuple[int, int], over_xy: tuple[int, int]) -> Image.Image:
++    base = meta16_chr(bank, *base_xy)
++    overlay = meta16_chr(bank, *over_xy)
++    out = base.copy()
++    out.paste(overlay, (0, 0), overlay)
++    return out
++
++
+ def main() -> None:
+     if not BANK.exists():
+         raise SystemExit(f"missing {BANK}")
+     bank = Image.open(BANK).convert("RGBA")
+-    on = meta16_chr(bank, *FRAME_ON)
+-    off = meta16_chr(bank, *FRAME_OFF)
++    on = compose_frame(bank, FRAME_ON, FRAME_ON_OVERLAY)
++    off = compose_frame(bank, FRAME_OFF, FRAME_OFF_OVERLAY)
+     atlas = Image.new("RGBA", (CELL, CELL * 2), (0, 0, 0, 0))
+     atlas.paste(on, (0, 0))
+     atlas.paste(off, (0, CELL))
+     OUT.parent.mkdir(parents=True, exist_ok=True)
+     atlas.save(OUT)
+-    print(f"wrote {OUT.relative_to(ROOT)} ({atlas.size[0]}x{atlas.size[1]}) frames=2")
++    print(
++        f"wrote {OUT.relative_to(ROOT)} ({atlas.size[0]}x{atlas.size[1]}) "
++        "frames=2 dense-overlay=True"
++    )
+ 
+ 
+ if __name__ == "__main__":
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 5f20d79..edf14d4 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -2139,6 +2139,21 @@ mustInclude(
+   ["(13, 7)", "OUT_W, OUT_H = 32, 8"],
+   "arrow-fx-dense-fletching",
+ );
++mustInclude(
++  "scripts/build-map-cursor.py",
++  ["FRAME_ON_OVERLAY", "dense-overlay=True"],
++  "map-cursor-dense-overlay",
++);
++mustInclude(
++  "scripts/build-cmd-cursor.py",
++  ["CARET_OVERLAY", "dense-overlay=True"],
++  "cmd-cursor-dense-overlay",
++);
++mustInclude(
++  "scripts/build-battle-terrain.py",
++  ["FOREST_OVERLAY_CHR", "dense canopy overlay"],
++  "forest-dense-canopy",
++);
+ mustInclude(
+   "src/components/BattleView.tsx",
+   ["combat-scene__hit-spark", 'kind="spark"'],
+-- 
+2.43.0
+
