@@ -1,0 +1,61 @@
+From 9de9a482fa6a9c2bbb6a9c06f4731e03f7389af7 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 22:00:43 +0000
+Subject: [PATCH] APU triangle channel mute gate (nesTriangleChannelMute)
+
+---
+ scripts/verify-systems.mjs | 10 ++++++++++
+ src/engine/sfx.ts          | 16 ++++++++++++++++
+ 2 files changed, 26 insertions(+)
+
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index f3296a2..edf5160 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -1932,6 +1932,16 @@ mustInclude(
+   ],
+   "nes-2a03-triangle-linear-mute",
+ );
++mustInclude(
++  "src/engine/sfx.ts",
++  [
++    "nesTriangleChannelMute",
++    "nesTriangleUltrasonicMute",
++    "nesTriangleLinearMute",
++    "nesLengthChannelMute",
++  ],
++  "nes-2a03-triangle-channel-mute",
++);
+ mustInclude(
+   "src/engine/sfx.ts",
+   [
+diff --git a/src/engine/sfx.ts b/src/engine/sfx.ts
+index 4a766dc..1cfb9e1 100644
+--- a/src/engine/sfx.ts
++++ b/src/engine/sfx.ts
+@@ -202,6 +202,22 @@ export function nesTriangleLinearMute(linearCounter: number): boolean {
+   return (linearCounter | 0) <= 0;
+ }
+ 
++/**
++ * Triangle channel mute gate: silenced when ultrasonic (timer < 2), the
++ * linear counter is 0, or the length counter has expired. Still WEAK vs NSF.
++ */
++export function nesTriangleChannelMute(
++  timer: number,
++  linearCounter: number,
++  lengthRemaining: number,
++): boolean {
++  return (
++    nesTriangleUltrasonicMute(timer) ||
++    nesTriangleLinearMute(linearCounter) ||
++    nesLengthChannelMute(lengthRemaining)
++  );
++}
++
+ export function nesTriangleSequencerClockStep(
+   step: number,
+ ): { step: number; level: number } {
+-- 
+2.43.0
+
