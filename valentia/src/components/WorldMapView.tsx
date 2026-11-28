@@ -539,21 +539,21 @@ export function WorldMapView({
                   const acc = progress.accessories?.[id];
                   return (
                     <li key={id} className="wmap__status-row">
-                      <span className="wmap__status-sprites" aria-hidden>
+                      <div className="wmap__status-sprites">
                         <UnitSprite
                           name={c.name}
                           classId={st.classId}
                           team="player"
-                          hp={st.maxHp}
+                          hp={st.hp}
                           maxHp={st.maxHp}
                         />
                         <Portrait
                           characterId={id}
                           classId={st.classId}
                           name={c.name}
-                          size={48}
+                          size={40}
                         />
-                      </span>
+                      </div>
                       <div>
                         <strong>
                           {c.name} · {CLASSES[st.classId]?.name} Lv.

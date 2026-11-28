@@ -412,15 +412,17 @@
   z-index: 1;
 }
 
-/* NES Gaiden CHR map cursor (bank015 brackets) */
+/* NES Gaiden map cursor — bank015 bracket atlas (map-cursor-blink) */
 .cell--hover::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: 3;
   pointer-events: none;
-  background: url("/art/map-cursor.png") center / 100% 100% no-repeat;
   image-rendering: pixelated;
+  background-image: url("/art/map-cursor.png");
+  background-repeat: no-repeat;
+  background-size: 100% 200%;
   animation: map-cursor-blink 0.45s steps(2) infinite;
 }
 
@@ -1492,12 +1494,11 @@
 }
 
 @keyframes map-cursor-blink {
-  0%,
-  100% {
-    opacity: 1;
+  from {
+    background-position: 0 0;
   }
-  50% {
-    opacity: 0.3;
+  to {
+    background-position: 0 100%;
   }
 }
 

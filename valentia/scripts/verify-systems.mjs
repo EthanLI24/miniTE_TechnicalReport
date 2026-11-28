@@ -546,7 +546,7 @@ mustInclude(
 );
 mustInclude(
   "src/components/BattleView.css",
-  ["cell--hover::before", "data-pct", "#58f858"],
+  ["cell--hover::before", 'url("/art/map-cursor.png")', "data-pct", "#58f858"],
   "nes-cursor-hp",
 );
 mustInclude(
@@ -1630,26 +1630,6 @@ for (const art of [
 }
 console.log("OK art-atlases", 16);
 mustInclude(
-  "scripts/build-map-cursor.py",
-  ["bank015", "map-cursor.png", "compose_brackets"],
-  "map-cursor-chr-build",
-);
-mustInclude(
-  "scripts/build-battle-terrain.py",
-  ["bank015", "meta16_chr", "castle_chr", "shrine_chr"],
-  "battle-terrain-bank015",
-);
-mustInclude(
-  "src/components/BattleView.css",
-  ['url("/art/map-cursor.png")', "map-cursor-blink"],
-  "nes-map-cursor-css",
-);
-mustInclude(
-  "src/components/WorldMapView.tsx",
-  ["wmap__status-sprites", "UnitSprite", "Portrait"],
-  "nes-status-unit-sprites",
-);
-mustInclude(
   "scripts/build-slash-fx.py",
   ["bank002", "MELEE", "BOW", "SPARK", "bank007", "ROWS = 3", "FRAMES = 4"],
   "slash-fx-chr-build",
@@ -1754,8 +1734,25 @@ mustInclude(
 );
 mustInclude(
   "src/components/WorldMapView.tsx",
-  ["NesDigits", "NesHeart", "wmap__status-hp", "wmap__gold-row"],
+  [
+    "NesDigits",
+    "NesHeart",
+    "wmap__status-hp",
+    "wmap__gold-row",
+    "wmap__status-sprites",
+    "UnitSprite",
+  ],
   "nes-status-hire-glyphs",
+);
+mustInclude(
+  "scripts/build-map-cursor.py",
+  ["bank015", "meta16_chr", "FRAME_ON", "FRAME_OFF"],
+  "map-cursor-bank015-build",
+);
+mustInclude(
+  "scripts/build-battle-terrain.py",
+  ["bank015", "meta16_chr", "CASTLE_CHR", "SHRINE_CHR"],
+  "battle-terrain-bank015-landmarks",
 );
 mustInclude(
   "src/components/BattleView.css",

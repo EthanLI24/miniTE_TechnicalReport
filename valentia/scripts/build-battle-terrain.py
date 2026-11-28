@@ -5,6 +5,22 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 ART = ROOT / "public" / "art"
+BANK15 = ART / "chr" / "bank015.png"
+
+# Gaiden battle object CHR — castle / shrine / warp map tiles (bank015 meta16_chr)
+CASTLE_CHR = (1, 10)
+SHRINE_CHR = (2, 8)
+
+
+def meta16_chr(im: Image.Image, mx: int, my: int) -> Image.Image:
+    out = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for dy in range(2):
+        for dx in range(2):
+            tile = im.crop(
+                (mx * 16 + dx * 8, my * 16 + dy * 8, mx * 16 + dx * 8 + 8, my * 16 + dy * 8 + 8)
+            )
+            out.paste(tile, (dx * 8, dy * 8))
+    return out
 
 
 def tile(im: Image.Image, tx: int, ty: int) -> Image.Image:
@@ -82,66 +98,15 @@ def compose_warp(base: Image.Image) -> Image.Image:
     return out
 
 
-def meta16_chr(im: Image.Image, mx: int, my: int) -> Image.Image:
-    """Assemble 16×16 from CHR 8×8 cells (bank014/015 style)."""
-    out = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-    for dy in range(2):
-        for dx in range(2):
-            out.paste(
-                im.crop(
-                    (mx * 16 + dx * 8, my * 16 + dy * 8, mx * 16 + dx * 8 + 8, my * 16 + dy * 8 + 8)
-                ),
-                (dx * 8, dy * 8),
-            )
-    return out
-
-
-def colorize_terrain(
-    sprite: Image.Image,
-    dark: tuple[int, int, int],
-    mid: tuple[int, int, int],
-    hi: tuple[int, int, int],
-) -> Image.Image:
-    px = sprite.load()
-    out = Image.new("RGBA", sprite.size, (0, 0, 0, 0))
-    op = out.load()
-    for y in range(sprite.size[1]):
-        for x in range(sprite.size[0]):
-            r, g, b, a = px[x, y]
-            if a == 0:
-                continue
-            v = (r + g + b) // 3
-            if v < 18:
-                op[x, y] = (*dark, 255)
-            elif v < 90:
-                op[x, y] = (*mid, 255)
-            elif v < 160:
-                op[x, y] = (*hi, 255)
-            else:
-                op[x, y] = (min(255, hi[0] + 40), min(255, hi[1] + 40), min(255, hi[2] + 40), 255)
-    return out
-
-
 def main() -> None:
+    if not BANK15.exists():
+        raise SystemExit(f"missing {BANK15}")
+    bank15 = Image.open(BANK15).convert("RGBA")
     nes = Image.open(ART / "nes-tileset.png").convert("RGBA")
     world = Image.open(ART / "nes-worldtiles.png").convert("RGBA")
-    bldg = Image.open(ART / "nes-buildings.png").convert("RGBA")
-    bank15 = Image.open(ART / "chr" / "bank015.png").convert("RGBA")
     plains = tile(nes, 0, 3)
     water = tile(nes, 1, 6)
-    # bank015 indoor brick / shrine / stairs for castle & shrine fidelity
-    castle_chr = colorize_terrain(
-        meta16_chr(bank15, 0, 12),
-        (40, 40, 48),
-        (100, 100, 120),
-        (180, 180, 200),
-    )
-    shrine_chr = colorize_terrain(
-        meta16_chr(bank15, 0, 10),
-        (48, 32, 64),
-        (120, 90, 160),
-        (200, 180, 220),
-    )
+    shrine_tile = meta16_chr(bank15, *SHRINE_CHR)
     # Index order must match BattleView.css .cell--* positions
     tiles = [
         plains,  # 0 plains
@@ -151,10 +116,10 @@ def main() -> None:
         compose_village(plains),  # 4 village
         water,  # 5 water
         tile(nes, 2, 15),  # 6 sand
-        castle_chr,  # 7 castle — bank015 brick
-        shrine_chr,  # 8 shrine — bank015 colonnade
+        meta16_chr(bank15, *CASTLE_CHR),  # 7 castle
+        shrine_tile,  # 8 shrine
         compose_swamp(water, plains),  # 9 swamp
-        compose_warp(castle_chr),  # 10 warp on bank015 stone
+        compose_warp(shrine_tile.copy()),  # 10 warp
     ]
     kinds = [
         "plains",

@@ -197,9 +197,15 @@
 }
 
 .wmap__status-sprites {
-  display: inline-flex;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 0.35rem;
+  gap: 3px;
+}
+
+.wmap__status-sprites .unit {
+  transform: scale(0.72);
+  transform-origin: center top;
 }
 
 .wmap__status-row strong {
