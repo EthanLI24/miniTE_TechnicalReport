@@ -1,0 +1,187 @@
+From fc1c448e2b938f34ce4a2678c82e5033a3ab666c Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 21:14:27 +0000
+Subject: [PATCH] World-landmarks septenary + APU envelope decay step
+
+---
+ public/art/world-landmarks.png   | Bin 1653 -> 1677 bytes
+ scripts/build-world-landmarks.py |  11 ++++++++++-
+ scripts/verify-systems.mjs       |  14 ++++++++++++++
+ src/engine/sfx.ts                |  30 ++++++++++++++++++++++++++++++
+ 4 files changed, 54 insertions(+), 1 deletion(-)
+
+diff --git a/public/art/world-landmarks.png b/public/art/world-landmarks.png
+index aa73be5cac16a508581c8620b4636c8d1b1f6358..1be7e37c25fa969090d66c7c32514f0806c91ed6 100644
+GIT binary patch
+delta 1660
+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
+GLSTXoAz7pV
+
+delta 1636
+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
+
+diff --git a/scripts/build-world-landmarks.py b/scripts/build-world-landmarks.py
+index 0f4053c..d89ac51 100644
+--- a/scripts/build-world-landmarks.py
++++ b/scripts/build-world-landmarks.py
+@@ -70,12 +70,21 @@ def main() -> None:
+             )
+             se = right.crop((CELL // 2, 0, CELL, CELL // 2))
+             composed.paste(se, (CELL // 2, 0), se)
++            # Septenary SW mid pip from neighbor column left-1
++            # (denser overworld OAM; full ROM landmark tables still WEAK)
++            sw_gx = max(0, gx + t - 2)
++            sw_src = im.crop(
++                (sw_gx * CELL, gy * CELL, (sw_gx + 1) * CELL, (gy + 1) * CELL)
++            )
++            sw = sw_src.crop((0, CELL // 2, CELL // 2, CELL))
++            composed.paste(sw, (0, CELL // 2), sw)
+             atlas.paste(composed, (dest_x + t * CELL, 0))
+     atlas.save(OUT)
+     print(
+         f"wrote {OUT.relative_to(ROOT)} ({atlas.size[0]}x{atlas.size[1]}) "
+         "dense-overlay=True tertiary-pip=True quaternary-side-pip=True "
+-        "quinary-nw-corner-pip=True senary-se-mid-pip=True"
++        "quinary-nw-corner-pip=True senary-se-mid-pip=True "
++        "septenary-sw-mid-pip=True"
+     )
+ 
+ 
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 2aff574..851f910 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -1857,6 +1857,18 @@ mustInclude(
+   ],
+   "nes-2a03-pulse-envelope-sweep",
+ );
++mustInclude(
++  "src/engine/sfx.ts",
++  [
++    "nesEnvelopeDecayStep",
++    "constantVolume",
++    "startFlag",
++    "lengthHalt",
++    "level: 15",
++  ],
++  "nes-2a03-envelope-decay-step",
++);
++
+ mustInclude(
+   "src/engine/sfx.ts",
+   [
+@@ -2730,6 +2742,8 @@ mustInclude(
+     "quinary-nw-corner-pip=True",
+     "Senary SE mid pip",
+     "senary-se-mid-pip=True",
++    "Septenary SW mid pip from neighbor",
++    "septenary-sw-mid-pip=True",
+   ],
+   "world-landmarks-tertiary-pip",
+ );
+diff --git a/src/engine/sfx.ts b/src/engine/sfx.ts
+index 695f037..ddbdbb7 100644
+--- a/src/engine/sfx.ts
++++ b/src/engine/sfx.ts
+@@ -474,6 +474,36 @@ export function nesLengthSeconds(index: number): number {
+   return NES_LENGTH_COUNTER[i]! / 120;
+ }
+ 
++/**
++ * One envelope-unit decay step (2A03). Decay level is 0–15; when the start
++ * flag is set the next clock reloads to 15. Constant-volume mode skips decay
++ * (returns the volume nibble unchanged). Loop/halt reloads to 15 at 0.
++ * Still WEAK vs authentic NSF — no CPU-side envelope divider period tables.
++ */
++export function nesEnvelopeDecayStep(
++  level: number,
++  opts: {
++    startFlag?: boolean;
++    constantVolume?: boolean;
++    volume?: number;
++    lengthHalt?: boolean;
++  } = {},
++): { level: number; startFlag: false } {
++  if (opts.constantVolume) {
++    return { level: (opts.volume ?? 0) & 0x0f, startFlag: false };
++  }
++  if (opts.startFlag) {
++    return { level: 15, startFlag: false };
++  }
++  let next = Math.max(0, Math.min(15, level | 0));
++  if (next > 0) {
++    next -= 1;
++  } else if (opts.lengthHalt) {
++    next = 15;
++  }
++  return { level: next, startFlag: false };
++}
++
+ /**
+  * Map $4003 / $4007 / $400B / $400F bits 3–7 to a length-counter table index.
+  * Hardware loads NES_LENGTH_COUNTER[index] on the write (and sets envelope
+-- 
+2.43.0
+
