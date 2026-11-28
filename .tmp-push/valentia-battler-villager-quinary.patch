@@ -1,0 +1,39 @@
+From a880915977d6a6c10c8be2fd9246c198305e955a Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 20:39:28 +0000
+Subject: [PATCH] Battler quinary villager sack-rim densify
+
+---
+ scripts/build-battler-atlases.py | 3 +++
+ scripts/verify-systems.mjs       | 1 +
+ 2 files changed, 4 insertions(+)
+
+diff --git a/scripts/build-battler-atlases.py b/scripts/build-battler-atlases.py
+index 796de36..7c90b40 100644
+--- a/scripts/build-battler-atlases.py
++++ b/scripts/build-battler-atlases.py
+@@ -580,6 +580,9 @@ def assemble_villager_frame(bank: Image.Image, phase: int) -> Image.Image:
+         # Quaternary step-dust OAM under carry (full ROM tables still WEAK)
+         dust = tile8(bank, 15, 8)
+         canvas.paste(dust, (0, max(0, 12 + bob)), dust)
++        # Quinary sack-rim OAM under carry (full ROM tables still WEAK)
++        rim = tile8(bank, 14, 9)
++        canvas.paste(rim, (12, max(0, 4 + bob)), rim)
+         tool = tile8(bank, 15, 10)
+         canvas.paste(tool, (0, max(0, 8 + bob)), tool)
+     return canvas
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 9717acb..1047960 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -2226,6 +2226,7 @@ mustInclude(
+     "Quinary horn-tip OAM on lurch",
+     "Quinary stole-edge OAM on raise",
+     "Quinary quiver-fletch OAM on draw",
++    "Quinary sack-rim OAM under carry",
+   ],
+   "dense-oam-cavalry-armor-monster-caster",
+ );
+-- 
+2.43.0
+
