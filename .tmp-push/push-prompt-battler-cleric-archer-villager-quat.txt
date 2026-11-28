@@ -7,7 +7,7 @@ Steps:
 1. Clone or cd into Valentia. Fetch and checkout:
    git fetch origin cursor/battle-terrain-tiles-5367
    git checkout -B cursor/battle-terrain-tiles-5367 origin/cursor/battle-terrain-tiles-5367
-   Confirm HEAD includes the APU DMC $4012 sample-address commit (or tip after 2e1bed6 that already has that commit). If tip is still only 2e1bed6 without the DMC address commit, WAIT — do not apply until that tip lands, or rebase: pull tip then apply.
+   Confirm HEAD starts at ff24f74 (APU DMC $4012 sample-address register) or newer tip that already includes that commit.
 2. Download the patch (raw from mirror):
    curl -fsSL -o /tmp/valentia-battler-cleric-archer-villager-quat.patch \
      "https://raw.githubusercontent.com/EthanLI24/miniTE_TechnicalReport/cursor/duty-landmarks-crt-5367/.tmp-push/valentia-battler-cleric-archer-villager-quat.patch"

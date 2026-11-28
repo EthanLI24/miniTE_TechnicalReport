@@ -1,0 +1,24 @@
+CRITICAL for https://github.com/fy1214/Valentia branch cursor/battle-terrain-tiles-5367.
+
+Apply the EXACT patch from the mirror handoff. Then verify + push.
+Do NOT invent other work. Do NOT open miniTE PRs. Do NOT change scope.
+
+Steps:
+1. Clone or cd into Valentia. Fetch and checkout:
+   git fetch origin cursor/battle-terrain-tiles-5367
+   git checkout -B cursor/battle-terrain-tiles-5367 origin/cursor/battle-terrain-tiles-5367
+   Confirm HEAD includes the battler quaternary cleric/archer/villager densify commit (or tip after ff24f74 that already has that commit). If tip is still only ff24f74 without the battler densify, WAIT — do not apply until that tip lands, or rebase: pull tip then apply.
+2. Download the patch (raw from mirror):
+   curl -fsSL -o /tmp/valentia-apu-status-enable.patch \
+     "https://raw.githubusercontent.com/EthanLI24/miniTE_TechnicalReport/cursor/duty-landmarks-crt-5367/.tmp-push/valentia-apu-status-enable.patch"
+3. Apply:
+   git apply /tmp/valentia-apu-status-enable.patch
+4. Run:
+   node scripts/verify-systems.mjs
+   npm run build
+5. Commit:
+   git add src/engine/sfx.ts scripts/verify-systems.mjs
+   git commit -m "APU \$4015 channel-enable status write"
+6. Push:
+   git push -u origin cursor/battle-terrain-tiles-5367
+7. Reply with the pushed SHA only. Do not invent other commits.
