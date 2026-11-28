@@ -1,0 +1,56 @@
+From c240649a42ea09fa06fd6545bc0ce6d83289beb9 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 22:08:47 +0000
+Subject: [PATCH] APU DMC channel mute gate (nesDmcChannelMute)
+
+---
+ scripts/verify-systems.mjs |  9 +++++++++
+ src/engine/sfx.ts          | 12 ++++++++++++
+ 2 files changed, 21 insertions(+)
+
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 7c41c7f..0e20e36 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -1954,6 +1954,15 @@ mustInclude(
+   ],
+   "nes-2a03-dmc-sample-mute",
+ );
++mustInclude(
++  "src/engine/sfx.ts",
++  [
++    "nesDmcChannelMute",
++    "nesDmcSampleMute",
++    "enabled",
++  ],
++  "nes-2a03-dmc-channel-mute",
++);
+ mustInclude(
+   "src/engine/sfx.ts",
+   [
+diff --git a/src/engine/sfx.ts b/src/engine/sfx.ts
+index 1cfb9e1..0616a2d 100644
+--- a/src/engine/sfx.ts
++++ b/src/engine/sfx.ts
+@@ -1464,6 +1464,18 @@ export function nesDmcSampleMute(
+   return !loop && (bitsRemaining | 0) <= 0;
+ }
+ 
++/**
++ * DMC channel mute gate: silenced when the sample has finished (non-loop) or
++ * the channel enable bit is clear. Still WEAK vs authentic NSF — no IRQ/DMA.
++ */
++export function nesDmcChannelMute(
++  bitsRemaining: number,
++  loop = false,
++  enabled = true,
++): boolean {
++  return !enabled || nesDmcSampleMute(bitsRemaining, loop);
++}
++
+ function dmcKick(
+   dur = 0.09,
+   gain = 0.028,
+-- 
+2.43.0
+
