@@ -1,0 +1,52 @@
+From f764893b9f60c9d90f2ff7db5ba3af5c2c3e4fc0 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 19:53:56 +0000
+Subject: [PATCH] Battler quaternary hurt/swing dust OAM densify
+
+Extra impact dust on hurt flash and foot-dust under infantry
+swing; full ROM battle-anim OAM tables remain WEAK.
+---
+ scripts/build-battler-atlases.py | 6 ++++++
+ scripts/verify-systems.mjs       | 2 ++
+ 2 files changed, 8 insertions(+)
+
+diff --git a/scripts/build-battler-atlases.py b/scripts/build-battler-atlases.py
+index 54f88d9..a66688d 100644
+--- a/scripts/build-battler-atlases.py
++++ b/scripts/build-battler-atlases.py
+@@ -437,6 +437,9 @@ def assemble_infantry_frame(
+         # Slash trail spark on strike frames
+         spark = tile8(bank, 14, 3)
+         canvas.paste(spark, (min(8, blade_x + 4), blade_y), spark)
++        # Quaternary foot-dust OAM under swing (full ROM tables still WEAK)
++        dust = tile8(bank, 15, 4)
++        canvas.paste(dust, (0, 12), dust)
+     return canvas
+ 
+ 
+@@ -585,6 +588,9 @@ def assemble_hurt_flash(
+     canvas.paste(pip, (0, 8), pip)
+     ring = tile8(flash_bank, 2, 20)
+     canvas.paste(ring, (6, 10), ring)
++    # Quaternary impact dust — denser hurt OAM (full ROM tables still WEAK)
++    dust = tile8(flash_bank, 1, 18)
++    canvas.paste(dust, (1, 12), dust)
+     return canvas
+ 
+ 
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index fdfbcca..14b8ccd 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -2165,6 +2165,8 @@ mustInclude(
+     "assemble_hurt_flash",
+     "Dense OAM hurt: slash spark",
+     "bank002 slash/flash OAM pips",
++    "Quaternary impact dust",
++    "Quaternary foot-dust OAM under swing",
+   ],
+   "dense-oam-hurt-flash",
+ );
+-- 
+2.43.0
+
