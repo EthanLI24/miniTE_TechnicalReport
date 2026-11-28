@@ -1,0 +1,91 @@
+From 403cd7d74a163d8c5d03c44ea357a092a68b10a1 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 19:55:49 +0000
+Subject: [PATCH] Map-cursor quaternary SE tip pip densify
+
+Blink frames get a SE tip pip under tertiary corner chrome;
+full ROM cursor OAM tables remain WEAK.
+---
+ scripts/build-map-cursor.py | 17 ++++++++++++++---
+ scripts/verify-systems.mjs  |  4 ++++
+ 2 files changed, 18 insertions(+), 3 deletions(-)
+
+diff --git a/scripts/build-map-cursor.py b/scripts/build-map-cursor.py
+index f9ae7d1..59126fb 100644
+--- a/scripts/build-map-cursor.py
++++ b/scripts/build-map-cursor.py
+@@ -18,6 +18,9 @@ FRAME_OFF_OVERLAY = (2, 12)
+ # Tertiary corner pip (hand-placed; still WEAK vs ROM cursor OAM tables)
+ FRAME_ON_PIP = (6, 12)
+ FRAME_OFF_PIP = (3, 12)
++# Quaternary tip pip — denser blink OAM (full ROM cursor tables still WEAK)
++FRAME_ON_QUAT = (7, 12)
++FRAME_OFF_QUAT = (0, 12)
+ 
+ 
+ def meta16_chr(im: Image.Image, mx: int, my: int) -> Image.Image:
+@@ -31,11 +34,16 @@ def meta16_chr(im: Image.Image, mx: int, my: int) -> Image.Image:
+     return out
+ 
+ 
++def tile8(im: Image.Image, tx: int, ty: int) -> Image.Image:
++    return im.crop((tx * 8, ty * 8, tx * 8 + 8, ty * 8 + 8))
++
++
+ def compose_frame(
+     bank: Image.Image,
+     base_xy: tuple[int, int],
+     over_xy: tuple[int, int],
+     pip_xy: tuple[int, int],
++    quat_xy: tuple[int, int],
+ ) -> Image.Image:
+     base = meta16_chr(bank, *base_xy)
+     overlay = meta16_chr(bank, *over_xy)
+@@ -44,6 +52,9 @@ def compose_frame(
+     out.paste(overlay, (0, 0), overlay)
+     # Dense tertiary corner pip — brightens select blink without ROM tables
+     out.paste(pip, (0, 0), pip)
++    # Quaternary SE tip pip
++    tip = tile8(bank, quat_xy[0] * 2 + 1, quat_xy[1] * 2 + 1)
++    out.paste(tip, (8, 8), tip)
+     return out
+ 
+ 
+@@ -51,8 +62,8 @@ def main() -> None:
+     if not BANK.exists():
+         raise SystemExit(f"missing {BANK}")
+     bank = Image.open(BANK).convert("RGBA")
+-    on = compose_frame(bank, FRAME_ON, FRAME_ON_OVERLAY, FRAME_ON_PIP)
+-    off = compose_frame(bank, FRAME_OFF, FRAME_OFF_OVERLAY, FRAME_OFF_PIP)
++    on = compose_frame(bank, FRAME_ON, FRAME_ON_OVERLAY, FRAME_ON_PIP, FRAME_ON_QUAT)
++    off = compose_frame(bank, FRAME_OFF, FRAME_OFF_OVERLAY, FRAME_OFF_PIP, FRAME_OFF_QUAT)
+     atlas = Image.new("RGBA", (CELL, CELL * 2), (0, 0, 0, 0))
+     atlas.paste(on, (0, 0))
+     atlas.paste(off, (0, CELL))
+@@ -60,7 +71,7 @@ def main() -> None:
+     atlas.save(OUT)
+     print(
+         f"wrote {OUT.relative_to(ROOT)} ({atlas.size[0]}x{atlas.size[1]}) "
+-        "frames=2 dense-overlay=True tertiary-pip=True"
++        "frames=2 dense-overlay=True tertiary-pip=True quaternary-tip-pip=True"
+     )
+ 
+ 
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index cbb1e85..c15d88c 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -2280,6 +2280,10 @@ mustInclude(
+     "FRAME_OFF_PIP",
+     "tertiary-pip=True",
+     "Dense tertiary corner pip",
++    "FRAME_ON_QUAT",
++    "FRAME_OFF_QUAT",
++    "Quaternary SE tip pip",
++    "quaternary-tip-pip=True",
+   ],
+   "map-cursor-tertiary-pip",
+ );
+-- 
+2.43.0
+
