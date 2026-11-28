@@ -15,31 +15,40 @@ import {
   computeHealCells,
   computeMoveRange,
   equippedWeapon,
+  adjacentAllies,
+  applyPhaseTerrainHazard,
   applyPhaseTerrainHeal,
+  combatExpAmount,
   applyRingPassives,
   forecastDamage,
   key,
   killExpAmount,
   planEnemyTurn,
   resetMoved,
+  dismissCantorSummons,
+  payMagicCost,
   resolveAttack,
+  resolveFortify,
   resolveHeal,
   emptyPassableCells,
   revealFog,
   spawnChapterUnits,
   spawnReinforcementUnits,
   tileAt,
+  tryWarpPad,
   unitAt,
   visibleCells,
 } from "../engine/battle";
-import { WEAPONS } from "../data/weapons";
+import { classCanUseWeapon, WEAPONS } from "../data/weapons";
 import { deathQuoteFor, openingForChapter } from "../data/dialogue";
 import { joinLine } from "../data/joins";
 import { wavesForChapter } from "../data/reinforcements";
 import { matchTalkRule } from "../data/talkRecruit";
 import { eventsForChapter, type VillageEvent } from "../data/villages";
 import { gainExp, rosterFromCharacter, type StatGainKey } from "../engine/growth";
+import { playSfx, startBgm, stopBgm, unlockAudio } from "../engine/sfx";
 import { DeployView } from "./DeployView";
+import { BattlerSprite } from "./BattlerSprite";
 import { Portrait } from "./Portrait";
 import { UnitSprite } from "./UnitSprite";
 import "./BattleView.css";
@@ -54,6 +63,8 @@ const TILE_LABEL: Record<string, string> = {
   sand: "沙漠",
   castle: "城内",
   shrine: "神殿",
+  swamp: "沼泽",
+  warp: "传送阵",
 };
 
 interface VillageReward {
@@ -68,6 +79,8 @@ interface Props {
   army?: string[];
   equipment?: Record<string, string>;
   accessories?: Record<string, string>;
+  /** Owned weapon ids per character — mid-battle equip swap. */
+  bags?: Record<string, string[]>;
   onTitle: () => void;
   onVictory: (
     updatedRoster: Record<string, RosterUnitState>,
@@ -76,6 +89,14 @@ interface Props {
   onRetreat: () => void;
   onVillageReward?: (reward: VillageReward) => void;
   onAccessoryConsumed?: (characterId: string) => void;
+  /** Persist mid-battle weapon change to campaign equipment. */
+  onEquipChange?: (characterId: string, weaponId: string) => void;
+  /** Persist mid-battle bag / accessory changes after free trade. */
+  onInventoryChange?: (patch: {
+    bags: Record<string, string[]>;
+    equipment: Record<string, string>;
+    accessories: Record<string, string>;
+  }) => void;
 }
 
 export function BattleView({
@@ -84,12 +105,19 @@ export function BattleView({
   army,
   equipment,
   accessories,
+  bags,
   onTitle,
   onVictory,
   onRetreat,
   onVillageReward,
   onAccessoryConsumed,
+  onEquipChange,
+  onInventoryChange,
 }: Props) {
+  useEffect(() => {
+    startBgm("battle");
+    return () => stopBgm();
+  }, []);
   const map = chapter.map;
   const [deployed, setDeployed] = useState<string[] | null>(null);
   const [units, setUnits] = useState<BattleUnit[]>([]);
@@ -126,6 +154,8 @@ export function BattleView({
     defClass: string;
     atkTeam: "player" | "enemy";
     defTeam: "player" | "enemy";
+    /** Visual strike style from equipped weapon. */
+    style: "melee" | "bow" | "magic";
   } | null>(null);
   const [log, setLog] = useState<BattleLogEntry[]>([
     { id: 0, text: `${chapter.title} · ${chapter.subtitle}——${map.objective}` },
@@ -143,38 +173,53 @@ export function BattleView({
     setLog((prev) => [...prev.slice(-40), { id, text }]);
   }, []);
 
-  const creditKill = useCallback(
-    (atk: BattleUnit, def: BattleUnit, logFn: (t: string) => void) => {
+  const creditExp = useCallback(
+    (atk: BattleUnit, amount: number, logFn: (t: string) => void) => {
       const cid = atk.characterId ?? atk.id;
-      if (atk.team !== "player" || !CHARACTERS[cid]) return;
+      if (atk.team !== "player" || !CHARACTERS[cid] || amount <= 0) return;
       const prev = rosterDelta[cid] ?? roster[cid] ?? rosterFromCharacter(cid);
-      const amount = killExpAmount(atk, def);
-      const { state, leveled, gains } = gainExp(prev, amount);
+      const acc = atk.accessoryId ? WEAPONS[atk.accessoryId] : undefined;
+      const { state, leveled, gains } = gainExp(prev, amount, {
+        doubleGrowth: !!acc?.doubleGrowth,
+      });
       setRosterDelta((d) => ({ ...d, [cid]: state }));
       logFn(`${atk.name} 获得经验 ${amount}${leveled ? ` · 升至 Lv.${state.level}` : ""}`);
       if (leveled && gains) {
+        playSfx("levelup");
         setLevelFlash({ name: atk.name, level: state.level, gains });
         setUnits((prevU) =>
-          prevU.map((u) =>
-            u.id !== atk.id
-              ? u
-              : {
-                  ...u,
-                  maxHp: state.maxHp,
-                  hp: Math.min(u.hp + (gains.maxHp ?? 0), state.maxHp),
-                  atk: state.atk,
-                  skl: state.skl,
-                  spd: state.spd,
-                  lck: state.lck,
-                  def: state.def,
-                  res: state.res,
-                  level: state.level,
-                },
-          ),
+          prevU.map((u) => {
+            if (u.id !== atk.id) return u;
+            const next = {
+              ...u,
+              maxHp: state.maxHp,
+              hp: Math.min(u.hp + (gains.maxHp ?? 0), state.maxHp),
+              atk: state.atk,
+              skl: state.skl,
+              spd: state.spd,
+              lck: state.lck,
+              def: state.def,
+              res: state.res,
+              level: state.level,
+            };
+            // Keep Angel/Speed Ring fixed stats after level-up
+            if (acc?.fixLck != null) next.lck = acc.fixLck;
+            if (acc?.fixSpd != null) next.spd = acc.fixSpd;
+            if (acc?.defBonus) next.def = state.def + acc.defBonus;
+            if (acc?.resBonus) next.res = state.res + acc.resBonus;
+            return next;
+          }),
         );
       }
     },
     [roster, rosterDelta],
+  );
+
+  const creditKill = useCallback(
+    (atk: BattleUnit, def: BattleUnit, logFn: (t: string) => void) => {
+      creditExp(atk, killExpAmount(atk, def), logFn);
+    },
+    [creditExp],
   );
 
   function beginBattle(ids: string[]) {
@@ -293,6 +338,7 @@ export function BattleView({
       let nid = logId.current;
       const team = phase === "player" ? "player" : "enemy";
       applyPhaseTerrainHeal(map, next, team, entries, () => nid++);
+      applyPhaseTerrainHazard(map, next, team, entries, () => nid++);
       applyRingPassives(next, team, entries, () => nid++);
       logId.current = nid;
       for (const e of entries) pushLog(e.text);
@@ -374,6 +420,7 @@ export function BattleView({
           const atk = next.find((u) => u.id === act.unitId)!;
           const def = next.find((u) => u.id === act.attackId);
           if (!def || !def.alive) continue;
+          playSfx("hit");
           setCombatFx({
             atkId: atk.id,
             defId: def.id,
@@ -383,8 +430,9 @@ export function BattleView({
             defClass: def.classId,
             atkTeam: atk.team,
             defTeam: def.team,
+            style: combatStyleFor(atk),
           });
-          await wait(520);
+          await wait(combatStyleFor(atk) === "melee" ? 520 : 620);
           if (cancelled) {
             setCombatFx(null);
             return;
@@ -392,7 +440,15 @@ export function BattleView({
           const before = [atk, def].map((u) => ({ ...u }));
           const entries: BattleLogEntry[] = [];
           let nid = logId.current;
-          resolveAttack(atk, def, map, entries, () => nid++);
+          const defWasAlive = def.alive;
+          const atkWasAlive = atk.alive;
+          resolveAttack(atk, def, map, entries, () => nid++, next);
+          if (defWasAlive && !def.alive && def.classId === "cantor") {
+            dismissCantorSummons(next, def.id, entries, () => nid++);
+          }
+          if (atkWasAlive && !atk.alive && atk.classId === "cantor") {
+            dismissCantorSummons(next, atk.id, entries, () => nid++);
+          }
           logId.current = nid;
           for (const e of entries) pushLog(e.text);
           appendDeathQuotes(before, [atk, def], pushLog);
@@ -440,6 +496,8 @@ export function BattleView({
 
   function selectPlayerUnit(unit: BattleUnit) {
     if (phase !== "player" || unit.team !== "player" || unit.moved || !unit.alive) return;
+    unlockAudio();
+    playSfx("select");
     const moveCells = [...computeMoveRange(map, units, unit)];
     const attackCells = [...computeAttackCells(map, units, unit)];
     const healCells = [...computeHealCells(map, units, unit)];
@@ -458,7 +516,18 @@ export function BattleView({
     });
   }
 
-  function finishUnitAction(next: BattleUnit[]) {
+  function finishUnitAction(next: BattleUnit[], actorId?: string) {
+    // Gaiden warp pads: waiting on a pad teleports if the exit is free.
+    const actor = actorId
+      ? next.find((u) => u.id === actorId)
+      : next.find((u) => u.moved && u.alive && u.team === "player");
+    if (actor?.alive && map.warps?.[key(actor.x, actor.y)]) {
+      const entries: BattleLogEntry[] = [];
+      let nid = logId.current;
+      tryWarpPad(map, next, actor, entries, () => nid++);
+      logId.current = nid;
+      for (const e of entries) pushLog(e.text);
+    }
     setUnits(next);
     setMode({ kind: "idle" });
     const ended = checkPhaseEnd(next, "player", map);
@@ -482,18 +551,50 @@ export function BattleView({
       return;
     }
 
+    if (mode.kind === "allyWarp") {
+      if (!mode.landCells.includes(key(x, y)) || clicked) return;
+      const next = units.map((u) => ({ ...u }));
+      const caster = next.find((u) => u.id === mode.unitId);
+      const ally = next.find((u) => u.id === mode.allyId);
+      if (!caster || !ally) {
+        setMode({ kind: "idle" });
+        return;
+      }
+      const entries: BattleLogEntry[] = [];
+      let nid = logId.current;
+      if (!payMagicCost(caster, entries, () => nid++)) {
+        logId.current = nid;
+        for (const e of entries) pushLog(e.text);
+        setMode({ kind: "idle" });
+        return;
+      }
+      ally.x = x;
+      ally.y = y;
+      entries.push({
+        id: nid++,
+        text: `${caster.name} 将 ${ally.name} 传送至 (${x + 1},${y + 1})`,
+      });
+      logId.current = nid;
+      for (const e of entries) pushLog(e.text);
+      caster.moved = true;
+      finishUnitAction(next, caster.id);
+      return;
+    }
+
     if (mode.kind === "selected") {
       const unit = units.find((u) => u.id === mode.unitId)!;
       if (clicked && clicked.id === unit.id) {
         const attackCells = [...computeAttackCells(map, units, unit)];
         const healCells = [...computeHealCells(map, units, unit)];
         const talkCells = computeTalkCells(unit, unit.x, unit.y);
+        const tradeCells = adjacentAllies(units, unit).map((u) => key(u.x, u.y));
         setMode({
           kind: "moved",
           unitId: unit.id,
           attackCells,
           healCells,
           talkCells,
+          tradeCells,
           fromX: unit.x,
           fromY: unit.y,
         });
@@ -508,10 +609,11 @@ export function BattleView({
         );
         pushLog(`${unit.name} 使用再移动之环，传送至 (${x + 1},${y + 1})`);
         onAccessoryConsumed?.(cid);
-        finishUnitAction(next);
+        finishUnitAction(next, unit.id);
         return;
       }
       if (mode.moveCells.includes(key(x, y))) {
+        playSfx("move");
         const next = units.map((u) =>
           u.id === unit.id ? { ...u, x, y } : u,
         );
@@ -520,24 +622,66 @@ export function BattleView({
         const attackCells = [...computeAttackCells(map, next, moved)];
         const healCells = [...computeHealCells(map, next, moved)];
         const talkCells = computeTalkCells(moved, moved.x, moved.y);
+        const tradeCells = adjacentAllies(next, moved).map((u) => key(u.x, u.y));
         setMode({
           kind: "moved",
           unitId: unit.id,
           attackCells,
           healCells,
           talkCells,
+          tradeCells,
           fromX: unit.x,
           fromY: unit.y,
         });
-        pushLog(`${unit.name} 移动至 (${x + 1},${y + 1})`);
+        const onWarp = tileAt(map, x, y) === "warp";
+        pushLog(
+          `${unit.name} 移动至 (${x + 1},${y + 1})` +
+            (onWarp ? " · 传送阵（待命即可传送）" : ""),
+        );
         return;
       }
       setMode({ kind: "idle" });
       return;
     }
 
+    if (mode.kind === "trade") {
+      // Click elsewhere to return to moved action menu
+      if (clicked && clicked.id === mode.partnerId) return;
+      setMode({
+        kind: "moved",
+        unitId: mode.unitId,
+        attackCells: mode.attackCells,
+        healCells: mode.healCells,
+        talkCells: mode.talkCells,
+        tradeCells: mode.tradeCells,
+        fromX: mode.fromX,
+        fromY: mode.fromY,
+      });
+      return;
+    }
+
     if (mode.kind === "moved") {
       const unit = units.find((u) => u.id === mode.unitId)!;
+      if (
+        mode.tradeCells.includes(key(x, y)) &&
+        clicked &&
+        clicked.team === "player" &&
+        clicked.id !== unit.id
+      ) {
+        setMode({
+          kind: "trade",
+          unitId: unit.id,
+          partnerId: clicked.id,
+          attackCells: mode.attackCells,
+          healCells: mode.healCells,
+          talkCells: mode.talkCells,
+          tradeCells: mode.tradeCells,
+          fromX: mode.fromX,
+          fromY: mode.fromY,
+        });
+        pushLog(`${unit.name} 与 ${clicked.name} 交换物品`);
+        return;
+      }
       if (mode.talkCells.includes(key(x, y)) && clicked && clicked.team === "enemy") {
         const rule = matchTalkRule(chapter.id, unit, clicked);
         if (rule) {
@@ -558,7 +702,7 @@ export function BattleView({
           onVillageReward?.({ recruit: rule.recruitId });
           const line = joinLine(rule.recruitId);
           if (line) pushLog(line);
-          finishUnitAction(next);
+          finishUnitAction(next, unit.id);
           return;
         }
       }
@@ -566,13 +710,32 @@ export function BattleView({
         const next = units.map((u) => ({ ...u }));
         const healer = next.find((u) => u.id === unit.id)!;
         const target = next.find((u) => u.id === clicked.id)!;
+        const wpn = equippedWeapon(healer);
+        // Gaiden Warp: choose landing tile for the ally
+        if (wpn.id === "warp" || wpn.passive === "warp") {
+          const landCells = [...emptyPassableCells(map, next)].filter(
+            (k) => k !== key(target.x, target.y),
+          );
+          setMode({
+            kind: "allyWarp",
+            unitId: healer.id,
+            allyId: target.id,
+            landCells,
+          });
+          pushLog(`${healer.name} 准备传送 ${target.name}……选择落点`);
+          return;
+        }
         const entries: BattleLogEntry[] = [];
         let nid = logId.current;
-        resolveHeal(healer, target, entries, () => nid++);
+        if (wpn.id === "fortify") {
+          resolveFortify(healer, next, map, entries, () => nid++);
+        } else {
+          resolveHeal(healer, target, entries, () => nid++);
+        }
         logId.current = nid;
         for (const e of entries) pushLog(e.text);
         healer.moved = true;
-        finishUnitAction(next);
+        finishUnitAction(next, healer.id);
         return;
       }
       if (mode.attackCells.includes(key(x, y)) && clicked) {
@@ -584,6 +747,7 @@ export function BattleView({
           const previewAtk = unitsRef.current.find((u) => u.id === atkId);
           const previewDef = unitsRef.current.find((u) => u.id === defId);
           if (previewAtk && previewDef) {
+            playSfx("hit");
             setCombatFx({
               atkId,
               defId,
@@ -593,9 +757,10 @@ export function BattleView({
               defClass: previewDef.classId,
               atkTeam: previewAtk.team,
               defTeam: previewDef.team,
+              style: combatStyleFor(previewAtk),
             });
           }
-          await wait(520);
+          await wait(previewAtk && combatStyleFor(previewAtk) !== "melee" ? 620 : 520);
           const next = unitsRef.current.map((u) => ({ ...u }));
           const atk = next.find((u) => u.id === atkId);
           const def = next.find((u) => u.id === defId);
@@ -605,20 +770,33 @@ export function BattleView({
             return;
           }
           const before = [atk, def].map((u) => ({ ...u }));
+          const defHpBefore = def.hp;
           const entries: BattleLogEntry[] = [];
           let nid = logId.current;
           const wasAlive = def.alive;
-          resolveAttack(atk, def, map, entries, () => nid++);
+          resolveAttack(atk, def, map, entries, () => nid++, next);
+          if (wasAlive && !def.alive && def.classId === "cantor") {
+            dismissCantorSummons(next, def.id, entries, () => nid++);
+          }
+          if (atk.classId === "cantor" && !atk.alive) {
+            dismissCantorSummons(next, atk.id, entries, () => nid++);
+          }
           logId.current = nid;
           for (const e of entries) pushLog(e.text);
           appendDeathQuotes(before, [atk, def], pushLog);
-          if (wasAlive && !def.alive && atk.team === "player") {
-            creditKill(atk, def, pushLog);
+          if (atk.team === "player") {
+            if (wasAlive && !def.alive) {
+              creditKill(atk, def, pushLog);
+            } else {
+              const dealt = Math.max(0, defHpBefore - def.hp);
+              const amt = combatExpAmount(atk, def, dealt);
+              if (amt > 0) creditExp(atk, amt, pushLog);
+            }
           }
           atk.moved = true;
           setCombatFx(null);
           playerBusy.current = false;
-          finishUnitAction(next);
+          finishUnitAction(next, atk.id);
         })();
         return;
       }
@@ -627,12 +805,12 @@ export function BattleView({
         u.id === unit.id ? { ...healed, moved: true } : u,
       );
       pushLog(`${unit.name} 待命`);
-      finishUnitAction(next);
+      finishUnitAction(next, unit.id);
     }
   }
 
   function cancel() {
-    if (mode.kind === "moved") {
+    if (mode.kind === "moved" || mode.kind === "trade") {
       setUnits((prev) =>
         prev.map((u) =>
           u.id === mode.unitId ? { ...u, x: mode.fromX, y: mode.fromY } : u,
@@ -646,16 +824,29 @@ export function BattleView({
     mode.kind === "selected" ? mode.moveCells : [],
   );
   const warpSet = new Set(
-    mode.kind === "selected" ? (mode.warpCells ?? []) : [],
+    mode.kind === "selected"
+      ? (mode.warpCells ?? [])
+      : mode.kind === "allyWarp"
+        ? mode.landCells
+        : [],
   );
   const attackSet = new Set(
-    mode.kind === "selected" || mode.kind === "moved" ? mode.attackCells : [],
+    mode.kind === "selected" || mode.kind === "moved" || mode.kind === "trade"
+      ? mode.attackCells
+      : [],
   );
   const healSet = new Set(
-    mode.kind === "selected" || mode.kind === "moved" ? mode.healCells : [],
+    mode.kind === "selected" || mode.kind === "moved" || mode.kind === "trade"
+      ? mode.healCells
+      : [],
   );
   const talkSet = new Set(
-    mode.kind === "selected" || mode.kind === "moved" ? mode.talkCells : [],
+    mode.kind === "selected" || mode.kind === "moved" || mode.kind === "trade"
+      ? mode.talkCells
+      : [],
+  );
+  const tradeSet = new Set(
+    mode.kind === "moved" || mode.kind === "trade" ? mode.tradeCells : [],
   );
 
   if (!deployed) {
@@ -706,7 +897,9 @@ export function BattleView({
               结束回合
             </button>
           )}
-          {(mode.kind === "selected" || mode.kind === "moved") && (
+          {(mode.kind === "selected" ||
+            mode.kind === "moved" ||
+            mode.kind === "allyWarp") && (
             <button type="button" className="battle__btn battle__btn--ghost" onClick={cancel}>
               取消
             </button>
@@ -757,10 +950,11 @@ export function BattleView({
                   fogHidden ? "cell--fog" : `cell--${tile}`,
                   fogDim ? "cell--fog-dim" : "",
                   isMove ? "cell--move" : "",
-                  isWarp ? "cell--warp" : "",
+                  isWarp ? "cell--rewarp" : "",
                   isAtk ? "cell--attack" : "",
                   isHeal ? "cell--heal" : "",
                   isTalk ? "cell--talk" : "",
+                  tradeSet.has(k) ? "cell--trade" : "",
                   isHover ? "cell--hover" : "",
                   isSeize ? "cell--seize" : "",
                 ].join(" ")}
@@ -819,6 +1013,112 @@ export function BattleView({
                 </p>
               </div>
             )}
+            {mode.kind === "trade" && (
+              <BattleTradePanel
+                units={units}
+                bags={bags ?? {}}
+                equipment={equipment ?? {}}
+                accessories={accessories ?? {}}
+                unitId={mode.unitId}
+                partnerId={mode.partnerId}
+                onDone={() =>
+                  setMode({
+                    kind: "moved",
+                    unitId: mode.unitId,
+                    attackCells: mode.attackCells,
+                    healCells: mode.healCells,
+                    talkCells: mode.talkCells,
+                    tradeCells: mode.tradeCells,
+                    fromX: mode.fromX,
+                    fromY: mode.fromY,
+                  })
+                }
+                onTrade={(patch, text) => {
+                  onInventoryChange?.(patch);
+                  // Unequip battle units if their weapon was traded away
+                  setUnits((prev) =>
+                    prev.map((u) => {
+                      const cid = u.characterId ?? u.id;
+                      const eq = patch.equipment[cid];
+                      if (!eq || eq === u.weaponId) {
+                        if (u.weaponId && !(patch.bags[cid] ?? []).includes(u.weaponId)) {
+                          return { ...u, weaponId: undefined };
+                        }
+                        return u;
+                      }
+                      const w = WEAPONS[eq];
+                      return {
+                        ...u,
+                        weaponId: eq,
+                        attackRange: w?.range ?? u.attackRange,
+                      };
+                    }),
+                  );
+                  pushLog(text);
+                }}
+              />
+            )}
+            {selectedUnit &&
+              selectedUnit.team === "player" &&
+              selectedUnit.alive &&
+              phase === "player" &&
+              (mode.kind === "selected" || mode.kind === "moved") && (
+                <div className="battle__equip">
+                  <h3>换装</h3>
+                  <p className="panel__muted">
+                    当前：
+                    {WEAPONS[selectedUnit.weaponId ?? ""]?.name ??
+                      equippedWeapon(selectedUnit).name}
+                  </p>
+                  <ul className="battle__equip-list">
+                    {(bags?.[selectedUnit.characterId ?? selectedUnit.id] ?? [])
+                      .filter((wid) =>
+                        classCanUseWeapon(
+                          selectedUnit.classId,
+                          wid,
+                          selectedUnit.characterId ?? selectedUnit.id,
+                        ),
+                      )
+                      .filter((wid) => {
+                        const w = WEAPONS[wid];
+                        return w && w.kind !== "shield" && !w.passive;
+                      })
+                      .map((wid) => {
+                        const w = WEAPONS[wid]!;
+                        const active = selectedUnit.weaponId === wid;
+                        return (
+                          <li key={wid}>
+                            <button
+                              type="button"
+                              className="battle__btn battle__btn--ghost"
+                              disabled={active}
+                              onClick={() => {
+                                const cid =
+                                  selectedUnit.characterId ?? selectedUnit.id;
+                                setUnits((prev) =>
+                                  prev.map((u) =>
+                                    u.id !== selectedUnit.id
+                                      ? u
+                                      : {
+                                          ...u,
+                                          weaponId: wid,
+                                          attackRange: w.range,
+                                        },
+                                  ),
+                                );
+                                onEquipChange?.(cid, wid);
+                                pushLog(`${selectedUnit.name} 装备了 ${w.name}`);
+                              }}
+                            >
+                              {w.name}
+                              {active ? " · 装备中" : ""}
+                            </button>
+                          </li>
+                        );
+                      })}
+                  </ul>
+                </div>
+              )}
           </section>
 
           <section className="panel panel--log">
@@ -900,14 +1200,36 @@ export function BattleView({
       )}
 
       {combatFx && !talk && (
-        <div className="combat-scene" aria-hidden>
+        <div className={`combat-scene combat-scene--${combatFx.style}`} aria-hidden>
+          <div className="combat-scene__arena">
+            <BattlerSprite
+              classId={combatFx.atkClass}
+              team={combatFx.atkTeam}
+              striking={combatFx.style === "melee"}
+            />
+            <span
+              className={
+                combatFx.style === "bow"
+                  ? "combat-scene__arrow"
+                  : combatFx.style === "magic"
+                    ? "combat-scene__bolt"
+                    : "combat-scene__slash"
+              }
+            />
+            <BattlerSprite
+              classId={combatFx.defClass}
+              team={combatFx.defTeam}
+              faceLeft
+              hitFlash
+            />
+          </div>
           <div className="combat-scene__strip">
             <div className={`combat-scene__side combat-scene__side--${combatFx.atkTeam}`}>
               <Portrait
                 characterId={combatFx.atkId}
                 classId={combatFx.atkClass}
                 name={combatFx.atkName}
-                size={64}
+                size={48}
               />
               <div>
                 <strong>{combatFx.atkName}</strong>
@@ -924,7 +1246,7 @@ export function BattleView({
                 characterId={combatFx.defId}
                 classId={combatFx.defClass}
                 name={combatFx.defName}
-                size={64}
+                size={48}
               />
             </div>
           </div>
@@ -1113,6 +1435,113 @@ function UnitCard({ unit }: { unit: BattleUnit }) {
       </dl>
     </div>
   );
+}
+
+/** Mid-battle adjacent free trade (Gaiden). */
+function BattleTradePanel({
+  units,
+  bags,
+  equipment,
+  accessories,
+  unitId,
+  partnerId,
+  onDone,
+  onTrade,
+}: {
+  units: BattleUnit[];
+  bags: Record<string, string[]>;
+  equipment: Record<string, string>;
+  accessories: Record<string, string>;
+  unitId: string;
+  partnerId: string;
+  onDone: () => void;
+  onTrade: (
+    patch: {
+      bags: Record<string, string[]>;
+      equipment: Record<string, string>;
+      accessories: Record<string, string>;
+    },
+    text: string,
+  ) => void;
+}) {
+  const a = units.find((u) => u.id === unitId);
+  const b = units.find((u) => u.id === partnerId);
+  if (!a || !b) return null;
+  const aCid = a.characterId ?? a.id;
+  const bCid = b.characterId ?? b.id;
+  const aBag = bags[aCid] ?? [];
+  const bBag = bags[bCid] ?? [];
+
+  const give = (fromCid: string, toCid: string, fromName: string, toName: string, wid: string) => {
+    const fromBag = (bags[fromCid] ?? []).filter((id) => id !== wid);
+    const toBag = [...(bags[toCid] ?? [])];
+    if (!toBag.includes(wid)) toBag.push(wid);
+    const nextEq = { ...equipment };
+    const nextAcc = { ...accessories };
+    if (nextEq[fromCid] === wid) delete nextEq[fromCid];
+    if (nextAcc[fromCid] === wid) delete nextAcc[fromCid];
+    onTrade(
+      {
+        bags: { ...bags, [fromCid]: fromBag, [toCid]: toBag },
+        equipment: nextEq,
+        accessories: nextAcc,
+      },
+      `${fromName} 将 ${WEAPONS[wid]?.name ?? wid} 交给了 ${toName}`,
+    );
+  };
+
+  return (
+    <div className="battle__equip battle__trade">
+      <h3>交换 · {a.name} ↔ {b.name}</h3>
+      <p className="panel__muted">外传式自由交易——交换后可继续攻击或待命。</p>
+      <div className="battle__trade-cols">
+        <div>
+          <h4>{a.name}</h4>
+          <ul className="battle__equip-list">
+            {aBag.map((wid) => (
+              <li key={`a-${wid}`}>
+                <button
+                  type="button"
+                  className="battle__btn battle__btn--ghost"
+                  onClick={() => give(aCid, bCid, a.name, b.name, wid)}
+                >
+                  {WEAPONS[wid]?.name ?? wid} →
+                </button>
+              </li>
+            ))}
+            {aBag.length === 0 && <li className="panel__muted">空</li>}
+          </ul>
+        </div>
+        <div>
+          <h4>{b.name}</h4>
+          <ul className="battle__equip-list">
+            {bBag.map((wid) => (
+              <li key={`b-${wid}`}>
+                <button
+                  type="button"
+                  className="battle__btn battle__btn--ghost"
+                  onClick={() => give(bCid, aCid, b.name, a.name, wid)}
+                >
+                  ← {WEAPONS[wid]?.name ?? wid}
+                </button>
+              </li>
+            ))}
+            {bBag.length === 0 && <li className="panel__muted">空</li>}
+          </ul>
+        </div>
+      </div>
+      <button type="button" className="battle__btn" onClick={onDone}>
+        完成交换
+      </button>
+    </div>
+  );
+}
+
+function combatStyleFor(unit: BattleUnit): "melee" | "bow" | "magic" {
+  const w = equippedWeapon(unit);
+  if (w.magical || w.kind === "magic") return "magic";
+  if (w.kind === "bow") return "bow";
+  return "melee";
 }
 
 function wait(ms: number) {

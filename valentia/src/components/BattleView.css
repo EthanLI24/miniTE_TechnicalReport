@@ -211,6 +211,13 @@
   background-position: calc(8 * var(--cell) * -1) 0;
 }
 
+.cell--swamp {
+  /* Reuse sand tile graphic with bog tint until atlas gains a dedicated cell */
+  background-color: #3a4a28;
+  background-position: calc(6 * var(--cell) * -1) 0;
+  filter: hue-rotate(55deg) saturate(0.85);
+}
+
 .cell--fog {
   background-image: none;
   background-color: #0a1210;
@@ -221,10 +228,11 @@
 }
 
 .cell--move::after,
-.cell--warp::after,
+.cell--rewarp::after,
 .cell--attack::after,
 .cell--heal::after,
-.cell--talk::after {
+.cell--talk::after,
+.cell--trade::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -236,9 +244,32 @@
   background: var(--move);
 }
 
-.cell--warp::after {
+.cell--rewarp::after {
   background: rgba(140, 90, 200, 0.4);
   box-shadow: inset 0 0 0 1px rgba(200, 170, 255, 0.45);
+}
+
+.cell--trade::after {
+  background: rgba(212, 175, 55, 0.35);
+  box-shadow: inset 0 0 0 1px rgba(212, 175, 55, 0.55);
+}
+
+.cell--warp {
+  background-color: #5a3a78;
+  background-position: calc(8 * var(--cell) * -1) 0;
+}
+
+.battle__trade-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin: 0.4rem 0 0.6rem;
+}
+
+.battle__trade-cols h4 {
+  margin: 0 0 0.25rem;
+  font-size: 0.85rem;
+  color: var(--gold, #c9a66b);
 }
 
 .cell--attack::after {
@@ -576,6 +607,35 @@
   margin: 0.2rem 0;
 }
 
+.battle__equip {
+  margin-top: 0.75rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid rgba(212, 160, 23, 0.25);
+}
+
+.battle__equip h3 {
+  margin: 0 0 0.35rem;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 400;
+  color: #d4a017;
+}
+
+.battle__equip-list {
+  list-style: none;
+  margin: 0.35rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.battle__equip-list .battle__btn {
+  width: 100%;
+  justify-content: flex-start;
+  font-size: 0.8rem;
+}
+
 .roster {
   list-style: none;
   margin: 0;
@@ -685,6 +745,195 @@
   z-index: 8;
   pointer-events: none;
   animation: combat-scene-in 0.2s ease-out;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.combat-scene__arena {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 1.75rem;
+  padding: 0.55rem 1.25rem 0.35rem;
+  min-width: min(92vw, 280px);
+  background:
+    linear-gradient(180deg, rgba(18, 36, 28, 0.15) 0%, rgba(10, 20, 16, 0.92) 55%),
+    repeating-linear-gradient(
+      90deg,
+      #2a4a32 0 8px,
+      #243e2c 8px 16px
+    );
+  border: 2px solid #d4a017;
+  border-bottom: 0;
+  box-shadow: 0 0 24px rgba(0, 0, 0, 0.4);
+  image-rendering: pixelated;
+}
+
+.combat-scene__slash {
+  position: absolute;
+  left: 50%;
+  bottom: 1.4rem;
+  width: 36px;
+  height: 36px;
+  margin-left: -18px;
+  background: linear-gradient(
+    135deg,
+    transparent 40%,
+    #f0e6c8 46%,
+    #d4a017 50%,
+    #f0e6c8 54%,
+    transparent 60%
+  );
+  animation: combat-slash 0.38s ease-out;
+  opacity: 0.95;
+  pointer-events: none;
+}
+
+.combat-scene__arrow {
+  position: absolute;
+  left: 22%;
+  bottom: 1.55rem;
+  width: 28px;
+  height: 6px;
+  background: linear-gradient(90deg, #c9a66b 0%, #f0e6c8 55%, #fff6d8 100%);
+  clip-path: polygon(0 40%, 78% 40%, 78% 0, 100% 50%, 78% 100%, 78% 60%, 0 60%);
+  animation: combat-arrow 0.48s ease-out forwards;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.combat-scene__bolt {
+  position: absolute;
+  left: 28%;
+  bottom: 1.35rem;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #e8f0ff 0%, #7ab0ff 45%, #3a5cff 100%);
+  box-shadow:
+    0 0 10px rgba(120, 170, 255, 0.85),
+    0 0 2px #fff;
+  animation: combat-bolt 0.5s ease-out forwards;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.combat-scene--magic .combat-scene__arena {
+  background:
+    linear-gradient(180deg, rgba(40, 28, 64, 0.35) 0%, rgba(10, 16, 28, 0.92) 55%),
+    repeating-linear-gradient(90deg, #2a3450 0 8px, #222a42 8px 16px);
+}
+
+.combat-scene--bow .combat-scene__arena {
+  background:
+    linear-gradient(180deg, rgba(28, 40, 24, 0.2) 0%, rgba(10, 20, 16, 0.92) 55%),
+    repeating-linear-gradient(90deg, #3a5238 0 8px, #324830 8px 16px);
+}
+
+@keyframes combat-slash {
+  0% {
+    transform: scale(0.4) rotate(-18deg);
+    opacity: 0;
+  }
+  40% {
+    transform: scale(1.25) rotate(8deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 0.55;
+  }
+}
+
+@keyframes combat-arrow {
+  0% {
+    transform: translateX(0) scaleX(0.6);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(118px) scaleX(1);
+    opacity: 0.2;
+  }
+}
+
+@keyframes combat-bolt {
+  0% {
+    transform: translate(0, 8px) scale(0.4);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+    transform: translate(24px, -2px) scale(1.1);
+  }
+  100% {
+    transform: translate(100px, 4px) scale(0.85);
+    opacity: 0.15;
+  }
+}
+
+.battler {
+  display: block;
+  flex-shrink: 0;
+  image-rendering: pixelated;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.45));
+}
+
+.battler--face-left {
+  transform: scaleX(-1);
+}
+
+.battler--strike {
+  animation: battler-lunge 0.38s ease-out;
+}
+
+.battler--hit {
+  animation: battler-recoil 0.38s ease-out;
+}
+
+.battler--face-left.battler--hit {
+  animation: battler-recoil-left 0.38s ease-out;
+}
+
+@keyframes battler-lunge {
+  0% {
+    transform: translate(0, 0);
+  }
+  40% {
+    transform: translate(14px, -6px) scale(1.08);
+    filter: brightness(1.35) drop-shadow(0 3px 0 rgba(0, 0, 0, 0.45));
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+@keyframes battler-recoil {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  35% {
+    transform: translate(10px, 2px);
+    filter: brightness(2) drop-shadow(0 3px 0 rgba(0, 0, 0, 0.45));
+  }
+}
+
+@keyframes battler-recoil-left {
+  0%,
+  100% {
+    transform: scaleX(-1) translate(0, 0);
+  }
+  35% {
+    transform: scaleX(-1) translate(10px, 2px);
+    filter: brightness(2) drop-shadow(0 3px 0 rgba(0, 0, 0, 0.45));
+  }
 }
 
 .combat-scene__strip {
