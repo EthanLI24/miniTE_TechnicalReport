@@ -1,0 +1,114 @@
+From 97df8200cb2370a5f0c804d82ce3c83261f2a77d Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 19:35:32 +0000
+Subject: [PATCH] Map cursor tertiary corner pip densify
+
+Hand-place bank015 tertiary pip on blink frames; full ROM cursor
+OAM tables still WEAK.
+---
+ public/art/map-cursor.png   | Bin 393 -> 364 bytes
+ scripts/build-map-cursor.py |  19 +++++++++++++++----
+ scripts/verify-systems.mjs  |  10 ++++++++++
+ 3 files changed, 25 insertions(+), 4 deletions(-)
+
+diff --git a/public/art/map-cursor.png b/public/art/map-cursor.png
+index cb2c0b200b27ddeb03ea637bd150a00454cec134..df159ff743060bfcb7a14630ff86149326ff2c9c 100644
+GIT binary patch
+delta 337
+zcmV-X0j~au1MC8jB!4qWL_t(|oW)eJt;HY=v?B^eahV|~8HX`Ej>`-|$tZOE%8^M(
+z!pqasKPke2_&A#jNJI@L!OW*Q2LO<BJ}s>4Iz{R<*tTt-3?a;lf@S*4UlHsjd?Ncq
+zFx#*Z7G{Q=Gvu6y$MgiWJ{S?Cl<pNAKh}h&#36xIF<VYY@PDQU&L-KTw9dQ&GlLt|
+z%FK{bno@)!(n1KZZQD@6V>5}U=_4YivDSJ!;wSgP5v3IT|G)8T0u+(gJ%}+P0sz!n
+zI}-0bYD`4!$`3I{{91t<naF#Os%l-=dq;{$XAB$bx_U(or?H5%{S>SU+k+#R8Laub
+zW4uee!cGulL`ofrsOhNdHZG;?8@Uhyc<+&jnq5%2BXlL`m9EJnqT{YMUhK=8Khs^+
+jc0{eUdG9gC*lqL&vQpQe>hkm300000NkvXXu0mjfAQhji
+
+delta 366
+zcmV-!0g?Xf0*M2VB!5szL_t(|oSjv{k$@l!TpS;ilBY%FNja8bIeAh9PfFp(y~0IA
+z4=yuK(7>`uHX}r&iby4*=1VD+h;EOFQ~)TYR1vA_H%!`jo^8#{Z9N1yj$;TyM759I
+z0PHPaW<mCqgCmgX8oZg)>aH?LDg82FW-v3Z>zY37y>|}=BYz7aI1#Dpnfcx&E1Z$<
+zh0_acnL%Ht&n_@CN-0gk03LO68uZ>f-2?zJ#@8BX3;=eO=SZe0C6rQXjInvkF2)Gh
+z0%_6oUF&1LjS*2rKeG0H)P>$VMb;73TBuNnsJ;m-gy1$^XnywajP15XBL;uj2H@6~
+zRR(RC6r|U~6lZ{f{F{MIVVOa{*~)qf$g0mib`KF%^{Pr0+XG;9NiS)u*4^eloA)Dy
+zuehb(e{U&#0a)5SD6sHf$T>Sbm~(D}wyoxFZ_hcq{cE$ee#G_r5AsH^n1R8sPyhe`
+M07*qoM6N<$f@K@35C8xG
+
+diff --git a/scripts/build-map-cursor.py b/scripts/build-map-cursor.py
+index 073d9fe..f9ae7d1 100644
+--- a/scripts/build-map-cursor.py
++++ b/scripts/build-map-cursor.py
+@@ -15,6 +15,9 @@ FRAME_OFF = (1, 12)
+ # Dense overlay brackets (adjacent UI CHR) — full ROM cursor OAM unavailable
+ FRAME_ON_OVERLAY = (5, 12)
+ FRAME_OFF_OVERLAY = (2, 12)
++# Tertiary corner pip (hand-placed; still WEAK vs ROM cursor OAM tables)
++FRAME_ON_PIP = (6, 12)
++FRAME_OFF_PIP = (3, 12)
+ 
+ 
+ def meta16_chr(im: Image.Image, mx: int, my: int) -> Image.Image:
+@@ -28,11 +31,19 @@ def meta16_chr(im: Image.Image, mx: int, my: int) -> Image.Image:
+     return out
+ 
+ 
+-def compose_frame(bank: Image.Image, base_xy: tuple[int, int], over_xy: tuple[int, int]) -> Image.Image:
++def compose_frame(
++    bank: Image.Image,
++    base_xy: tuple[int, int],
++    over_xy: tuple[int, int],
++    pip_xy: tuple[int, int],
++) -> Image.Image:
+     base = meta16_chr(bank, *base_xy)
+     overlay = meta16_chr(bank, *over_xy)
++    pip = meta16_chr(bank, *pip_xy)
+     out = base.copy()
+     out.paste(overlay, (0, 0), overlay)
++    # Dense tertiary corner pip — brightens select blink without ROM tables
++    out.paste(pip, (0, 0), pip)
+     return out
+ 
+ 
+@@ -40,8 +51,8 @@ def main() -> None:
+     if not BANK.exists():
+         raise SystemExit(f"missing {BANK}")
+     bank = Image.open(BANK).convert("RGBA")
+-    on = compose_frame(bank, FRAME_ON, FRAME_ON_OVERLAY)
+-    off = compose_frame(bank, FRAME_OFF, FRAME_OFF_OVERLAY)
++    on = compose_frame(bank, FRAME_ON, FRAME_ON_OVERLAY, FRAME_ON_PIP)
++    off = compose_frame(bank, FRAME_OFF, FRAME_OFF_OVERLAY, FRAME_OFF_PIP)
+     atlas = Image.new("RGBA", (CELL, CELL * 2), (0, 0, 0, 0))
+     atlas.paste(on, (0, 0))
+     atlas.paste(off, (0, CELL))
+@@ -49,7 +60,7 @@ def main() -> None:
+     atlas.save(OUT)
+     print(
+         f"wrote {OUT.relative_to(ROOT)} ({atlas.size[0]}x{atlas.size[1]}) "
+-        "frames=2 dense-overlay=True"
++        "frames=2 dense-overlay=True tertiary-pip=True"
+     )
+ 
+ 
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 2319427..a0ead40 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -2193,6 +2193,16 @@ mustInclude(
+   ["FRAME_ON_OVERLAY", "dense-overlay=True"],
+   "map-cursor-dense-overlay",
+ );
++mustInclude(
++  "scripts/build-map-cursor.py",
++  [
++    "FRAME_ON_PIP",
++    "FRAME_OFF_PIP",
++    "tertiary-pip=True",
++    "Dense tertiary corner pip",
++  ],
++  "map-cursor-tertiary-pip",
++);
+ mustInclude(
+   "scripts/build-cmd-cursor.py",
+   ["CARET_OVERLAY", "dense-overlay=True"],
+-- 
+2.43.0
+
