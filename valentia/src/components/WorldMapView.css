@@ -1,0 +1,216 @@
+.wmap {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  background: linear-gradient(165deg, #1a2a38 0%, #243d32 45%, #1e2f28 100%);
+  color: var(--paper);
+}
+
+.wmap__top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem clamp(1rem, 3vw, 2rem);
+  border-bottom: 1px solid rgba(228, 238, 230, 0.12);
+}
+
+.wmap__brand {
+  margin: 0;
+  font-family: var(--font-display);
+  letter-spacing: 0.18em;
+  color: var(--gold);
+  font-size: 0.95rem;
+}
+
+.wmap__title {
+  margin: 0.2rem 0 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+}
+
+.wmap__lede {
+  margin: 0.35rem 0 0;
+  max-width: 36rem;
+  color: rgba(228, 238, 230, 0.7);
+  font-size: 0.92rem;
+}
+
+.wmap__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.wmap__tab {
+  border: 1px solid rgba(228, 238, 230, 0.25);
+  background: transparent;
+  color: var(--paper);
+  padding: 0.4rem 0.85rem;
+  cursor: pointer;
+  font: inherit;
+}
+
+.wmap__tab--on {
+  background: var(--gold);
+  color: var(--deep);
+  border-color: var(--gold);
+}
+
+.wmap__stage {
+  position: relative;
+  margin: 1rem clamp(1rem, 3vw, 2rem);
+  min-height: min(58vh, 520px);
+  border: 1px solid rgba(228, 238, 230, 0.15);
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 70% 60% at 30% 40%, rgba(60, 110, 90, 0.45), transparent 60%),
+    radial-gradient(ellipse 50% 40% at 75% 25%, rgba(50, 80, 120, 0.35), transparent 55%),
+    linear-gradient(180deg, #1c3340 0%, #2a4a3a 100%);
+}
+
+.wmap__sea {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    -12deg,
+    transparent,
+    transparent 12px,
+    rgba(255, 255, 255, 0.02) 12px,
+    rgba(255, 255, 255, 0.02) 13px
+  );
+  pointer-events: none;
+}
+
+.wmap__land {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 12%;
+  bottom: 10%;
+  border-radius: 40% 35% 45% 38%;
+  background: rgba(70, 120, 85, 0.18);
+  pointer-events: none;
+}
+
+.wmap__node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border: 1px solid rgba(228, 238, 230, 0.35);
+  background: rgba(20, 32, 28, 0.85);
+  color: var(--paper);
+  padding: 0.35rem 0.55rem;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  max-width: 7.5rem;
+  transition: transform 160ms ease, border-color 160ms ease, opacity 160ms ease;
+}
+
+.wmap__node--open:hover {
+  transform: translate(-50%, -50%) scale(1.06);
+  border-color: var(--gold);
+}
+
+.wmap__node--here {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.45);
+}
+
+.wmap__node--cleared {
+  opacity: 0.85;
+}
+
+.wmap__node--locked {
+  opacity: 0.28;
+  cursor: not-allowed;
+}
+
+.wmap__node--dim {
+  opacity: 0.4;
+}
+
+.wmap__node--battle {
+  border-left: 3px solid var(--enemy);
+}
+
+.wmap__node--hub {
+  border-left: 3px solid var(--player);
+}
+
+.wmap__node--ending {
+  border-left: 3px solid var(--gold);
+}
+
+.wmap__node--alm {
+  background: rgba(24, 48, 40, 0.92);
+}
+
+.wmap__node--celica {
+  background: rgba(40, 32, 48, 0.92);
+}
+
+.wmap__node-label {
+  display: block;
+  text-align: left;
+}
+
+.wmap__panel {
+  padding: 1rem clamp(1rem, 3vw, 2rem) 1.5rem;
+  border-top: 1px solid rgba(228, 238, 230, 0.12);
+  background: rgba(0, 0, 0, 0.18);
+}
+
+.wmap__panel h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+}
+
+.wmap__panel p {
+  margin: 0.4rem 0 0;
+  color: rgba(228, 238, 230, 0.78);
+}
+
+.wmap__meta {
+  font-size: 0.85rem;
+}
+
+.wmap__hint {
+  font-size: 0.8rem;
+  color: rgba(228, 238, 230, 0.55) !important;
+}
+
+.wmap__promote {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(228, 238, 230, 0.12);
+}
+
+.wmap__promote h3 {
+  margin: 0 0 0.5rem;
+  font-size: 0.95rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+}
+
+.wmap__promote ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.wmap__promote li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.85rem;
+}
