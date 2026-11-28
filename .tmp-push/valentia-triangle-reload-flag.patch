@@ -1,6 +1,6 @@
-From 07e6fa0c9818919a37413098e510ca8d960308d1 Mon Sep 17 00:00:00 2001
+From 95eee2fac76fcccb56dcc04b0be76470f3d034b8 Mon Sep 17 00:00:00 2001
 From: Cursor Agent <cursoragent@cursor.com>
-Date: Sat, 28 Nov 2026 20:36:15 +0000
+Date: Sat, 28 Nov 2026 20:36:33 +0000
 Subject: [PATCH] APU triangle $400B linear-reload flag
 
 ---
@@ -23,7 +23,7 @@ index 2311cd1..51d2c1d 100644
    "nes-2a03-triangle-length-gate",
  );
 diff --git a/src/engine/sfx.ts b/src/engine/sfx.ts
-index b621ac2..1b6d273 100644
+index b621ac2..ec32edc 100644
 --- a/src/engine/sfx.ts
 +++ b/src/engine/sfx.ts
 @@ -117,6 +117,11 @@ export function triangleLinearSeconds(
@@ -31,9 +31,9 @@ index b621ac2..1b6d273 100644
   * (whichever expires first silences the channel). Length uses the shared
   * NES_LENGTH_COUNTER table clocked on frame-sequencer half-frames.
 + *
-+ * `$400B` write sets the linear-counter reload flag so the next quarter-frame
-+ * copies `$4008` bits 0–6 into the counter (then clears the flag). Passing
-+ * `linearReloadFlag: false` skips that reload (stale counter path). Still WEAK
++ * $400B write sets the linear-counter reload flag so the next quarter-frame
++ * copies $4008 bits 0–6 into the counter (then clears the flag). Passing
++ * linearReloadFlag false skips that reload (stale counter path). Still WEAK
 + * vs authentic NSF pitch/linear tables.
   */
  export function triangleGateSeconds(
