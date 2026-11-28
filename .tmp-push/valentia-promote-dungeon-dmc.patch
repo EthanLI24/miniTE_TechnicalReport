@@ -1,0 +1,220 @@
+From 6b92ed9d1808ae29a8047cf7ee104a97b4f057b3 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <agent@cursor.com>
+Date: Sat, 28 Nov 2026 19:08:04 +0000
+Subject: [PATCH] Promote/dungeon talk-window chrome + DMC kick
+
+Style Mila shrine promote and dungeon room panels with NES
+talk-window 9-slice; add crude 2A03 DMC delta-counter kick for
+battle BGM downbeats and hit SFX.
+---
+ scripts/verify-systems.mjs     | 23 ++++++++++++++
+ src/components/BattleView.css  | 24 ++++++++++++++
+ src/components/DungeonView.css | 21 ++++++++-----
+ src/engine/sfx.ts              | 57 ++++++++++++++++++++++++++++++++--
+ 4 files changed, 116 insertions(+), 9 deletions(-)
+
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 2cb1525..f83a7f9 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -1993,6 +1993,29 @@ mustInclude(
+   ],
+   "levelup-forecast-talk-window",
+ );
++mustInclude(
++  "src/components/BattleView.css",
++  [
++    ".battle__modal--promote",
++    'url("/art/talk-window.png")',
++    "Mila shrine promote chrome",
++  ],
++  "promote-talk-window",
++);
++mustInclude(
++  "src/components/DungeonView.css",
++  [
++    ".dung__panel",
++    'url("/art/talk-window.png")',
++    "dungeon room status chrome",
++  ],
++  "dungeon-panel-talk-window",
++);
++mustInclude(
++  "src/engine/sfx.ts",
++  ["NES_DMC_RATES_NTSC", "dmcKick", "function dmcKick"],
++  "dmc-kick-channel",
++);
+ mustInclude(
+   "src/components/WorldMapView.css",
+   [
+diff --git a/src/components/BattleView.css b/src/components/BattleView.css
+index abecf3c..ebb1b69 100644
+--- a/src/components/BattleView.css
++++ b/src/components/BattleView.css
+@@ -2332,11 +2332,35 @@
+   z-index: 40;
+ }
+ 
++.battle__modal--promote,
+ .promote-ceremony {
+   min-width: min(24rem, 94vw);
++  padding: 0.85rem 1rem 1rem;
++  background: #000068 !important;
++  /* bank000 talk-window — Gaiden Mila shrine promote chrome */
++  border: 8px solid transparent !important;
++  border-image: url("/art/talk-window.png") 8 fill;
++  border-radius: 0 !important;
++  box-shadow: none;
+   animation: combat-scene-in 0.22s steps(3) both;
+ }
+ 
++.battle__modal--promote .title__cta {
++  font-family: "Press Start 2P", monospace;
++  font-size: 0.48rem;
++  background: #000068;
++  color: #f8f8f8;
++  border: 2px solid #f8f8f8;
++  border-radius: 0;
++  font-weight: 400;
++}
++
++.battle__modal--promote .title__cta:hover,
++.battle__modal--promote .title__cta:focus-visible {
++  background: #f8f8f8;
++  color: #000068;
++}
++
+ .promote-ceremony__title {
+   margin: 0 0 0.75rem;
+   text-align: center;
+diff --git a/src/components/DungeonView.css b/src/components/DungeonView.css
+index 771338c..a6e0bc4 100644
+--- a/src/components/DungeonView.css
++++ b/src/components/DungeonView.css
+@@ -234,23 +234,30 @@
+ }
+ 
+ .dung__panel {
+-  padding: 1rem clamp(1rem, 3vw, 2rem) 1.4rem;
+-  border-top: 1px solid rgba(240, 230, 212, 0.12);
+-  background: rgba(12, 10, 8, 0.75);
++  margin: 0 clamp(0.75rem, 3vw, 2rem) 1rem;
++  padding: 0.75rem 0.85rem 0.95rem;
++  background: #000068;
++  /* bank000 talk-window — Gaiden dungeon room status chrome */
++  border: 8px solid transparent;
++  border-image: url("/art/talk-window.png") 8 fill;
++  font-family: "Press Start 2P", "Schibsted Grotesk", monospace;
+ }
+ 
+ .dung__panel h2 {
+   margin: 0;
+-  font-family: var(--font-display);
++  font-family: inherit;
+   font-weight: 400;
+-  font-size: 1.25rem;
+-  color: #e8c97a;
++  font-size: 0.55rem;
++  letter-spacing: 0.08em;
++  color: #f8d030;
+ }
+ 
+ .dung__panel p {
+   margin: 0.4rem 0 0;
+-  color: rgba(240, 230, 212, 0.75);
++  color: #c8c8f8;
+   max-width: 40rem;
++  font-size: 0.4rem;
++  line-height: 1.7;
+ }
+ 
+ .dung__flash {
+diff --git a/src/engine/sfx.ts b/src/engine/sfx.ts
+index 6ee4b99..bedfaa0 100644
+--- a/src/engine/sfx.ts
++++ b/src/engine/sfx.ts
+@@ -1,7 +1,8 @@
+ /**
+  * NES-like UI/combat blips + looping BGM via Web Audio (no asset files).
+  * Pulse lead + duty-swept harmony + vibrato triangle bass + NTSC-period LFSR
+- * noise ≈ Gaiden's 2A03 feel. Motifs are original approximations — not ROM dumps.
++ * noise + crude DMC delta-counter kick ≈ Gaiden's 2A03 feel. Motifs are
++ * original approximations — not ROM dumps / NSF samples.
+  * Failures are silent — browsers may block until a user gesture.
+  */
+ 
+@@ -410,11 +411,59 @@ function noiseBurst(
+   src.stop(t0 + dur);
+ }
+ 
++/**
++ * Crude 2A03 DMC ($4010) approximation — 7-bit delta counter chasing a kick
++ * envelope at an NTSC DMC rate. Original shapes only (not ROM samples).
++ * Rate index 15 ≈ 33143.9 Hz on NTSC.
++ */
++const NES_DMC_RATES_NTSC = [
++  4181.71, 4709.93, 5264.04, 5593.04, 6257.95, 7046.35, 7919.35, 8363.42,
++  9419.86, 11186.1, 12604.0, 13982.6, 16884.6, 21306.8, 24858.0, 33143.9,
++];
++
++function dmcKick(
++  dur = 0.09,
++  gain = 0.028,
++  /** NTSC DMC rate index 0–15 */
++  rateIndex = 13,
++) {
++  const ac = audio();
++  if (!ac) return;
++  const t0 = ac.currentTime;
++  const len = Math.max(1, Math.floor(ac.sampleRate * dur));
++  const buf = ac.createBuffer(1, len, ac.sampleRate);
++  const data = buf.getChannelData(0);
++  const dmcHz = NES_DMC_RATES_NTSC[Math.max(0, Math.min(15, rateIndex))]!;
++  const clocksPerSample = dmcHz / ac.sampleRate;
++  let level = 64; // mid 7-bit counter
++  let clockAcc = 0;
++  for (let i = 0; i < len; i++) {
++    const env = Math.exp((-i / ac.sampleRate) * 28); // kick decay target 0–1
++    const target = Math.floor(env * 120);
++    clockAcc += clocksPerSample;
++    while (clockAcc >= 1) {
++      clockAcc -= 1;
++      if (level < target) level = Math.min(127, level + 2);
++      else if (level > target) level = Math.max(0, level - 2);
++    }
++    data[i] = (level / 127) * 2 - 1;
++  }
++  const src = ac.createBufferSource();
++  src.buffer = buf;
++  const g = ac.createGain();
++  g.gain.setValueAtTime(gain, t0);
++  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
++  src.connect(g);
++  g.connect(ac.destination);
++  src.start(t0);
++  src.stop(t0 + dur + 0.02);
++}
++
+ const PLAY: Record<SfxKind, () => void> = {
+   select: () => pulse(520, 0.05, 0.038, 0.125, { envelope: "sustain" }),
+   move: () => tone(280, 0.04, "triangle", 0.035),
+   hit: () => {
+-    tone(160, 0.08, "sawtooth", 0.05, 80);
++    dmcKick(0.07, 0.032, 12);
+     noiseBurst(0.06, 0.035, 900, "long", { nesPeriod: 9 });
+   },
+   crit: () => {
+@@ -647,6 +696,10 @@ function tickBgm() {
+     const linReload = bgmKind === "battle" ? 48 : bgmKind === "dungeon" ? 112 : 80;
+     triangleVibrato(bassFreq, dur + 0.04, gain * 0.65, 28, linReload);
+   }
++  if (bgmKind === "battle" && bgmStep % 4 === 0) {
++    // DMC-ish kick on downbeat (rate $D ≈ 21 kHz)
++    dmcKick(0.085, 0.022, 13);
++  }
+   if (bgmKind === "battle" && bgmStep % 4 === 3) {
+     // NTSC noise period $0C — metallic short-mode hat
+     noiseBurst(0.035, 0.011, 2400, "short", { nesPeriod: 12 });
+-- 
+2.43.0
+
