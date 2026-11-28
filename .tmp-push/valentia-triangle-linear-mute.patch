@@ -1,0 +1,52 @@
+From 8e1dc699aa58de51a1e9fe5bc1bf915ed31194f5 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 21:50:20 +0000
+Subject: [PATCH] APU triangle linear mute gate (nesTriangleLinearMute)
+
+---
+ scripts/verify-systems.mjs | 9 +++++++++
+ src/engine/sfx.ts          | 8 ++++++++
+ 2 files changed, 17 insertions(+)
+
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 6aab9d4..f607bd2 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -1920,6 +1920,15 @@ mustInclude(
+   ],
+   "nes-2a03-length-channel-mute",
+ );
++mustInclude(
++  "src/engine/sfx.ts",
++  [
++    "nesTriangleLinearMute",
++    "linearCounter",
++    "<= 0",
++  ],
++  "nes-2a03-triangle-linear-mute",
++);
+ mustInclude(
+   "src/engine/sfx.ts",
+   [
+diff --git a/src/engine/sfx.ts b/src/engine/sfx.ts
+index 6447bd9..442b95e 100644
+--- a/src/engine/sfx.ts
++++ b/src/engine/sfx.ts
+@@ -194,6 +194,14 @@ export function nesTriangleLinearClockStep(
+  * ascending/descending ramp (15…0…15). Returns the next step index and the
+  * 4-bit DAC level. Still WEAK vs authentic NSF — no ROM pitch tables.
+  */
++/**
++ * Triangle linear-counter mute gate: channel is silenced when the linear
++ * counter is 0 (2A03 $4008/$400B). Still WEAK vs authentic NSF.
++ */
++export function nesTriangleLinearMute(linearCounter: number): boolean {
++  return (linearCounter | 0) <= 0;
++}
++
+ export function nesTriangleSequencerClockStep(
+   step: number,
+ ): { step: number; level: number } {
+-- 
+2.43.0
+
