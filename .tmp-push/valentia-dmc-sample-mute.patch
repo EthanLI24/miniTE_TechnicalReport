@@ -1,0 +1,55 @@
+From e987cdab040f57371697375fd7ec479af9b5cc21 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 21:52:02 +0000
+Subject: [PATCH] APU DMC sample mute gate (nesDmcSampleMute)
+
+---
+ scripts/verify-systems.mjs |  9 +++++++++
+ src/engine/sfx.ts          | 11 +++++++++++
+ 2 files changed, 20 insertions(+)
+
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 4dcbacf..e2481d4 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -1929,6 +1929,15 @@ mustInclude(
+   ],
+   "nes-2a03-triangle-linear-mute",
+ );
++mustInclude(
++  "src/engine/sfx.ts",
++  [
++    "nesDmcSampleMute",
++    "bitsRemaining",
++    "loop",
++  ],
++  "nes-2a03-dmc-sample-mute",
++);
+ mustInclude(
+   "src/engine/sfx.ts",
+   [
+diff --git a/src/engine/sfx.ts b/src/engine/sfx.ts
+index 442b95e..af95200 100644
+--- a/src/engine/sfx.ts
++++ b/src/engine/sfx.ts
+@@ -1418,6 +1418,17 @@ export function nesDmcTimerClockStep(
+   return { timer: p - 1, clockOutput: true };
+ }
+ 
++/**
++ * DMC sample mute gate: silenced when the sample buffer is empty and loop is
++ * clear (one-shot finished). Still WEAK vs authentic NSF — no IRQ line.
++ */
++export function nesDmcSampleMute(
++  bitsRemaining: number,
++  loop = false,
++): boolean {
++  return !loop && (bitsRemaining | 0) <= 0;
++}
++
+ function dmcKick(
+   dur = 0.09,
+   gain = 0.028,
+-- 
+2.43.0
+
