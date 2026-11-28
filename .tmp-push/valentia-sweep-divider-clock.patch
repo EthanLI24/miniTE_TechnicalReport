@@ -1,0 +1,68 @@
+From 3f9cc999c6260440fe4bc950ecef6b16e6ea8842 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 21:29:42 +0000
+Subject: [PATCH] APU sweep divider clock step (nesSweepDividerClockStep)
+
+---
+ scripts/verify-systems.mjs |  9 +++++++++
+ src/engine/sfx.ts          | 24 ++++++++++++++++++++++++
+ 2 files changed, 33 insertions(+)
+
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 5862c6a..5965c9f 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -1894,6 +1894,15 @@ mustInclude(
+   ],
+   "nes-2a03-noise-lfsr-clock",
+ );
++mustInclude(
++  "src/engine/sfx.ts",
++  [
++    "nesSweepDividerClockStep",
++    "clockSweep",
++    "reload",
++  ],
++  "nes-2a03-sweep-divider-clock",
++);
+ mustInclude(
+   "src/engine/sfx.ts",
+   [
+diff --git a/src/engine/sfx.ts b/src/engine/sfx.ts
+index b866a18..6e4a7e2 100644
+--- a/src/engine/sfx.ts
++++ b/src/engine/sfx.ts
+@@ -456,6 +456,30 @@ export function nesSweepStep(
+   return next;
+ }
+ 
++/**
++ * One sweep divider clock (2A03 half-frame). Counts `divider` down from
++ * `period` (0–7 → period+1); when it underflows, reloads and returns
++ * `clockSweep: true` so `nesSweepStep` may rewrite the timer. A $4001/$4005
++ * write sets `reload` to force the next clock to reload. Still WEAK vs NSF.
++ */
++export function nesSweepDividerClockStep(
++  divider: number,
++  opts: {
++    period?: number;
++    reload?: boolean;
++  } = {},
++): { divider: number; clockSweep: boolean } {
++  const period = Math.max(0, Math.min(7, (opts.period ?? 0) | 0));
++  if (opts.reload) {
++    return { divider: period, clockSweep: false };
++  }
++  let d = Math.max(0, divider | 0);
++  if (d > 0) {
++    return { divider: d - 1, clockSweep: false };
++  }
++  return { divider: period, clockSweep: true };
++}
++
+ type PulseOpts = {
+   /** NES envelope unit: stepped decay (default) or hold-then-cut. */
+   envelope?: "decay" | "sustain";
+-- 
+2.43.0
+
