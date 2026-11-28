@@ -1,0 +1,331 @@
+From 4b6bd80233d8778581396e7f590f29298f5d2b68 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 21:18:35 +0000
+Subject: [PATCH] Cursor + UI octonary densify (map/cmd/talk/combat)
+
+---
+ public/art/cmd-cursor.png    | Bin 164 -> 164 bytes
+ public/art/combat-ui.png     | Bin 608 -> 621 bytes
+ public/art/map-cursor.png    | Bin 432 -> 433 bytes
+ public/art/talk-window.png   | Bin 340 -> 345 bytes
+ scripts/build-cmd-cursor.py  |   6 ++++++
+ scripts/build-combat-ui.py   |  10 +++++++++-
+ scripts/build-map-cursor.py  |  32 +++++++++++++++++++++++++++-----
+ scripts/build-talk-window.py |   8 +++++++-
+ scripts/verify-systems.mjs   |  11 +++++++++++
+ 9 files changed, 60 insertions(+), 7 deletions(-)
+
+diff --git a/public/art/cmd-cursor.png b/public/art/cmd-cursor.png
+index 5063dc176772dbfd89ced72e1a8ce9426390ec06..103002c388d73e6851887322ac14fb4f4ba07a6f 100644
+GIT binary patch
+delta 56
+zcmZ3&xP);+vEf{94#pYWE9JRgFodtUaGv#r=Hyo|6GVEN0vQ+?!d56u$hBA)#sCDK
+Lu6{1-oD!M<M*b7L
+
+delta 56
+zcmZ3&xP);+vEdC?=6nV>odwKaA{NH$9AH@Y#lcj(rzy~YOM!u5=}d*D^Sa6_7=Xaj
+L)z4*}Q$iB}C-f4V
+
+diff --git a/public/art/combat-ui.png b/public/art/combat-ui.png
+index 10eb322f1151c309981fc1c1243bc5d455c8d1a2..62612531927e62626b9d6a62efe43d5165cde42e 100644
+GIT binary patch
+delta 596
+zcmV-a0;~Pt1nmTnB!4tXL_t(|ob8xDmVz)4#y@-%dkl_XxyP_f=`m8Kq}(G=rsN2g
+zmX?-#47zOLj*cP!5K!Rd_Z|<JWJb-GnaQ*0y3Qc;I_jrq(pm!mj=z^;?E3D;IA`W3
+z3p685wI5xbO533I<>_6BeI5^uV_u4;Ip-cU0&zX{Y(shw7k}K|3_vb%i>FuOK3+0b
+zHV$>doa78zI7N3oysZbdO$z`x91ltFK3husA+gAw`Z@39tpcqPE}l)wM)3KkZiHSB
+z%D9OwXxp^Og0xM0pC98%pdlsb)tzDcrNl}tL9W;?d+2kAmN*_~j#Bw@28H^D51+tO
+z^&lS4wM%_5hJSo_myhrFOo3CNP~BZKu|q;=VTWX{t9*q74&f9iR2rt>QyXAR2Klfv
+zhnKsQ?6u?A^FDG&2=$$%66;s=Jo#^{WM$}H$;#+X8UUa>C-lD^joJ4U-;AGvgplg?
+z2VboO#8-W{clr<va6En&O>;JM_l^5}>6zy6`Fxzv5`RfTiyA%O)xxufXHX?86U!Q3
+zro=Lczf&C7#eHJp@bOe3m(C8jWesr4BAz`y_`>lWA1iZHq9qK!fJfGBMH~PqNemJR
+z3Pvi8T8aO1=PprH)@-}W79&(1eLl7rTEd7L#g@bYfRe=E*zfj2xy14Hp;W<a-<Y2*
+z1PQh^kxh2B688gwRQmqRarJ{C__EE0=A_IOH41(K57D-CKq$E&cIFVS(^hB>J^SW{
+i#EzA<)PurSMEV2c3Jg5E*>^es0000<MNUMnLSTY;*C4q7
+
+delta 583
+zcmV-N0=WI{1mFaaB!4GKL_t(|ob8!0a)U4sML!uAIR-~?nPa$A$uU$?QsxMhDmjKr
+zmnnS=I;9{>*0NR-2HU{s&3FJwySDZ9S8`JHeQ%L@ocjB&$ru9wsIHe{?)-kt3C=v9
+zEYK5a%j4|olm%Kj2V*Yp{tTN&1^TM%rBFc7MST91I^OkX2Y;=cEYQly0<D~)|2e(v
+zcTm@M0Dx0<N_v*sQu0s9MeV8Y^GaSS&=%q1xuh%vDL!=}9Fj(5q7&M+U9uou+l}L6
+z+z2$K1U<Sk+_;onsU^sl+t(g?->D^z=Xpk{eAq#ueM3SLc&R;z=ku*nDaVx0?u(JW
+z&k}eA3f0{$6Ms7-geG>1bA9D2Byb3?K%vsG1n*h^a~ve$I)|6L6!*G$+;ML?B!u>z
+zwG!K}=zj6<R_fBywbZ3Gy|w^AS5DiW#UnZOx!07~j7&j7=z91kQ&TIb&t`1z%_*3m
+zs=kW0JzKg;{ZcI5(-=OU_Y+2k|M*C#26wTWg}aA4sDIR@jk!j0O3Xq0nezBvJSHX%
+z?@twS?R)@(Yk<K;+&vO};`oY>mANG`8kWC+f7k3q8~`|w7$g#ESX~=5wfZY}{t`uH
+z&29I!#R!#0DaIAUXjs*t*poN_aG<>h7)0XFgga3_aio1HRWLU;7Uv2<g6&PD@t95G
+zj80;NHbCtZB)7Tn14nGE?+`#P+LK5(zk__@0RGcfXbjy;V?%pWtgNLT6!vn8`vr-f
+V$ffBqA>9A~002ovPDHLkV1f;(8{7Z@
+
+diff --git a/public/art/map-cursor.png b/public/art/map-cursor.png
+index a81ae45375c8f80a19de7ebfbe001d4126f10fcf..1d9e1ef7b8b7f8485c055bbe3536ee903be731ed 100644
+GIT binary patch
+delta 407
+zcmV;I0cifP1F-{;B!75GL_t(|oTXH~k@X-9Ts#DnqEJN;QjW@?972kC;VVTMU+|rL
+zg2R5kxt;OI4EkBEWP^x?s*XErPiyVR`FOov0DzrkX6#UF1ptT$4s+_gPnMa_WV>Lq
+zP}N~iYi;<mr|VnrtsKmZ-uq()M%`G%E2mEyh{&wL&OXs#ntwv?{j7Y&!04L|L^Rgy
+z9y#Z28-`=ezE;@5L}%tXfoHK}v%{ZTh(5?W+diyd=BZHJ^=fl|(nhScBIk_W`^4a>
+z28W1%nIR&lvc31)DR=}T8h2~E!hg!ORvfj~$H6-spT_ht!C!(!1VL5D)y(e#4H3YP
+zF{YG)IS|pf8-Hm~)dAp4@EbN$3+o!&d0ky&Y<|&Kw0C1tN(rsCakW&n*8du;Eu@q}
+zYi$_Kb$L9dF?#WQ6%j!x<-GGho-=_tlu`l_4YPLd-{0@|nJng<kx~joH2j6HzQWoA
+z@cmo2;9a7%>ZF0c@H9P(JH)HrR;cRu5_u}}4@g8#su1E;8S4N5002ovPDHLkV1mGa
+B%xwSw
+
+delta 406
+zcmV;H0crlR1F!>-B!72FL_t(|oTXI3t-~+~#Ze9(g(E}c=y4ds<8Wk%9y<y*{-MGm
+zu9NnwPqMIUcswu-AflU@-`Q9q@^;=Hj|Tt%tSk}13cYs#0AOa=!bw$6mWT$~DmW~d
+zna2_l&*v;Rmyk=@hzL~mYXu=aRP0wypL)Q|=N_!=H$6DLf`6)x%vTCRe%OMDKC@>W
+z$FVFUu+8jqh83deM06&|DpqP%__>5V2W97&hZW+EnPFem8t?p788N=|7>mf;Z>t4&
+zvwlSo<cR165&dp#SLH?hy?5Ap?_US6uzh-_j|9I2Gcy!3^Sd{{3JmN3uK`lkF-W!6
+z5)O#yck@up%zpu35d25Ysf2lq<4i<v6B&1^3VY5N`%uzaD<a}of9>A;s|Rxlwbmjc
+z9x~_Q$v8b@ZeGs9%+OjJclpCJ2*RPYRuIv{#(myDpU*+IAIAZ;)`EzhFLL%7nQVO4
+zBX~tLXU+R9A2M@Rafkh?wi#yTwbs&FJ0<!976GWGGY^|~*Z=?k07*qoM6N<$f}yCr
+Aw*UYD
+
+diff --git a/public/art/talk-window.png b/public/art/talk-window.png
+index b677db456d047c9c952fa8d6e6c6ed4d679320ca..a493eff6d2fa880ae2bcd7b6fa248346d1fcf906 100644
+GIT binary patch
+delta 318
+zcmV-E0m1&%0@(tPB!3`DL_t(|ob6S+vBMw`Trmn%%7v8R0$hkg2P#7W;VVR;0+m4M
+zQZ|zV86IFhw&uOa-WiQ`-0hyg3qV9RlKx5K(pV{%#=W%`!*GRz2z*Q$EXx7_QB4T4
+z&R1cv$O>z1BruL+M%4KCSp1nEH2?subtE!PQ<R_Qb8$8~et$=DD^@?gkTjlnyPcwZ
+zIGY?g5s4aDYoWFFzo}pfku{1_ejg@)-zmDW+H$1AIeuR%Jc^Xxk=*J_@zd2MFPq4k
+z<&y@=`TQv6`CQGbmd{&g@zuLNPtoH0eNgiGEB`@hpO9vE(cUo?ejPRb(^2u)`1c0=
+zzIG=+;7&w$1~&}@iavMsVJ_qYfXeOM&;>1@xA@=t-~;XhKZB$9fD<h7?{3#KyNQOk
+QR{#J207*qoM6N<$f(Rv;e*gdg
+
+delta 313
+zcmV-90mlB>0@MPKB!3%8L_t(|ob8pdal{}HMZXvYDrG}TxB{*ahYnPR0zwy}P{EZz
+zc%}Rd2WK!yESzra$o?~$5$wJN!3RM^0?G93+ghI%+qXyWJ*Md$Q6flf(qY>+04Q>D
+zk!{}O$s#v+?~4NSJXeak^j;P}^2GoEV682REXz{F*Y&D?O@ECaNCqu2E+6R<c)wrN
+zuc`541f#t7*!MkVTo&HXSmVb$kdJ&;8h_Y>SBkgzfn>1O9@h3-A49w3TM)TbdD6i|
+zpTDYgy*A^f=kuO=ygBRhy?T5)2b#~H*#qsIknUmAmd~G2i$B=(r}gUtd|efn)DdsQ
+zcn3`rRG-KEJTjK^0AOk-H+MnL=RN-afA9zX2ZM-&JmIY3Y&HH9i0Lhn?f56c00000
+LNkvXXu0mjfjFg#D
+
+diff --git a/scripts/build-cmd-cursor.py b/scripts/build-cmd-cursor.py
+index 554a611..758b993 100644
+--- a/scripts/build-cmd-cursor.py
++++ b/scripts/build-cmd-cursor.py
+@@ -25,6 +25,8 @@ CARET_QUIN = (7, 12)
+ CARET_SEN = (5, 13)
+ # Septenary caret NE spark pip — denser blink OAM (full ROM UI tables still WEAK)
+ CARET_SEPT = (11, 24)
++# Octonary caret SW spark pip — denser blink OAM (full ROM UI tables still WEAK)
++CARET_OCT = (8, 24)
+ 
+ 
+ def tile8(im: Image.Image, tx: int, ty: int) -> Image.Image:
+@@ -88,6 +90,7 @@ def main() -> None:
+     quin = colorize_caret(tile8(bank000, *CARET_QUIN), dark, mid, hi)
+     sen = colorize_caret(tile8(bank000, *CARET_SEN), dark, mid, hi)
+     sept = colorize_caret(tile8(bank000, *CARET_SEPT), dark, mid, hi)
++    octp = colorize_caret(tile8(bank000, *CARET_OCT), dark, mid, hi)
+     composed = caret_on.copy()
+     composed.paste(tip, (0, 0), tip)
+     # Dense tertiary caret edge pip (brightens ▶ blink)
+@@ -100,6 +103,8 @@ def main() -> None:
+     composed.paste(sen, (0, 4), sen)
+     # Septenary caret NE spark pip (full ROM UI tables still WEAK)
+     composed.paste(sept, (3, 0), sept)
++    # Octonary caret SW spark pip (full ROM UI tables still WEAK)
++    composed.paste(octp, (0, 5), octp)
+     caret_off = Image.new("RGBA", (TILE, TILE), (0, 0, 0, 0))
+     # 2-frame vertical atlas for cmd-caret-blink (on / off)
+     atlas = Image.new("RGBA", (CELL, CELL * 2), (0, 0, 0, 0))
+@@ -120,6 +125,7 @@ def main() -> None:
+         "quinary-mid-shaft-pip=True",
+         "senary-caret-base-pip=True",
+         "septenary-caret-ne-spark-pip=True",
++        "octonary-caret-sw-spark-pip=True",
+         "frames=2",
+     )
+ 
+diff --git a/scripts/build-combat-ui.py b/scripts/build-combat-ui.py
+index c557873..640f5c1 100644
+--- a/scripts/build-combat-ui.py
++++ b/scripts/build-combat-ui.py
+@@ -78,11 +78,14 @@ def main() -> None:
+     DIGIT_SE = to_white(tile8(bank, 4, 14))
+     # Septenary digit SW pip — denser HUD OAM (full ROM tables still WEAK)
+     DIGIT_SW = to_white(tile8(bank, 5, 14))
++    # Octonary digit NE pip — denser HUD OAM (full ROM tables still WEAK)
++    DIGIT_NE = to_white(tile8(bank, 6, 14))
+     for d in digits:
+         d.paste(DIGIT_EDGE, (6, 6), DIGIT_EDGE)
+         d.paste(DIGIT_NW, (0, 0), DIGIT_NW)
+         d.paste(DIGIT_SE, (6, 0), DIGIT_SE)
+         d.paste(DIGIT_SW, (0, 6), DIGIT_SW)
++        d.paste(DIGIT_NE, (4, 2), DIGIT_NE)
+     heart = to_red(tile8(bank, 13, 14))
+     # Dense tertiary heart pip — hand-placed; full ROM HUD OAM still WEAK
+     HEART_PIP = (12, 14)
+@@ -118,6 +121,10 @@ def main() -> None:
+     CARET_NE = (11, 24)
+     caret_ne = to_lime(tile8(bank, *CARET_NE))
+     caret.paste(caret_ne, (3, 0), caret_ne)
++    # Octonary caret SW spark pip (full ROM HUD OAM still WEAK)
++    CARET_SW = (8, 24)
++    caret_sw = to_lime(tile8(bank, *CARET_SW))
++    caret.paste(caret_sw, (0, 5), caret_sw)
+     kan_def = to_white(tile8(bank, 0, 15))  # 守
+     kan_spd = to_white(tile8(bank, 1, 15))  # 速
+     kan_skl = to_white(tile8(bank, 2, 15))  # 技
+@@ -141,7 +148,8 @@ def main() -> None:
+         "(NES bank000 HUD) tertiary-pip=True quaternary-digit-pip=True "
+         "quinary-digit-nw-pip=True quinary-caret-mid-pip=True "
+         "senary-digit-se-pip=True senary-caret-base-pip=True "
+-        "septenary-digit-sw-pip=True septenary-caret-ne-spark-pip=True"
++        "septenary-digit-sw-pip=True septenary-caret-ne-spark-pip=True "
++        "octonary-digit-ne-pip=True octonary-caret-sw-spark-pip=True"
+     )
+ 
+ 
+diff --git a/scripts/build-map-cursor.py b/scripts/build-map-cursor.py
+index 3b0befe..940d3b0 100644
+--- a/scripts/build-map-cursor.py
++++ b/scripts/build-map-cursor.py
+@@ -30,6 +30,9 @@ FRAME_OFF_SEN = (2, 13)
+ # Septenary NE tip pip (raw 8×8 CHR) — denser blink OAM (full ROM still WEAK)
+ FRAME_ON_SEPT_TILE = (0, 24)
+ FRAME_OFF_SEPT_TILE = (10, 24)
++# Octonary SE tip pip (raw 8×8 CHR) — denser blink OAM (full ROM still WEAK)
++FRAME_ON_OCT_TILE = (5, 24)
++FRAME_OFF_OCT_TILE = (15, 24)
+ 
+ 
+ def meta16_chr(im: Image.Image, mx: int, my: int) -> Image.Image:
+@@ -92,15 +95,33 @@ def compose_frame_sept(
+     return out
+ 
+ 
++def compose_frame_oct(
++    bank: Image.Image,
++    base_xy: tuple[int, int],
++    over_xy: tuple[int, int],
++    pip_xy: tuple[int, int],
++    quat_xy: tuple[int, int],
++    quin_xy: tuple[int, int],
++    sen_xy: tuple[int, int],
++    sept_tile: tuple[int, int],
++    oct_tile: tuple[int, int],
++) -> Image.Image:
++    out = compose_frame_sept(bank, base_xy, over_xy, pip_xy, quat_xy, quin_xy, sen_xy, sept_tile)
++    # Octonary SE tip pip — denser blink OAM (full ROM cursor tables still WEAK)
++    se = tile8(bank, *oct_tile)
++    out.paste(se, (12, 12), se)
++    return out
++
++
+ def main() -> None:
+     if not BANK.exists():
+         raise SystemExit(f"missing {BANK}")
+     bank = Image.open(BANK).convert("RGBA")
+-    on = compose_frame_sept(
+-        bank, FRAME_ON, FRAME_ON_OVERLAY, FRAME_ON_PIP, FRAME_ON_QUAT, FRAME_ON_QUIN, FRAME_ON_SEN, FRAME_ON_SEPT_TILE
++    on = compose_frame_oct(
++        bank, FRAME_ON, FRAME_ON_OVERLAY, FRAME_ON_PIP, FRAME_ON_QUAT, FRAME_ON_QUIN, FRAME_ON_SEN, FRAME_ON_SEPT_TILE, FRAME_ON_OCT_TILE
+     )
+-    off = compose_frame_sept(
+-        bank, FRAME_OFF, FRAME_OFF_OVERLAY, FRAME_OFF_PIP, FRAME_OFF_QUAT, FRAME_OFF_QUIN, FRAME_OFF_SEN, FRAME_OFF_SEPT_TILE
++    off = compose_frame_oct(
++        bank, FRAME_OFF, FRAME_OFF_OVERLAY, FRAME_OFF_PIP, FRAME_OFF_QUAT, FRAME_OFF_QUIN, FRAME_OFF_SEN, FRAME_OFF_SEPT_TILE, FRAME_OFF_OCT_TILE
+     )
+     atlas = Image.new("RGBA", (CELL, CELL * 2), (0, 0, 0, 0))
+     atlas.paste(on, (0, 0))
+@@ -112,7 +133,8 @@ def main() -> None:
+         "frames=2 dense-overlay=True tertiary-pip=True quaternary-tip-pip=True "
+         "quinary-nw-tip-pip=True "
+         "senary-se-mid-pip=True "
+-        "septenary-ne-tip-pip=True"
++        "septenary-ne-tip-pip=True "
++        "octonary-se-tip-pip=True"
+     )
+ 
+ 
+diff --git a/scripts/build-talk-window.py b/scripts/build-talk-window.py
+index 7cd1c2f..721c89a 100644
+--- a/scripts/build-talk-window.py
++++ b/scripts/build-talk-window.py
+@@ -25,6 +25,8 @@ OUTER_PIP = (6, 12)
+ MID_PIP = (7, 12)
+ # Septenary corner spark pip — denser dialog chrome (full ROM OAM still WEAK)
+ SPARK_PIP = (11, 24)
++# Octonary rim pip — denser dialog chrome (full ROM OAM still WEAK)
++RIM_PIP = (8, 24)
+ BORDER = (248, 248, 248, 255)
+ INNER = (0, 0, 104, 255)  # matches .talk-box #000068
+ 
+@@ -86,6 +88,7 @@ def main() -> None:
+     outer = tile8(bank, *OUTER_PIP)
+     mid = tile8(bank, *MID_PIP)
+     spark = tile8(bank, *SPARK_PIP)
++    rim = tile8(bank, *RIM_PIP)
+ 
+     def with_pip(base: Image.Image, pip: Image.Image, at=(0, 0)) -> Image.Image:
+         out = base.copy()
+@@ -103,6 +106,8 @@ def main() -> None:
+         out.paste(mid, (0, 4), mid)
+         # Septenary corner spark pip (full ROM dialog OAM still WEAK)
+         out.paste(spark, (4, 0), spark)
++        # Octonary rim pip (full ROM dialog OAM still WEAK)
++        out.paste(rim, (4, 4), rim)
+         return out
+ 
+     tiles = {
+@@ -127,7 +132,8 @@ def main() -> None:
+         "(9-slice talk window) tertiary-pip=True quaternary-inner-pip=True "
+         "quinary-outer-rim-pip=True "
+         "senary-mid-edge-pip=True "
+-        "septenary-corner-spark-pip=True"
++        "septenary-corner-spark-pip=True "
++        "octonary-rim-pip=True"
+     )
+ 
+ 
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 116b5a4..f5d816b 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -2607,6 +2607,9 @@ mustInclude(
+     "quinary-nw-tip-pip=True",
+     "FRAME_ON_SEN",
+     "FRAME_ON_SEPT_TILE",
++    "FRAME_ON_OCT_TILE",
++    "compose_frame_oct",
++    "octonary-se-tip-pip=True",
+     "compose_frame_sept",
+     "FRAME_OFF_SEN",
+     "Senary SE mid pip",
+@@ -2634,6 +2637,8 @@ mustInclude(
+     "quinary-mid-shaft-pip=True",
+     "CARET_SEN",
+     "CARET_SEPT",
++    "CARET_OCT",
++    "octonary-caret-sw-spark-pip=True",
+     "Senary caret base pip",
+     "senary-caret-base-pip=True",
+     "septenary-caret-ne-spark-pip=True",
+@@ -3173,6 +3178,10 @@ mustInclude(
+     "senary-digit-se-pip=True",
+     "senary-caret-base-pip=True",
+     "DIGIT_SW",
++    "DIGIT_NE",
++    "CARET_SW",
++    "octonary-digit-ne-pip=True",
++    "octonary-caret-sw-spark-pip=True",
+     "septenary-digit-sw-pip=True",
+     "CARET_NE",
+     "septenary-caret-ne-spark-pip=True",
+@@ -3254,6 +3263,8 @@ mustInclude(
+     "senary-mid-edge-pip=True",
+     "SPARK_PIP",
+     "septenary-corner-spark-pip=True",
++    "RIM_PIP",
++    "octonary-rim-pip=True",
+   ],
+   "talk-window-tertiary-pip",
+ );
+-- 
+2.43.0
+
