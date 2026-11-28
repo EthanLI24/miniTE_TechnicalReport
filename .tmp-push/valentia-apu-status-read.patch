@@ -1,0 +1,121 @@
+From 55445dec78e33d389faef66ada3383509b3be255 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 20:40:57 +0000
+Subject: [PATCH] APU $4015 status read: frame IRQ bit6 + DMC IRQ bit7
+
+---
+ scripts/verify-systems.mjs | 12 ++++++++++++
+ src/engine/sfx.ts          | 35 +++++++++++++++++++++++++++++++----
+ 2 files changed, 43 insertions(+), 4 deletions(-)
+
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 172c0a7..9a92608 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -1957,6 +1957,18 @@ mustInclude(
+   ],
+   "nes-2a03-status-enable",
+ );
++mustInclude(
++  "src/engine/sfx.ts",
++  [
++    "nesApuStatusRead",
++    "getDmcIrq",
++    "dmcIrqFlag",
++    "$4015 bit 7",
++    "Bit 6 = frame IRQ",
++    "Reading clears both IRQ flags",
++  ],
++  "nes-2a03-status-read",
++);
+ mustInclude(
+   "scripts/build-battler-atlases.py",
+   [
+diff --git a/src/engine/sfx.ts b/src/engine/sfx.ts
+index f2ef6a5..9b33fab 100644
+--- a/src/engine/sfx.ts
++++ b/src/engine/sfx.ts
+@@ -338,7 +338,8 @@ export function nesLengthSeconds(index: number): number {
+  * Mode 1: 5-step — envelope on 0–3, length on 1 & 4 (no frame IRQ).
+  *
+  * `$4017 bit 7` — mode (0/1). `$4017 bit 6` — IRQ inhibit.
+- * Still WEAK vs authentic NSF — no CPU IRQ line / $4015 bit 6 readback.
++ * Frame IRQ is readable via `$4015` bit 6 (`nesApuStatusRead`). Still WEAK
++ * vs authentic NSF — no CPU IRQ line to the 6502.
+  */
+ export const NES_FRAME_SEQUENCER_HZ = 240;
+ export type FrameSeqMode = 0 | 1;
+@@ -398,7 +399,7 @@ export function getFrameSequencerIrqInhibit(): boolean {
+   return frameSeqIrqInhibit;
+ }
+ 
+-/** Latched frame-IRQ flag (cleared by $4017 write; still WEAK vs $4015 read). */
++/** Latched frame-IRQ flag (also exposed via $4015 bit 6 on status read). */
+ export function getFrameSequencerIrq(): boolean {
+   return frameSeqIrq;
+ }
+@@ -406,7 +407,8 @@ export function getFrameSequencerIrq(): boolean {
+ /**
+  * $4015 APU status / channel enable (write). Bits: pulse1=0, pulse2=1,
+  * triangle=2, noise=3, DMC=4. Clearing a bit silences that channel.
+- * Still WEAK vs authentic NSF — no length-counter status reads on $4015 read.
++ * Read path: `nesApuStatusRead` (IRQ flags + enable stand-in). Length-counter
++ * >0 bits are still WEAK vs authentic NSF (no per-channel length tracking).
+  */
+ export type NesApuChannel =
+   | "pulse1"
+@@ -425,10 +427,14 @@ const NES_APU_CHANNEL_BIT: Record<NesApuChannel, number> = {
+ 
+ /** Current $4015 write latch (default: all five channels enabled). */
+ let apuStatusEnable = 0x1f;
++/** $4015 bit 7 — DMC IRQ flag (set on one-shot IRQ silence; cleared on status read). */
++let dmcIrqFlag = false;
+ 
+ /** Write $4015 channel-enable mask (bits 0–4). */
+ export function nesApuStatusWrite(mask: number) {
+   apuStatusEnable = mask & 0x1f;
++  // Clearing DMC enable ($4015 bit 4) also clears the DMC IRQ flag (2A03).
++  if ((mask & 0x10) === 0) dmcIrqFlag = false;
+ }
+ 
+ /** Read back the last $4015 enable latch (not hardware length/IRQ status). */
+@@ -436,6 +442,26 @@ export function nesApuStatusEnable(): number {
+   return apuStatusEnable;
+ }
+ 
++/**
++ * Read $4015 status. Bits 0–4 approximate channel activity from the enable
++ * latch (length-counter >0 tracking still WEAK). Bit 6 = frame IRQ, bit 7 =
++ * DMC IRQ. Reading clears both IRQ flags (hardware). Still WEAK vs NSF —
++ * no CPU IRQ acknowledgment side-effects beyond the latch clear.
++ */
++export function nesApuStatusRead(): number {
++  let status = apuStatusEnable & 0x1f;
++  if (frameSeqIrq) status |= 0x40;
++  if (dmcIrqFlag) status |= 0x80;
++  frameSeqIrq = false;
++  dmcIrqFlag = false;
++  return status;
++}
++
++/** Latched DMC IRQ flag (also exposed via $4015 bit 7 on status read). */
++export function getDmcIrq(): boolean {
++  return dmcIrqFlag;
++}
++
+ export function nesApuChannelEnabled(ch: NesApuChannel): boolean {
+   return (apuStatusEnable & NES_APU_CHANNEL_BIT[ch]) !== 0;
+ }
+@@ -847,7 +873,8 @@ function dmcKick(
+         bytesLeft = sampleBytes;
+         level = 64; // DMC loop restart — reload counter mid-point
+       } else if (irqSilence) {
+-        // IRQ path: hold silence for the rest of the buffer
++        // IRQ path: latch $4015 bit 7, hold silence for the rest of the buffer
++        dmcIrqFlag = true;
+         data[i] = 0;
+         continue;
+       }
+-- 
+2.43.0
+
