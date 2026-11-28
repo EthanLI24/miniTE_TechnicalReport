@@ -1,17 +1,15 @@
-From 9a9b57248d1e800430ae9ade02ba4316355bd126 Mon Sep 17 00:00:00 2001
+From 3354324b0add9b33f4f9d88c4022120d6f51a148 Mon Sep 17 00:00:00 2001
 From: Cursor Agent <agent@cursor.com>
-Date: Sat, 28 Nov 2026 18:53:03 +0000
+Date: Sat, 28 Nov 2026 18:54:00 +0000
 Subject: [PATCH] 2A03 APU frame sequencer for envelope clocks
 
-Clock pulse decay on NTSC ~240 Hz quarter-frames (mode 0) so volume
-steps track the hardware frame sequencer. Still synthesized.
 ---
- scripts/verify-systems.mjs | 10 ++++++++
+ scripts/verify-systems.mjs | 32 +++++++++++++++++++++++
  src/engine/sfx.ts          | 52 +++++++++++++++++++++++++++++++++-----
- 2 files changed, 56 insertions(+), 6 deletions(-)
+ 2 files changed, 78 insertions(+), 6 deletions(-)
 
 diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
-index 15ce9d7..924a9cb 100644
+index 114ac48..c801a0f 100644
 --- a/scripts/verify-systems.mjs
 +++ b/scripts/verify-systems.mjs
 @@ -1792,6 +1792,16 @@ mustInclude(
@@ -30,6 +28,35 @@ index 15ce9d7..924a9cb 100644
 +);
  mustInclude(
    "scripts/build-battler-atlases.py",
+   [
+@@ -1878,6 +1888,28 @@ mustInclude(
+   ],
+   "infantry-32-oam-assemble",
+ );
++mustInclude(
++  "scripts/build-battler-atlases.py",
++  [
++    "CLERIC_32",
++    "assemble_cleric_frame",
++    '"cleric"',
++    '"saint"',
++    '"priestess"',
++    '"princess"',
++  ],
++  "cleric-32-oam-assemble",
++);
++mustInclude(
++  "scripts/build-battler-atlases.py",
++  [
++    "ARCHER_32",
++    "assemble_archer_frame",
++    '"archer"',
++    '"sniper"',
++  ],
++  "archer-32-oam-assemble",
++);
+ mustInclude(
+   "src/components/BattleView.css",
    [
 diff --git a/src/engine/sfx.ts b/src/engine/sfx.ts
 index 96dafb4..046bd48 100644
