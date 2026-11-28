@@ -1,0 +1,11 @@
+{
+  "name": "minite-technical-report",
+  "private": true,
+  "description": "Static miniTE technical report (Cloudflare Workers assets from ./public)",
+  "scripts": {
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.169.0"
+  }
+}
