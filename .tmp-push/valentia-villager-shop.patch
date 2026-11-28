@@ -1,0 +1,166 @@
+From bc853512ce7326f74df5b79643b26f332d516e83 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <agent@cursor.com>
+Date: Sat, 28 Nov 2026 18:57:04 +0000
+Subject: [PATCH] Villager OAM assemble + shop talk-window chrome
+
+Civilian step-phase battler from bank001; hub shops use the same
+NES talk-window 9-slice as dialog/cmd menus. Also lock cleric/archer
+verify needles that were missing on tip.
+---
+ scripts/build-battler-atlases.py | 35 ++++++++++++++++++++++++++++
+ scripts/verify-systems.mjs       | 40 ++++++++++++++++++++++++++++++++
+ src/components/WorldMapView.css  |  6 +++++
+ 3 files changed, 81 insertions(+)
+
+diff --git a/scripts/build-battler-atlases.py b/scripts/build-battler-atlases.py
+index b136e5c..daf5725 100644
+--- a/scripts/build-battler-atlases.py
++++ b/scripts/build-battler-atlases.py
+@@ -83,6 +83,10 @@ ARCHER_32: set[str] = {
+     "archer",
+     "sniper",
+ }
++# Villagers assemble bank001 civilian OAM parts (step phase).
++VILLAGER_32: set[str] = {
++    "villager",
++}
+ CELL = 48
+ COUNT = 32
+ FRAMES = 6  # idle / windup / mid / strike / recover / hurt
+@@ -159,6 +163,7 @@ STRIKE_FRAMES: dict[str, StrikeSeq] = {
+     "saint": ("bank002", (3, 2), (4, 2), (6, 2), (4, 2)),
+     "priestess": ("bank002", (5, 2), (6, 2), (4, 2), (6, 2)),
+     "princess": ("bank002", (6, 2), (5, 2), (3, 2), (5, 2)),
++    # Villager step poses resolved via assemble_villager_frame.
+     "villager": ("bank001", (0, 0), (0, 0), (1, 0), (0, 0)),
+     # Flier strike poses resolved via assemble_flier_frame (coords = flap phase).
+     "pegasus_knight": ("bank004", (0, 0), (1, 0), (2, 0), (1, 0)),
+@@ -454,6 +459,27 @@ def assemble_archer_frame(
+     return canvas
+ 
+ 
++def assemble_villager_frame(bank: Image.Image, phase: int) -> Image.Image:
++    """Hand-placed bank001 8×8 OAM tiles → 16×16 civilian with step bob.
++
++    Full ROM OAM tables are unavailable; phase shifts the stance slightly.
++    """
++    p = phase % 4
++    canvas = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
++    # Soft civilian body from upper bank001 (away from fighter slash strip)
++    bx, by = 12, 8
++    bob = [0, 1, 0, -1][p]
++    for dy in range(2):
++        for dx in range(2):
++            t = tile8(bank, bx + dx, by + dy)
++            canvas.paste(t, (dx * 8, max(0, dy * 8 + bob)), t)
++    # Carry sack / tool on late phases
++    if p >= 2:
++        sack = tile8(bank, 14, 10)
++        canvas.paste(sack, (10, max(0, 6 + bob)), sack)
++    return canvas
++
++
+ def colorize(sprite: Image.Image, rgb: tuple[int, int, int]) -> Image.Image:
+     dark = tuple(max(0, c // 3) for c in rgb)
+     mid = tuple((c + dark[i]) // 2 for i, c in enumerate(rgb))
+@@ -592,6 +618,14 @@ def build(rgb: tuple[int, int, int]) -> Image.Image:
+             strike = assemble_archer_frame(b6, 2, sniper=is_sniper)
+             recover = assemble_archer_frame(b6, 3, sniper=is_sniper)
+             hurt = strike_pose(idle, -2, 2)
++        elif name in VILLAGER_32 and banks.get("bank001") is not None:
++            b1 = banks["bank001"]
++            idle = assemble_villager_frame(b1, 0)
++            windup = assemble_villager_frame(b1, 1)
++            mid = assemble_villager_frame(b1, 2)
++            strike = assemble_villager_frame(b1, 2)
++            recover = assemble_villager_frame(b1, 3)
++            hurt = strike_pose(idle, -2, 2)
+         else:
+             windup = strike_pose(idle, 1, 0)
+             mid = strike_pose(idle, 2, -1)
+@@ -608,6 +642,7 @@ def build(rgb: tuple[int, int, int]) -> Image.Image:
+             and name not in INFANTRY_32
+             and name not in CLERIC_32
+             and name not in ARCHER_32
++            and name not in VILLAGER_32
+         ):
+             bank, w_xy, m_xy, s_xy, r_xy = STRIKE_FRAMES[name]
+             for dest, xy in (
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 4aea621..25ff25b 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -1898,6 +1898,37 @@ mustInclude(
+   ],
+   "infantry-32-oam-assemble",
+ );
++mustInclude(
++  "scripts/build-battler-atlases.py",
++  [
++    "CLERIC_32",
++    "assemble_cleric_frame",
++    '"cleric"',
++    '"saint"',
++    '"priestess"',
++    '"princess"',
++  ],
++  "cleric-32-oam-assemble",
++);
++mustInclude(
++  "scripts/build-battler-atlases.py",
++  [
++    "ARCHER_32",
++    "assemble_archer_frame",
++    '"archer"',
++    '"sniper"',
++  ],
++  "archer-32-oam-assemble",
++);
++mustInclude(
++  "scripts/build-battler-atlases.py",
++  [
++    "VILLAGER_32",
++    "assemble_villager_frame",
++    '"villager"',
++  ],
++  "villager-32-oam-assemble",
++);
+ mustInclude(
+   "src/components/BattleView.css",
+   [
+@@ -1907,6 +1938,15 @@ mustInclude(
+   ],
+   "cmd-strip-talk-window",
+ );
++mustInclude(
++  "src/components/WorldMapView.css",
++  [
++    ".wmap__shop",
++    'url("/art/talk-window.png")',
++    "border-image",
++  ],
++  "shop-talk-window",
++);
+ mustInclude(
+   "scripts/build-battler-atlases.py",
+   ['"archer": ("bank006"', '"sniper": ("bank006"'],
+diff --git a/src/components/WorldMapView.css b/src/components/WorldMapView.css
+index fcee894..948fdc8 100644
+--- a/src/components/WorldMapView.css
++++ b/src/components/WorldMapView.css
+@@ -450,6 +450,12 @@
+ 
+ .wmap__shop {
+   margin-top: 0.5rem;
++  padding: 0.45rem 0.5rem 0.55rem;
++  background: #000068;
++  /* bank000 talk-window 9-slice — Gaiden shop / village service chrome */
++  border: 8px solid transparent;
++  border-image: url("/art/talk-window.png") 8 fill;
++  font-family: "Press Start 2P", monospace;
+ }
+ 
+ .wmap__shop-sub {
+-- 
+2.43.0
+
