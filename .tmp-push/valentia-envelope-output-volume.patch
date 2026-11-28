@@ -1,0 +1,58 @@
+From 504e6dec22054966ef70489550dea931e279cecc Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 21:47:17 +0000
+Subject: [PATCH] APU envelope output volume (nesEnvelopeOutputVolume)
+
+---
+ scripts/verify-systems.mjs |  9 +++++++++
+ src/engine/sfx.ts          | 14 ++++++++++++++
+ 2 files changed, 23 insertions(+)
+
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 1a306f0..9fda629 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -1902,6 +1902,15 @@ mustInclude(
+   ],
+   "nes-2a03-noise-lfsr-clock",
+ );
++mustInclude(
++  "src/engine/sfx.ts",
++  [
++    "nesEnvelopeOutputVolume",
++    "constantVolume",
++    "0x0f",
++  ],
++  "nes-2a03-envelope-output-volume",
++);
+ mustInclude(
+   "src/engine/sfx.ts",
+   [
+diff --git a/src/engine/sfx.ts b/src/engine/sfx.ts
+index 7297d15..762cff5 100644
+--- a/src/engine/sfx.ts
++++ b/src/engine/sfx.ts
+@@ -651,6 +651,20 @@ export function nesEnvelopeDecayStep(
+   return { level: next, startFlag: false };
+ }
+ 
++/**
++ * Envelope unit output volume (0–15) for the mixer. Constant-volume mode uses
++ * the volume nibble; decay mode uses the decay level. Still WEAK vs NSF.
++ */
++export function nesEnvelopeOutputVolume(
++  level: number,
++  opts: { constantVolume?: boolean; volume?: number } = {},
++): number {
++  if (opts.constantVolume) {
++    return (opts.volume ?? 0) & 0x0f;
++  }
++  return Math.max(0, Math.min(15, level | 0));
++}
++
+ /**
+  * One envelope divider clock (2A03 quarter-frame). The period divider counts
+  * from `period` (volume nibble, 0–15 → period+1) down to 0; when it underflows
+-- 
+2.43.0
+
