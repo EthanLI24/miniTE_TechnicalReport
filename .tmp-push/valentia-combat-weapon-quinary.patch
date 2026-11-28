@@ -1,0 +1,123 @@
+From 08d95b38da0420442bf41a7f1a29c057ef30053c Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 20:26:46 +0000
+Subject: [PATCH] Combat-UI/weapon-icon quinary tip densify
+
+---
+ scripts/build-combat-ui.py    | 10 +++++++++-
+ scripts/build-weapon-icons.py | 20 +++++++++++++++++++-
+ scripts/verify-systems.mjs    |  7 +++++++
+ 3 files changed, 35 insertions(+), 2 deletions(-)
+
+diff --git a/scripts/build-combat-ui.py b/scripts/build-combat-ui.py
+index beb5a11..10a3f6a 100644
+--- a/scripts/build-combat-ui.py
++++ b/scripts/build-combat-ui.py
+@@ -72,8 +72,11 @@ def main() -> None:
+     digits = [to_white(tile8(bank, tx, 6)) for tx in range(10)]
+     # Quaternary digit edge pip — denser HUD OAM (full ROM tables still WEAK)
+     DIGIT_EDGE = to_white(tile8(bank, 2, 14))
++    # Quinary digit NW pip — denser HUD OAM (full ROM tables still WEAK)
++    DIGIT_NW = to_white(tile8(bank, 3, 14))
+     for d in digits:
+         d.paste(DIGIT_EDGE, (6, 6), DIGIT_EDGE)
++        d.paste(DIGIT_NW, (0, 0), DIGIT_NW)
+     heart = to_red(tile8(bank, 13, 14))
+     # Dense tertiary heart pip — hand-placed; full ROM HUD OAM still WEAK
+     HEART_PIP = (12, 14)
+@@ -97,6 +100,10 @@ def main() -> None:
+     CARET_TIP = (5, 12)
+     caret_tip = to_lime(tile8(bank, *CARET_TIP))
+     caret.paste(caret_tip, (0, 1), caret_tip)
++    # Quinary caret mid-shaft pip (full ROM HUD OAM still WEAK)
++    CARET_MID = (6, 12)
++    caret_mid = to_lime(tile8(bank, *CARET_MID))
++    caret.paste(caret_mid, (2, 2), caret_mid)
+     kan_def = to_white(tile8(bank, 0, 15))  # 守
+     kan_spd = to_white(tile8(bank, 1, 15))  # 速
+     kan_skl = to_white(tile8(bank, 2, 15))  # 技
+@@ -117,7 +124,8 @@ def main() -> None:
+     atlas.save(OUT)
+     print(
+         f"wrote {OUT} {atlas.size[0]}x{atlas.size[1]} rows={ROWS} "
+-        "(NES bank000 HUD) tertiary-pip=True quaternary-digit-pip=True"
++        "(NES bank000 HUD) tertiary-pip=True quaternary-digit-pip=True "
++        "quinary-digit-nw-pip=True quinary-caret-mid-pip=True"
+     )
+ 
+ 
+diff --git a/scripts/build-weapon-icons.py b/scripts/build-weapon-icons.py
+index 6b711b3..149cbac 100644
+--- a/scripts/build-weapon-icons.py
++++ b/scripts/build-weapon-icons.py
+@@ -42,6 +42,17 @@ ICON_QUATS = [
+     ("bank011", 12, 4),
+     ("bank011", 13, 4),
+ ]
++# Quinary NW tip pips (8×8 tile indices) — denser item OAM (full ROM still WEAK)
++ICON_QUINS = [
++    ("bank011", 9, 4),
++    ("bank011", 11, 4),
++    ("bank011", 14, 4),
++    ("bank011", 15, 4),
++    ("bank011", 9, 4),
++    ("bank011", 11, 4),
++    ("bank011", 14, 4),
++    ("bank011", 15, 4),
++]
+ 
+ 
+ def meta16(im: Image.Image, mx: int, my: int) -> Image.Image:
+@@ -98,16 +109,23 @@ def main() -> None:
+         if qb not in banks:
+             banks[qb] = Image.open(ART / f"{qb}.png").convert("RGBA")
+         quat = tile8(banks[qb], qx, qy)
++        nb, nx, ny = ICON_QUINS[col]
++        if nb not in banks:
++            banks[nb] = Image.open(ART / f"{nb}.png").convert("RGBA")
++        quin = tile8(banks[nb], nx, ny)
+         composed = base.copy()
+         composed.paste(pip, (0, 0), pip)
+         # Quaternary tip pip at SE
+         composed.paste(quat, (8, 8), quat)
++        # Quinary NW tip pip (full ROM item OAM still WEAK)
++        composed.paste(quin, (0, 0), quin)
+         atlas.paste(brighten(composed), (col * CELL, 0))
+     OUT.parent.mkdir(parents=True, exist_ok=True)
+     atlas.save(OUT)
+     print(
+         f"wrote {OUT} {atlas.size[0]}x{atlas.size[1]} weapon-icons "
+-        f"COUNT={COUNT} tertiary-pip=True quaternary-tip-pip=True"
++        f"COUNT={COUNT} tertiary-pip=True quaternary-tip-pip=True "
++        f"quinary-nw-tip-pip=True"
+     )
+ 
+ 
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 9d91b35..4caa3b0 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -1742,6 +1742,9 @@ mustInclude(
+     "ICON_QUATS",
+     "Quaternary tip pip at SE",
+     "quaternary-tip-pip=True",
++    "ICON_QUINS",
++    "Quinary NW tip pip",
++    "quinary-nw-tip-pip=True",
+   ],
+   "weapon-icons-tertiary-pip",
+ );
+@@ -2847,6 +2850,10 @@ mustInclude(
+     "Quaternary digit edge pip",
+     "Quaternary caret tip pip",
+     "quaternary-digit-pip=True",
++    "Quinary digit NW pip",
++    "Quinary caret mid-shaft pip",
++    "quinary-digit-nw-pip=True",
++    "quinary-caret-mid-pip=True",
+   ],
+   "combat-ui-tertiary-pip",
+ );
+-- 
+2.43.0
+
