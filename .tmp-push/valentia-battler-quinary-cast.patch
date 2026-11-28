@@ -1,0 +1,83 @@
+From 91f99f62ec71fa7017178a74672677b68e241b26 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 20:37:30 +0000
+Subject: [PATCH] Battler quinary flier/caster/monster/cleric/archer densify
+
+---
+ scripts/build-battler-atlases.py | 15 +++++++++++++++
+ scripts/verify-systems.mjs       |  5 +++++
+ 2 files changed, 20 insertions(+)
+
+diff --git a/scripts/build-battler-atlases.py b/scripts/build-battler-atlases.py
+index 5945bb5..796de36 100644
+--- a/scripts/build-battler-atlases.py
++++ b/scripts/build-battler-atlases.py
+@@ -246,6 +246,9 @@ def assemble_flier_frame(bank: Image.Image, phase: int, gargoyle: bool = False)
+             # Quaternary wing-edge spark OAM on flap (full ROM tables still WEAK)
+             edge = tile8(bank, 15, wing_row)
+             canvas.paste(edge, (12, max(0, oy)), edge)
++            # Quinary saddle glint OAM on flap (full ROM tables still WEAK)
++            glint = tile8(bank, 14, wing_row + 1)
++            canvas.paste(glint, (4, max(0, 10 + oy)), glint)
+     return canvas
+ 
+ 
+@@ -278,6 +281,9 @@ def assemble_caster_frame(bank: Image.Image, phase: int, witch: bool = False) ->
+         # Quaternary staff-flare OAM on cast (full ROM tables still WEAK)
+         flare = tile8(bank, 14, 5)
+         canvas.paste(flare, (max(0, staff_x), max(0, staff_y + 2)), flare)
++        # Quinary robe-hem spark OAM on cast (full ROM tables still WEAK)
++        hem = tile8(bank, 15, 5)
++        canvas.paste(hem, (0, 12), hem)
+     # Head accent for witch (denser CHR at 14,6)
+     if witch:
+         hood = tile8(bank, 14, 6)
+@@ -416,6 +422,9 @@ def assemble_monster_frame(
+         # Quaternary fang-glint OAM on lurch (full ROM tables still WEAK)
+         fang = tile8(bank, 14, 25)
+         canvas.paste(fang, (min(8, 10 + lean), max(0, 10 + bob)), fang)
++        # Quinary horn-tip OAM on lurch (full ROM tables still WEAK)
++        horn = tile8(bank, 15, 25)
++        canvas.paste(horn, (max(0, lean), max(0, bob)), horn)
+     return canvas
+ 
+ 
+@@ -503,6 +512,9 @@ def assemble_cleric_frame(
+         # Quaternary bless-spark OAM on raise (full ROM tables still WEAK)
+         spark = tile8(bank, 15, 0)
+         canvas.paste(spark, (min(8, staff_x + 2), max(0, staff_y)), spark)
++        # Quinary stole-edge OAM on raise (full ROM tables still WEAK)
++        edge = tile8(bank, 14, 2)
++        canvas.paste(edge, (0, 10), edge)
+     return canvas
+ 
+ 
+@@ -538,6 +550,9 @@ def assemble_archer_frame(
+         # Quaternary bowtip glint OAM on draw (full ROM tables still WEAK)
+         tip = tile8(bank, 15, 13)
+         canvas.paste(tip, (max(0, draw), 2), tip)
++        # Quinary quiver-fletch OAM on draw (full ROM tables still WEAK)
++        fletch = tile8(bank, 14, 13)
++        canvas.paste(fletch, (12, 8), fletch)
+     return canvas
+ 
+ 
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 74b3642..74adee0 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -2218,6 +2218,11 @@ mustInclude(
+     "Quinary pauldron spark OAM on thrust",
+     "Quinary blade-trail OAM on swing",
+     "Quinary recoil shard OAM on hurt",
++    "Quinary saddle glint OAM on flap",
++    "Quinary robe-hem spark OAM on cast",
++    "Quinary horn-tip OAM on lurch",
++    "Quinary stole-edge OAM on raise",
++    "Quinary quiver-fletch OAM on draw",
+   ],
+   "dense-oam-cavalry-armor-monster-caster",
+ );
+-- 
+2.43.0
+
