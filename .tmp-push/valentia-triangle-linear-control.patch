@@ -1,0 +1,105 @@
+From baef32ff657cf249010bff7475604754fd58ae15 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 20:06:41 +0000
+Subject: [PATCH] APU triangle $4008 bit7 linear control
+
+Wire linearControl through triangle gate; title/map/ending pads
+hold the linear counter. Full NSF/ROM audio still WEAK.
+---
+ scripts/verify-systems.mjs |  4 ++++
+ src/engine/sfx.ts          | 23 ++++++++++++++++-------
+ 2 files changed, 20 insertions(+), 7 deletions(-)
+
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index c87f1f1..71bde9d 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -1884,6 +1884,9 @@ mustInclude(
+     "linearReload",
+     "linReload",
+     "no volume envelope",
++    "$4008 bit 7",
++    "linearControl",
++    "linear counter holds (no countdown silence)",
+   ],
+   "nes-2a03-triangle-linear-counter",
+ );
+@@ -1893,6 +1896,7 @@ mustInclude(
+     "triangleGateSeconds",
+     "lengthIndex",
+     "Linear + length counters jointly gate",
++    "Title/map pads hold $4008 bit 7",
+   ],
+   "nes-2a03-triangle-length-gate",
+ );
+diff --git a/src/engine/sfx.ts b/src/engine/sfx.ts
+index 764c9f6..8186447 100644
+--- a/src/engine/sfx.ts
++++ b/src/engine/sfx.ts
+@@ -96,14 +96,18 @@ function tone(
+  * NES triangle linear counter: 7-bit reload (0–127), clocked on frame-sequencer
+  * quarter-frames (~240 Hz). When the control/halt flag is clear the counter
+  * counts down and silences the channel at 0 (independent of the length counter).
++ *
++ * `$4008 bit 7` — linear control / halt. When set, the linear counter does not
++ * decrement (note holds for the length/duration window). Still WEAK vs NSF.
+  */
+ export function triangleLinearSeconds(
+   reload: number,
+-  halt = false,
++  /** $4008 bit 7 linear control / halt */
++  linearControl = false,
+ ): number {
+   const value = Math.max(0, Math.min(127, reload | 0));
+-  if (halt) {
+-    // Halted linear counter holds — treat as full note window via caller dur.
++  if (linearControl) {
++    // $4008 bit 7 set — linear counter holds (no countdown silence)
+     return Number.POSITIVE_INFINITY;
+   }
+   return value / NES_FRAME_SEQUENCER_HZ;
+@@ -118,9 +122,10 @@ export function triangleGateSeconds(
+   dur: number,
+   linearReload: number,
+   lengthIndex?: number,
+-  linearHalt = false,
++  /** $4008 bit 7 linear control / halt */
++  linearControl = false,
+ ): number {
+-  const lin = triangleLinearSeconds(linearReload, linearHalt);
++  const lin = triangleLinearSeconds(linearReload, linearControl);
+   const len =
+     lengthIndex != null ? nesLengthSeconds(lengthIndex) : Number.POSITIVE_INFINITY;
+   const gate = Math.min(dur, lin, len);
+@@ -134,6 +139,8 @@ function triangleVibrato(
+   vibratoCents = 28,
+   linearReload = 96,
+   lengthIndex = 16,
++  /** $4008 bit 7 — hold linear counter (sustained bass pads) */
++  linearControl = false,
+ ) {
+   const ac = audio();
+   if (!ac || freq <= 0) return;
+@@ -144,7 +151,7 @@ function triangleVibrato(
+   const g = ac.createGain();
+   osc.type = "triangle";
+   // Linear + length counters jointly gate sounding time (2A03 triangle).
+-  const gate = triangleGateSeconds(dur, linearReload, lengthIndex);
++  const gate = triangleGateSeconds(dur, linearReload, lengthIndex, linearControl);
+   const depth = freq * (Math.pow(2, vibratoCents / 1200) - 1);
+   const vibHz = 5.5;
+   const step = 0.02;
+@@ -933,7 +940,9 @@ function tickBgm() {
+   if (bgmStep % 2 === 0 && bassFreq > 0) {
+     // Linear reload: shorter on battle for punchy bass cuts
+     const linReload = bgmKind === "battle" ? 48 : bgmKind === "dungeon" ? 112 : 80;
+-    triangleVibrato(bassFreq, dur + 0.04, gain * 0.65, 28, linReload);
++    // Title/map pads hold $4008 bit 7 linear control; battle clears it for cuts
++    const linControl = bgmKind === "title" || bgmKind === "map" || bgmKind === "ending";
++    triangleVibrato(bassFreq, dur + 0.04, gain * 0.65, 28, linReload, 16, linControl);
+   }
+   if (bgmKind === "battle" && bgmStep % 4 === 0) {
+     // DMC-ish kick on downbeat (rate $D ≈ 21 kHz)
+-- 
+2.43.0
+
