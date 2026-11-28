@@ -1,0 +1,72 @@
+From 6a57389252e8b27f1c41db3113e14e6781354704 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 19:50:13 +0000
+Subject: [PATCH] Triangle ultrasonic mute when timer < 2
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mirror pulse ultrasonic gate for 2A03 triangle ($4008–$400B).
+Still WEAK vs authentic NSF dumps.
+---
+ scripts/verify-systems.mjs | 10 ++++++++++
+ src/engine/sfx.ts          | 15 +++++++++++++++
+ 2 files changed, 25 insertions(+)
+
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 147b3ac..918dcec 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -2202,6 +2202,16 @@ mustInclude(
+   ],
+   "pulse-ultrasonic-mute",
+ );
++mustInclude(
++  "src/engine/sfx.ts",
++  [
++    "nesTriangleUltrasonicMute",
++    "nesTriangleTimerFromHz",
++    "timer period is &lt; 2",
++    "Still WEAK vs authentic NSF",
++  ],
++  "triangle-ultrasonic-mute",
++);
+ mustInclude(
+   "scripts/build-spell-fx.py",
+   ["FRAME_OVERLAY", "dense-overlay=True"],
+diff --git a/src/engine/sfx.ts b/src/engine/sfx.ts
+index ae16f21..d99f80b 100644
+--- a/src/engine/sfx.ts
++++ b/src/engine/sfx.ts
+@@ -137,6 +137,8 @@ function triangleVibrato(
+ ) {
+   const ac = audio();
+   if (!ac || freq <= 0) return;
++  // 2A03 triangle channel is silent when the timer period is &lt; 2
++  if (nesTriangleUltrasonicMute(nesTriangleTimerFromHz(freq))) return;
+   const t0 = ac.currentTime;
+   const osc = ac.createOscillator();
+   const g = ac.createGain();
+@@ -208,6 +210,19 @@ export function nesPulseHzFromTimer(timer: number): number {
+   return NES_CPU_NTSC_HZ / (16 * (Math.max(0, timer) + 1));
+ }
+ 
++/** NES triangle timer period from Hz: f = CPU / (32 × (t+1)). */
++export function nesTriangleTimerFromHz(freq: number): number {
++  return Math.round(NES_CPU_NTSC_HZ / (32 * Math.max(1, freq)) - 1);
++}
++
++/**
++ * Hardware ultrasonic mute when triangle timer &lt; 2 (2A03 $4008–$400B).
++ * Still WEAK vs authentic NSF — no ROM pitch tables.
++ */
++export function nesTriangleUltrasonicMute(timer: number): boolean {
++  return timer < 2 || timer > 0x7ff;
++}
++
+ /** One sweep-unit step on a raw timer period (mute if result overflows 0x7ff). */
+ export function nesSweepStep(
+   timerPeriod: number,
+-- 
+2.43.0
+
