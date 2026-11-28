@@ -43,7 +43,11 @@ import { classCanUseWeapon, WEAPONS } from "../data/weapons";
 import { deathQuoteFor, openingForChapter } from "../data/dialogue";
 import { joinLine } from "../data/joins";
 import { wavesForChapter } from "../data/reinforcements";
-import { matchTalkRule } from "../data/talkRecruit";
+import {
+  exclusiveRivalOf,
+  matchTalkRule,
+} from "../data/talkRecruit";
+import { bossDropForChapter } from "../data/bossDrops";
 import { eventsForChapter, type VillageEvent } from "../data/villages";
 import { gainExp, rosterFromCharacter, type StatGainKey } from "../engine/growth";
 import { playSfx, startBgm, stopBgm, unlockAudio } from "../engine/sfx";
@@ -70,6 +74,7 @@ const TILE_LABEL: Record<string, string> = {
 interface VillageReward {
   gold?: number;
   recruit?: string;
+  item?: string;
 }
 
 interface Props {
@@ -97,6 +102,8 @@ interface Props {
     equipment: Record<string, string>;
     accessories: Record<string, string>;
   }) => void;
+  /** Boss loot into a character bag. */
+  onBossDrop?: (characterId: string, weaponId: string) => void;
 }
 
 export function BattleView({
@@ -113,6 +120,7 @@ export function BattleView({
   onAccessoryConsumed,
   onEquipChange,
   onInventoryChange,
+  onBossDrop,
 }: Props) {
   useEffect(() => {
     startBgm("battle");
@@ -289,8 +297,12 @@ export function BattleView({
       pushLog(`${unit.name} 与「${ev.title}」交谈。`);
       if (ev.fullHeal) nextUnit = { ...unit, hp: unit.maxHp };
       else nextUnit = { ...unit, hp: Math.min(unit.maxHp, unit.hp + 10) };
-      if (ev.gold || ev.recruit) {
-        onVillageReward?.({ gold: ev.gold, recruit: ev.recruit });
+      if (ev.gold || ev.recruit || ev.item) {
+        onVillageReward?.({ gold: ev.gold, recruit: ev.recruit, item: ev.item });
+        if (ev.item) {
+          const w = WEAPONS[ev.item];
+          pushLog(`获得了 ${w?.name ?? ev.item}`);
+        }
       }
       return nextUnit;
     }
@@ -484,12 +496,17 @@ export function BattleView({
     };
   }, [phase, map, pushLog, deployed, chapter.id]);
 
+  function armyIds(): string[] {
+    return army ?? Object.keys(roster);
+  }
+
   function computeTalkCells(unit: BattleUnit, fromX: number, fromY: number): string[] {
     const cells: string[] = [];
+    const ids = armyIds();
     for (const foe of units.filter((u) => u.team === "enemy" && u.alive)) {
       const d = Math.abs(foe.x - fromX) + Math.abs(foe.y - fromY);
       if (d !== 1) continue;
-      if (matchTalkRule(chapter.id, unit, foe)) cells.push(key(foe.x, foe.y));
+      if (matchTalkRule(chapter.id, unit, foe, ids)) cells.push(key(foe.x, foe.y));
     }
     return cells;
   }
@@ -683,13 +700,25 @@ export function BattleView({
         return;
       }
       if (mode.talkCells.includes(key(x, y)) && clicked && clicked.team === "enemy") {
-        const rule = matchTalkRule(chapter.id, unit, clicked);
+        const rule = matchTalkRule(chapter.id, unit, clicked, armyIds());
         if (rule) {
+          const rival = exclusiveRivalOf(rule.recruitId);
+          let fledName: string | undefined;
           const next = units.map((u) => {
             if (u.id === clicked.id) {
               return { ...u, team: "player" as const, moved: true, characterId: rule.recruitId };
             }
             if (u.id === unit.id) return { ...u, moved: true };
+            // Gaiden exclusive pair: the other leaves the field when one joins.
+            if (
+              rival &&
+              u.team === "enemy" &&
+              u.alive &&
+              (u.characterId === rival || u.id === rival)
+            ) {
+              fledName = u.name;
+              return { ...u, alive: false, hp: 0 };
+            }
             return u;
           });
           setTalk({
@@ -699,6 +728,9 @@ export function BattleView({
             portraitId: rule.recruitId,
           });
           pushLog(`${unit.name} 与 ${clicked.name} 交谈——${clicked.name} 加入了队伍！`);
+          if (fledName) {
+            pushLog(`${fledName} 不愿与之为伍，离开了战场……`);
+          }
           onVillageReward?.({ recruit: rule.recruitId });
           const line = joinLine(rule.recruitId);
           if (line) pushLog(line);
@@ -771,6 +803,7 @@ export function BattleView({
           }
           const before = [atk, def].map((u) => ({ ...u }));
           const defHpBefore = def.hp;
+          const atkHpBefore = atk.hp;
           const entries: BattleLogEntry[] = [];
           let nid = logId.current;
           const wasAlive = def.alive;
@@ -784,9 +817,32 @@ export function BattleView({
           logId.current = nid;
           for (const e of entries) pushLog(e.text);
           appendDeathQuotes(before, [atk, def], pushLog);
+          // Brief counterstrike FX when the defender struck back
+          if (def.alive && atk.hp < atkHpBefore) {
+            setCombatFx({
+              atkId: def.id,
+              defId: atk.id,
+              atkName: def.name,
+              defName: atk.name,
+              atkClass: def.classId,
+              defClass: atk.classId,
+              atkTeam: def.team,
+              defTeam: atk.team,
+              style: combatStyleFor(def),
+            });
+            await wait(380);
+          }
           if (atk.team === "player") {
             if (wasAlive && !def.alive) {
               creditKill(atk, def, pushLog);
+              if (def.boss) {
+                const drop = bossDropForChapter(chapter.id);
+                if (drop) {
+                  const cid = atk.characterId ?? atk.id;
+                  onBossDrop?.(cid, drop);
+                  pushLog(`${atk.name} 缴获了 ${WEAPONS[drop]?.name ?? drop}`);
+                }
+              }
             } else {
               const dealt = Math.max(0, defHpBefore - def.hp);
               const amt = combatExpAmount(atk, def, dealt);
@@ -861,11 +917,14 @@ export function BattleView({
     );
   }
 
+  // Fit the NES CRT: cell size from map dims so the grid fills the stage.
+  const cellCss = `min(calc((100cqw - 8px) / ${map.width}), calc((100cqh - 8px) / ${map.height}))`;
+
   return (
     <div className="battle">
+      <div className="battle__shell">
       <header className="battle__top">
         <div>
-          <p className="battle__brand">VALENTIA</p>
           <h1 className="battle__title">
             {chapter.title}
             <span>{chapter.subtitle}</span>
@@ -873,8 +932,8 @@ export function BattleView({
         </div>
         <div className="battle__phase">
           <span className={`battle__phase-pill battle__phase-pill--${phase}`}>
-            {phase === "player" && "我方回合"}
-            {phase === "enemy" && "敌方回合"}
+            {phase === "player" && "我方"}
+            {phase === "enemy" && "敌方"}
             {phase === "victory" && "胜利"}
             {phase === "defeat" && "败北"}
           </span>
@@ -894,7 +953,7 @@ export function BattleView({
         <div className="battle__top-actions">
           {phase === "player" && (
             <button type="button" className="battle__btn" onClick={endPlayerTurn}>
-              结束回合
+              结束
             </button>
           )}
           {(mode.kind === "selected" ||
@@ -913,10 +972,11 @@ export function BattleView({
         </div>
       </header>
 
-      <div className="battle__main">
+      <div className="battle__main" style={{ containerType: "size" }}>
         <div
           className="battle__grid"
           style={{
+            ["--cell" as string]: cellCss,
             gridTemplateColumns: `repeat(${map.width}, var(--cell))`,
             gridTemplateRows: `repeat(${map.height}, var(--cell))`,
           }}
@@ -1153,11 +1213,12 @@ export function BattleView({
           </section>
         </aside>
       </div>
+      </div>
 
       {talk && (
         <div className="battle__overlay battle__overlay--talk">
           <div className="battle__modal battle__modal--talk">
-            <p className="battle__brand">VALENTIA</p>
+            <p className="battle__brand">对话</p>
             <div className="talk__head">
               <Portrait
                 characterId={talk.portraitId}
@@ -1284,7 +1345,7 @@ export function BattleView({
       {(phase === "victory" || phase === "defeat") && !levelFlash && (
         <div className="battle__overlay">
           <div className="battle__modal">
-            <p className="battle__brand">VALENTIA</p>
+            <p className="battle__brand">外伝</p>
             <h2>{phase === "victory" ? "胜利" : "败北"}</h2>
             {phase === "victory" &&
               units.some(
