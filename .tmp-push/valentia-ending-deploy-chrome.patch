@@ -1,0 +1,95 @@
+From ee5e4ddd1ead2d9cb17f0784e2f2b263d37b969d Mon Sep 17 00:00:00 2001
+From: Cursor Agent <agent@cursor.com>
+Date: Sat, 28 Nov 2026 19:15:41 +0000
+Subject: [PATCH] Ending crawl + deploy talk-window chrome
+
+Style Gaiden ending cast crawl and army deploy panels with NES
+talk-window 9-slice borders.
+---
+ scripts/verify-systems.mjs    | 18 ++++++++++++++++++
+ src/components/BattleView.css | 13 ++++++++-----
+ src/components/EndingView.css |  8 +++++---
+ 3 files changed, 31 insertions(+), 8 deletions(-)
+
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 5a5a627..fb005e4 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -2098,6 +2098,24 @@ mustInclude(
+   ],
+   "map-title-dmc",
+ );
++mustInclude(
++  "src/components/EndingView.css",
++  [
++    ".ending__crawl",
++    'url("/art/talk-window.png")',
++    "ending cast crawl chrome",
++  ],
++  "ending-talk-window",
++);
++mustInclude(
++  "src/components/BattleView.css",
++  [
++    ".deploy",
++    'url("/art/talk-window.png")',
++    "deploy/编制 chrome",
++  ],
++  "deploy-talk-window",
++);
+ mustInclude(
+   "src/components/BattleView.tsx",
+   ["combat-scene__hit-spark", 'kind="spark"'],
+diff --git a/src/components/BattleView.css b/src/components/BattleView.css
+index 090f043..b74bcf1 100644
+--- a/src/components/BattleView.css
++++ b/src/components/BattleView.css
+@@ -734,9 +734,11 @@
+   max-width: min(420px, 94vw);
+   max-height: min(86vh, 720px);
+   overflow: auto;
+-  background: #000080 !important;
+-  border: 4px solid #f8f8f8 !important;
+-  box-shadow: 4px 4px 0 #000 !important;
++  background: #000068 !important;
++  /* bank000 talk-window — Gaiden deploy/编制 chrome */
++  border: 8px solid transparent !important;
++  border-image: url("/art/talk-window.png") 8 fill;
++  box-shadow: none !important;
+   border-radius: 0 !important;
+   font-family: "Press Start 2P", "Schibsted Grotesk", monospace;
+ }
+@@ -2500,8 +2502,9 @@
+   font-weight: 400 !important;
+ }
+ .deploy {
+-  background: #000080;
+-  border: 4px solid #f8f8f8;
++  background: #000068;
++  border: 8px solid transparent;
++  border-image: url("/art/talk-window.png") 8 fill;
+   color: #f8f8f8;
+ }
+ 
+diff --git a/src/components/EndingView.css b/src/components/EndingView.css
+index 3291d10..74a2273 100644
+--- a/src/components/EndingView.css
++++ b/src/components/EndingView.css
+@@ -70,9 +70,11 @@
+   text-align: center;
+   padding: 1.35rem 1.15rem 1.1rem;
+   color: #f8f8f8;
+-  background: #000080;
+-  border: 4px solid #f8f8f8;
+-  box-shadow: 6px 6px 0 #000;
++  background: #000068;
++  /* bank000 talk-window — Gaiden ending cast crawl chrome */
++  border: 8px solid transparent;
++  border-image: url("/art/talk-window.png") 8 fill;
++  box-shadow: none;
+   animation: ending-crawl-in 0.4s steps(4) both;
+ }
+ 
+-- 
+2.43.0
+
