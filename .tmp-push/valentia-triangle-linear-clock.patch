@@ -1,0 +1,72 @@
+From e9f4f9d0ed4dbd979a995649e63c7295723dbf98 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 21:23:48 +0000
+Subject: [PATCH] APU triangle linear-counter clock step
+ (nesTriangleLinearClockStep)
+
+---
+ scripts/verify-systems.mjs | 10 ++++++++++
+ src/engine/sfx.ts          | 26 ++++++++++++++++++++++++++
+ 2 files changed, 36 insertions(+)
+
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index fa95e45..8770abd 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -1882,6 +1882,16 @@ mustInclude(
+   ],
+   "nes-2a03-length-clock-step",
+ );
++mustInclude(
++  "src/engine/sfx.ts",
++  [
++    "nesTriangleLinearClockStep",
++    "reloadFlag",
++    "linearControl",
++    "counter | 0",
++  ],
++  "nes-2a03-triangle-linear-clock-step",
++);
+ 
+ 
+ mustInclude(
+diff --git a/src/engine/sfx.ts b/src/engine/sfx.ts
+index c4d7411..2248ff3 100644
+--- a/src/engine/sfx.ts
++++ b/src/engine/sfx.ts
+@@ -139,6 +139,32 @@ export function nesTriangleWrite4008(reg: number): {
+   };
+ }
+ 
++/**
++ * One triangle linear-counter clock (2A03 quarter-frame).
++ * When `reloadFlag` is set, copies `reload` (0–127) into the counter and
++ * clears the flag (hardware $400B → next quarter-frame path). When
++ * `linearControl` ($4008 bit 7) is set the counter holds; otherwise it
++ * decrements toward 0 (silence). Still WEAK vs authentic NSF — no CPU-side
++ * linear RAM tables.
++ */
++export function nesTriangleLinearClockStep(
++  counter: number,
++  opts: {
++    reloadFlag?: boolean;
++    reload?: number;
++    linearControl?: boolean;
++  } = {},
++): { counter: number; reloadFlag: false } {
++  if (opts.reloadFlag) {
++    const r = Math.max(0, Math.min(127, (opts.reload ?? 0) | 0));
++    return { counter: r, reloadFlag: false };
++  }
++  if (opts.linearControl) {
++    return { counter: Math.max(0, counter | 0), reloadFlag: false };
++  }
++  return { counter: Math.max(0, (counter | 0) - 1), reloadFlag: false };
++}
++
+ /**
+  * Decode a $400C noise control write.
+  * Bit 5 = length halt / envelope loop, bit 4 = constant volume,
+-- 
+2.43.0
+
