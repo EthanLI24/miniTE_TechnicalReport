@@ -1621,13 +1621,34 @@ for (const art of [
   "public/art/nes-worldtiles.png",
   "public/art/world-landmarks.png",
   "public/art/world-map.png",
+  "public/art/map-cursor.png",
 ]) {
   if (!existsSync(join(root, art))) {
     console.error("FAIL missing art", art);
     process.exit(1);
   }
 }
-console.log("OK art-atlases", 15);
+console.log("OK art-atlases", 16);
+mustInclude(
+  "scripts/build-map-cursor.py",
+  ["bank015", "map-cursor.png", "compose_brackets"],
+  "map-cursor-chr-build",
+);
+mustInclude(
+  "scripts/build-battle-terrain.py",
+  ["bank015", "meta16_chr", "castle_chr", "shrine_chr"],
+  "battle-terrain-bank015",
+);
+mustInclude(
+  "src/components/BattleView.css",
+  ['url("/art/map-cursor.png")', "map-cursor-blink"],
+  "nes-map-cursor-css",
+);
+mustInclude(
+  "src/components/WorldMapView.tsx",
+  ["wmap__status-sprites", "UnitSprite", "Portrait"],
+  "nes-status-unit-sprites",
+);
 mustInclude(
   "scripts/build-slash-fx.py",
   ["bank002", "MELEE", "BOW", "SPARK", "bank007", "ROWS = 3", "FRAMES = 4"],

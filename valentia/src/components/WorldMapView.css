@@ -196,6 +196,12 @@
   border-bottom: 1px solid rgba(248, 248, 248, 0.25);
 }
 
+.wmap__status-sprites {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
 .wmap__status-row strong {
   display: flex;
   flex-wrap: wrap;
