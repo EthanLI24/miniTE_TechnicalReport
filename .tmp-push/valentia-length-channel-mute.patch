@@ -1,0 +1,52 @@
+From 460a69397e575d9c01a30acc72ce7d1a21477ce9 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 21:49:18 +0000
+Subject: [PATCH] APU length channel mute gate (nesLengthChannelMute)
+
+---
+ scripts/verify-systems.mjs | 9 +++++++++
+ src/engine/sfx.ts          | 8 ++++++++
+ 2 files changed, 17 insertions(+)
+
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index e1bcaec..83b4c8a 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -1911,6 +1911,15 @@ mustInclude(
+   ],
+   "nes-2a03-envelope-output-volume",
+ );
++mustInclude(
++  "src/engine/sfx.ts",
++  [
++    "nesLengthChannelMute",
++    "remaining",
++    "<= 0",
++  ],
++  "nes-2a03-length-channel-mute",
++);
+ mustInclude(
+   "src/engine/sfx.ts",
+   [
+diff --git a/src/engine/sfx.ts b/src/engine/sfx.ts
+index 762cff5..6447bd9 100644
+--- a/src/engine/sfx.ts
++++ b/src/engine/sfx.ts
+@@ -720,6 +720,14 @@ export function nesLengthClockStep(
+   return Math.max(0, (remaining | 0) - 1);
+ }
+ 
++/**
++ * Length-counter mute gate: channel is silenced when remaining count is 0.
++ * Still WEAK vs authentic NSF — no per-channel CPU-side length RAM.
++ */
++export function nesLengthChannelMute(remaining: number): boolean {
++  return (remaining | 0) <= 0;
++}
++
+ export function nesLengthIndexFromReg(reg: number): number {
+   return (reg >> 3) & 0x1f;
+ }
+-- 
+2.43.0
+
