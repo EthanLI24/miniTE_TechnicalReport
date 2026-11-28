@@ -1,0 +1,712 @@
+diff --git a/scripts/build-battle-terrain.py b/scripts/build-battle-terrain.py
+index fce8916..cfc8b57 100644
+--- a/scripts/build-battle-terrain.py
++++ b/scripts/build-battle-terrain.py
+@@ -6,11 +6,17 @@ from PIL import Image
+ ROOT = Path(__file__).resolve().parents[1]
+ ART = ROOT / "public" / "art"
+ BANK15 = ART / "chr" / "bank015.png"
++LANDMARKS = ART / "world-landmarks.png"
++BUILDINGS = ART / "nes-buildings.png"
+ 
+ # Gaiden battle object CHR — castle / shrine / warp map tiles (bank015 meta16_chr)
+ CASTLE_CHR = (1, 10)
+ SHRINE_CHR = (2, 8)
+ 
++# world-landmarks.png pick indices (see build-world-landmarks.py PICKS)
++LANDMARK_VILLAGE = 4
++LANDMARK_FORT = 7
++
+ 
+ def meta16_chr(im: Image.Image, mx: int, my: int) -> Image.Image:
+     out = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+@@ -27,36 +33,52 @@ def tile(im: Image.Image, tx: int, ty: int) -> Image.Image:
+     return im.crop((tx * 16, ty * 16, tx * 16 + 16, ty * 16 + 16))
+ 
+ 
+-def compose_village(plains: Image.Image) -> Image.Image:
+-    """Small pitched-roof house on plains — distinct from fort/castle."""
+-    house = plains.copy()
+-    px = house.load()
+-    brown, white, gray = (168, 80, 0, 255), (252, 252, 252, 255), (180, 180, 180, 255)
+-    dkgray, black = (100, 100, 100, 255), (0, 0, 0, 255)
+-    for y in range(3, 7):
+-        for x in range(4 + (6 - y), 12 - (6 - y)):
+-            if 0 <= x < 16:
+-                px[x, y] = brown
+-    for y in range(7, 13):
+-        for x in range(5, 11):
+-            px[x, y] = gray if (x + y) % 2 == 0 else white
+-    for y in range(9, 13):
+-        for x in range(7, 9):
+-            px[x, y] = black
+-    px[10, 4] = dkgray
+-    px[10, 5] = dkgray
+-    return house
+-
+-
+-def compose_fort(base: Image.Image) -> Image.Image:
+-    """Keep NES fort silhouette but ensure battlements read as a fort."""
+-    out = base.copy()
+-    px = out.load()
+-    for x in range(16):
+-        for y in range(0, 4):
+-            r, g, b, a = px[x, y]
+-            if a and (r + g + b) > 200:
+-                px[x, y] = (max(0, r - 40), max(0, g - 40), max(0, b - 40), 255)
++def landmark_icon(landmarks: Image.Image, pick: int) -> Image.Image:
++    """32×16 overworld landmark pair → 16×16 battle-map icon."""
++    pair = landmarks.crop((pick * 32, 0, pick * 32 + 32, 16))
++    return pair.resize((16, 16), Image.NEAREST)
++
++
++def compose_village(plains: Image.Image, landmarks: Image.Image, buildings: Image.Image) -> Image.Image:
++    """Gaiden village: overworld house landmark + nes-buildings wood grain."""
++    icon = landmark_icon(landmarks, LANDMARK_VILLAGE)
++    wood = tile(buildings, 0, 2)
++    out = plains.copy()
++    op = out.load()
++    ip = icon.load()
++    wp = wood.load()
++    for y in range(16):
++        for x in range(16):
++            r, g, b, a = ip[x, y]
++            if a < 10:
++                continue
++            # Keep plains fringe; replace landmark green with plains, structures stay
++            if g > r + 25 and g > b + 25 and g > 140:
++                continue
++            # Soft wood tint on mid grays (walls) from nes-buildings CHR
++            if abs(r - g) < 30 and abs(g - b) < 30 and 80 < r < 220:
++                wr, wg, wb, _ = wp[x, y]
++                r = (r * 2 + wr) // 3
++                g = (g * 2 + wg) // 3
++                b = (b * 2 + wb) // 3
++            op[x, y] = (r, g, b, 255)
++    return out
++
++
++def compose_fort(plains: Image.Image, landmarks: Image.Image) -> Image.Image:
++    """Gaiden fort: overworld fort landmark on plains."""
++    icon = landmark_icon(landmarks, LANDMARK_FORT)
++    out = plains.copy()
++    op = out.load()
++    ip = icon.load()
++    for y in range(16):
++        for x in range(16):
++            r, g, b, a = ip[x, y]
++            if a < 10:
++                continue
++            if g > r + 25 and g > b + 25 and g > 140:
++                continue
++            op[x, y] = (r, g, b, 255)
+     return out
+ 
+ 
+@@ -101,9 +123,15 @@ def compose_warp(base: Image.Image) -> Image.Image:
+ def main() -> None:
+     if not BANK15.exists():
+         raise SystemExit(f"missing {BANK15}")
++    if not LANDMARKS.exists():
++        raise SystemExit(f"missing {LANDMARKS} — run scripts/build-world-landmarks.py first")
++    if not BUILDINGS.exists():
++        raise SystemExit(f"missing {BUILDINGS}")
+     bank15 = Image.open(BANK15).convert("RGBA")
+     nes = Image.open(ART / "nes-tileset.png").convert("RGBA")
+     world = Image.open(ART / "nes-worldtiles.png").convert("RGBA")
++    landmarks = Image.open(LANDMARKS).convert("RGBA")
++    buildings = Image.open(BUILDINGS).convert("RGBA")
+     plains = tile(nes, 0, 3)
+     water = tile(nes, 1, 6)
+     shrine_tile = meta16_chr(bank15, *SHRINE_CHR)
+@@ -112,8 +140,8 @@ def main() -> None:
+         plains,  # 0 plains
+         tile(nes, 1, 3),  # 1 forest
+         tile(world, 0, 10),  # 2 mountain
+-        compose_fort(tile(world, 1, 8)),  # 3 fort
+-        compose_village(plains),  # 4 village
++        compose_fort(plains, landmarks),  # 3 fort — landmark fort icon
++        compose_village(plains, landmarks, buildings),  # 4 village — landmark + nes-buildings
+         water,  # 5 water
+         tile(nes, 2, 15),  # 6 sand
+         meta16_chr(bank15, *CASTLE_CHR),  # 7 castle
+diff --git a/scripts/build-battler-atlases.py b/scripts/build-battler-atlases.py
+index ed80727..9fd469c 100644
+--- a/scripts/build-battler-atlases.py
++++ b/scripts/build-battler-atlases.py
+@@ -24,8 +24,13 @@ BANK04 = ROOT / "public/art/chr/bank004.png"
+ BANK05 = ROOT / "public/art/chr/bank005.png"
+ BANK07 = ROOT / "public/art/chr/bank007.png"
+ 
+-# Classes whose battle idle/strike use a 32×32 CHR meta (2×2 tiles) when listed.
+-FLYING_32: set[str] = set()
++# Fliers assemble bank004 wing/body OAM parts into a 16×16 battler (Gaiden-ish).
++FLYING_32: set[str] = {
++    "pegasus_knight",
++    "falcon_knight",
++    "gargoyle",
++    "deathgoyle",
++}
+ CELL = 48
+ COUNT = 32
+ FRAMES = 6  # idle / windup / mid / strike / recover / hurt
+@@ -100,10 +105,11 @@ STRIKE_FRAMES: dict[str, StrikeSeq] = {
+     "priestess": ("bank002", (5, 2), (6, 2), (4, 2), (6, 2)),
+     "princess": ("bank002", (6, 2), (5, 2), (3, 2), (5, 2)),
+     "villager": ("bank001", (0, 0), (0, 0), (1, 0), (0, 0)),
+-    "pegasus_knight": ("bank004", (0, 0), (1, 0), (0, 1), (1, 1)),
+-    "falcon_knight": ("bank004", (0, 0), (1, 0), (0, 1), (1, 1)),
+-    "gargoyle": ("bank004", (0, 0), (1, 0), (0, 1), (1, 1)),
+-    "deathgoyle": ("bank004", (0, 0), (1, 0), (0, 1), (1, 1)),
++    # Flier strike poses resolved via assemble_flier_frame (coords = flap phase).
++    "pegasus_knight": ("bank004", (0, 0), (1, 0), (2, 0), (1, 0)),
++    "falcon_knight": ("bank004", (0, 0), (1, 0), (2, 0), (1, 0)),
++    "gargoyle": ("bank004", (0, 1), (1, 1), (2, 1), (1, 1)),
++    "deathgoyle": ("bank004", (0, 1), (1, 1), (2, 1), (1, 1)),
+     "necrodragon": ("bank001", (0, 12), (1, 12), (2, 12), (1, 12)),
+     "mogall": ("bank001", (4, 12), (5, 12), (6, 12), (5, 12)),
+     "beast": ("bank001", (0, 12), (2, 12), (4, 12), (2, 12)),
+@@ -133,6 +139,44 @@ def meta32(im: Image.Image, mx: int, my: int) -> Image.Image:
+     return out
+ 
+ 
++def tile8(im: Image.Image, tx: int, ty: int) -> Image.Image:
++    return im.crop((tx * 8, ty * 8, tx * 8 + 8, ty * 8 + 8))
++
++
++def assemble_flier_frame(bank: Image.Image, phase: int, gargoyle: bool = False) -> Image.Image:
++    """Hand-placed bank004 8×8 OAM tiles → dense 16×16 flier battler.
++
++    Full ROM OAM tables are unavailable; wing row shifts by phase for flap.
++    """
++    p = phase % 4
++    canvas = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
++    # meta16(6,8) → 8px tiles (12–13, 16–17); flap walks rows 16/18/20
++    wing_row = [16, 18, 20, 18][p]
++    oy = 1 if p == 2 else 0
++    if gargoyle:
++        for dx, tx in enumerate((12, 13)):
++            canvas.paste(tile8(bank, tx, wing_row + oy), (dx * 8, 0))
++            canvas.paste(tile8(bank, tx, wing_row + 1 + oy), (dx * 8, 8))
++        head = tile8(bank, 14, 26)
++        canvas.paste(head, (4, 0), head)
++        jaw = tile8(bank, 15, 26)
++        canvas.paste(jaw, (4, 8), jaw)
++    else:
++        for dx, tx in enumerate((12, 13)):
++            canvas.paste(tile8(bank, tx, wing_row + oy), (dx * 8, 0))
++            canvas.paste(tile8(bank, tx, wing_row + 1 + oy), (dx * 8, 8))
++        # Rider / mount torso overlay (meta16 0–1,10 → tiles 0–1, 20–21)
++        for i, (tx, ty, px, py) in enumerate(
++            ((0, 20, 4, 6), (1, 20, 8, 6), (0, 21, 4, 2), (1, 21, 8, 2))
++        ):
++            t = tile8(bank, tx, ty)
++            canvas.paste(t, (px, py), t)
++        if p == 2:
++            tip = tile8(bank, 8, 6)
++            canvas.paste(tip, (10, 0), tip)
++    return canvas
++
++
+ def colorize(sprite: Image.Image, rgb: tuple[int, int, int]) -> Image.Image:
+     dark = tuple(max(0, c // 3) for c in rgb)
+     mid = tuple((c + dark[i]) // 2 for i, c in enumerate(rgb))
+@@ -204,15 +248,22 @@ def build(rgb: tuple[int, int, int]) -> Image.Image:
+         mx, my = slot % 8, slot // 8
+         idle = meta16(bank12, mx, my)
+         name = SLOT_CLASS.get(slot, "fighter")
+-        if name in FLYING_32:
+-            big = meta32(bank12, mx // 2, my // 2)
+-            idle = big.resize((16, 16), Image.NEAREST)
+-        windup = strike_pose(idle, 1, 0)
+-        mid = strike_pose(idle, 2, -1)
+-        strike = strike_pose(idle, 3, -1)
+-        recover = strike_pose(idle, 1, 0)
+-        hurt = strike_pose(idle, -2, 1)
+-        if name in STRIKE_FRAMES:
++        b4 = banks.get("bank004")
++        if name in FLYING_32 and b4 is not None:
++            is_garg = name in ("gargoyle", "deathgoyle")
++            idle = assemble_flier_frame(b4, 0, gargoyle=is_garg)
++            windup = assemble_flier_frame(b4, 1, gargoyle=is_garg)
++            mid = assemble_flier_frame(b4, 2, gargoyle=is_garg)
++            strike = assemble_flier_frame(b4, 2, gargoyle=is_garg)
++            recover = assemble_flier_frame(b4, 3, gargoyle=is_garg)
++            hurt = strike_pose(idle, -2, 2)
++        else:
++            windup = strike_pose(idle, 1, 0)
++            mid = strike_pose(idle, 2, -1)
++            strike = strike_pose(idle, 3, -1)
++            recover = strike_pose(idle, 1, 0)
++            hurt = strike_pose(idle, -2, 1)
++        if name in STRIKE_FRAMES and name not in FLYING_32:
+             bank, w_xy, m_xy, s_xy, r_xy = STRIKE_FRAMES[name]
+             for dest, xy in (
+                 ("windup", w_xy),
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 3f7619a..0d7b22b 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -1760,9 +1760,29 @@ mustInclude(
+ );
+ mustInclude(
+   "scripts/build-battler-atlases.py",
+-  ["bank006", "bank007", "meta32", "FLYING_32"],
++  [
++    "bank006",
++    "bank007",
++    "meta32",
++    "FLYING_32",
++    "assemble_flier_frame",
++    '"pegasus_knight"',
++    '"gargoyle"',
++  ],
+   "battler-bank006-007",
+ );
++mustInclude(
++  "scripts/build-battler-atlases.py",
++  [
++    'FLYING_32: set[str] = {',
++    '"pegasus_knight"',
++    '"falcon_knight"',
++    '"gargoyle"',
++    '"deathgoyle"',
++    "assemble_flier_frame",
++  ],
++  "flying-32-oam-assemble",
++);
+ mustInclude(
+   "scripts/build-battler-atlases.py",
+   ['"archer": ("bank006"', '"sniper": ("bank006"'],
+@@ -1849,7 +1869,7 @@ mustInclude(
+ );
+ mustInclude(
+   "src/components/CombatHud.tsx",
+-  ["ExpGainToast", "NesLabel", "NesDigits", 'kind="exp"'],
++  ["ExpGainToast", "NesLabel", "NesDigits", 'kind="exp"', "NesExpBar"],
+   "exp-gain-toast-component",
+ );
+ mustInclude(
+@@ -1973,9 +1993,30 @@ mustInclude(
+ );
+ mustInclude(
+   "scripts/build-battle-terrain.py",
+-  ["bank015", "meta16_chr", "CASTLE_CHR", "SHRINE_CHR"],
++  [
++    "bank015",
++    "meta16_chr",
++    "CASTLE_CHR",
++    "SHRINE_CHR",
++    "LANDMARK_VILLAGE",
++    "LANDMARK_FORT",
++    "nes-buildings",
++    "compose_village",
++    "compose_fort",
++  ],
+   "battle-terrain-bank015-landmarks",
+ );
++mustInclude(
++  "scripts/build-battle-terrain.py",
++  [
++    "world-landmarks.png",
++    "nes-buildings.png",
++    "landmark_icon",
++    "LANDMARK_VILLAGE = 4",
++    "LANDMARK_FORT = 7",
++  ],
++  "battle-terrain-village-fort-chr",
++);
+ mustInclude(
+   "src/components/BattleView.css",
+   ["steps(6)", "spell-fx-fly"],
+@@ -2013,9 +2054,26 @@ mustInclude(
+ );
+ mustInclude(
+   "src/components/NesHudGlyphs.tsx",
+-  ["NesCaret", "ROWS = 3", "combat-ui.png"],
++  [
++    "NesCaret",
++    "ROWS = 3",
++    "combat-ui.png",
++    "NesExpBar",
++    "NesStatKanji",
++    "STAT_KANJI_COL",
++  ],
+   "nes-hud-glyphs",
+ );
++mustInclude(
++  "src/components/BattleView.tsx",
++  ["NesExpBar", "unit-card__stats", "NesStatKanji", "NesCaret"],
++  "nes-unit-card-exp-bar",
++);
++mustInclude(
++  "src/components/BattleView.css",
++  ["nes-exp-bar", "unit-card__stats", "unit-card__stat", "battle__hud-stat"],
++  "nes-unit-card-exp-css",
++);
+ {
+   const buf = readFileSync(join(root, "public/art/combat-ui.png"));
+   const w = buf.readUInt32BE(16);
+diff --git a/src/components/BattleView.css b/src/components/BattleView.css
+index 3218e9e..e155d99 100644
+--- a/src/components/BattleView.css
++++ b/src/components/BattleView.css
+@@ -203,10 +203,25 @@
+ }
+ 
+ .battle__hud-stats {
+-  margin: 0.2rem 0 0;
++  display: flex;
++  flex-wrap: wrap;
++  align-items: center;
++  gap: 0.35rem 0.55rem;
++  margin: 0.25rem 0 0;
+   font-size: 0.72rem;
+   color: #f8f8f8;
+-  line-height: 1.35;
++  line-height: 1;
++  image-rendering: pixelated;
++}
++
++.battle__hud-stat {
++  display: inline-flex;
++  align-items: center;
++  gap: 2px;
++}
++
++.battle__hud-stats .nes-exp-bar {
++  margin-left: 0.15rem;
+ }
+ 
+ .battle__cmd-strip {
+@@ -917,14 +932,16 @@
+ 
+ .unit-card__name {
+   margin: 0;
+-  font-family: var(--font-display);
+-  font-size: 1.25rem;
++  font-family: "Press Start 2P", monospace;
++  font-size: 0.72rem;
++  letter-spacing: 0.02em;
++  color: #f8f0d0;
+ }
+ 
+ .unit-card__name span {
+   margin-left: 0.5rem;
+-  font-size: 0.85rem;
+-  font-style: italic;
++  font-size: 0.55rem;
++  font-style: normal;
+   color: rgba(228, 238, 230, 0.65);
+ }
+ 
+@@ -964,31 +981,39 @@
+   vertical-align: middle;
+ }
+ 
+-.unit-card dl {
++.unit-card__exp {
++  margin: 0.35rem 0 0;
++}
++
++.nes-exp-bar {
++  display: inline-flex;
++  align-items: center;
++  gap: 1px;
++  image-rendering: pixelated;
++}
++
++.unit-card__stats {
+   display: grid;
+   grid-template-columns: repeat(3, 1fr);
+-  gap: 0.35rem;
++  gap: 0.3rem;
+   margin: 0;
+ }
+ 
+-.unit-card dl div {
++.unit-card__stat {
+   display: flex;
++  align-items: center;
+   justify-content: space-between;
+-  gap: 0.35rem;
+-  font-size: 0.8rem;
+-  padding: 0.2rem 0.35rem;
+-  background: rgba(0, 0, 0, 0.2);
+-  border-radius: 2px;
+-}
+-
+-.unit-card dt {
+-  margin: 0;
+-  color: rgba(228, 238, 230, 0.55);
++  gap: 0.25rem;
++  padding: 0.15rem 0.2rem;
++  background: #101828;
++  border: 1px solid #f8f0d0;
++  image-rendering: pixelated;
+ }
+ 
+-.unit-card dd {
+-  margin: 0;
+-  font-weight: 600;
++.unit-card__stat-txt {
++  font-family: "Press Start 2P", monospace;
++  font-size: 0.45rem;
++  color: #f8d030;
+ }
+ 
+ .forecast {
+diff --git a/src/components/BattleView.tsx b/src/components/BattleView.tsx
+index d2a7a2e..90ffdbc 100644
+--- a/src/components/BattleView.tsx
++++ b/src/components/BattleView.tsx
+@@ -67,7 +67,14 @@ import {
+   ForecastStrip,
+   LevelUpPanel,
+ } from "./CombatHud";
+-import { NesDigits, NesHeart } from "./NesHudGlyphs";
++import {
++  NesCaret,
++  NesDigits,
++  NesExpBar,
++  NesHeart,
++  NesLabel,
++  NesStatKanji,
++} from "./NesHudGlyphs";
+ import { SlashFx } from "./SlashFx";
+ import { Portrait } from "./Portrait";
+ import { SpellFx } from "./SpellFx";
+@@ -1453,12 +1460,44 @@ export function BattleView({
+             </span>
+           </div>
+           {(hoverUnit || selectedUnit) && (
+-            <p className="battle__hud-stats">
++            <div className="battle__hud-stats">
+               {(() => {
+                 const u = hoverUnit ?? selectedUnit!;
+-                return `HP ${u.hp}/${u.maxHp} · 力${u.atk} 技${u.skl} 速${u.spd} 幸${u.lck} 防${u.def} 魔${u.res}`;
++                const exp: number = u.characterId
++                  ? ((rosterDelta[u.characterId] ?? roster[u.characterId])?.exp ??
++                    0)
++                  : 0;
++                return (
++                  <>
++                    <span className="battle__hud-stat">
++                      <NesHeart scale={1} />
++                      <NesDigits value={u.hp} scale={1} pad={2} />
++                      <span className="unit-card__slash">/</span>
++                      <NesDigits value={u.maxHp} scale={1} pad={2} />
++                    </span>
++                    <span className="battle__hud-stat">
++                      <NesLabel kind="atc" scale={1} />
++                      <NesDigits value={u.atk} scale={1} pad={2} />
++                    </span>
++                    <span className="battle__hud-stat">
++                      <NesStatKanji kind="skl" scale={1} />
++                      <NesDigits value={u.skl} scale={1} pad={2} />
++                    </span>
++                    <span className="battle__hud-stat">
++                      <NesStatKanji kind="spd" scale={1} />
++                      <NesDigits value={u.spd} scale={1} pad={2} />
++                    </span>
++                    <span className="battle__hud-stat">
++                      <NesStatKanji kind="def" scale={1} />
++                      <NesDigits value={u.def} scale={1} pad={2} />
++                    </span>
++                    {u.team === "player" && u.characterId ? (
++                      <NesExpBar exp={exp} scale={1} maxPips={8} />
++                    ) : null}
++                  </>
++                );
+               })()}
+-            </p>
++            </div>
+           )}
+           {forecast && (
+             <div className="battle__hud-forecast">
+@@ -1493,7 +1532,15 @@ export function BattleView({
+           <section className="panel">
+             <h2>检视</h2>
+             {hoverUnit ? (
+-              <UnitCard unit={hoverUnit} />
++              <UnitCard
++                unit={hoverUnit}
++                exp={
++                  hoverUnit.characterId
++                    ? (rosterDelta[hoverUnit.characterId] ??
++                        roster[hoverUnit.characterId])?.exp
++                    : undefined
++                }
++              />
+             ) : hoverTile ? (
+               <p className="panel__muted">
+                 地形：{TILE_LABEL[hoverTile] ?? hoverTile}
+@@ -1716,7 +1763,7 @@ export function BattleView({
+               <p className="talk-box__name">{talk.title}</p>
+               <p className="talk-box__line">{talk.lines[talk.line]}</p>
+               <span className="talk-box__caret" aria-hidden>
+-                ▼
++                <NesCaret scale={2} />
+               </span>
+             </div>
+           </div>
+@@ -2057,8 +2104,15 @@ export function BattleView({
+   );
+ }
+ 
+-function UnitCard({ unit }: { unit: BattleUnit }) {
++function UnitCard({
++  unit,
++  exp,
++}: {
++  unit: BattleUnit;
++  exp?: number;
++}) {
+   const cls = CLASSES[unit.classId];
++  const showExp = unit.team === "player" && exp != null;
+   return (
+     <div className={`unit-card unit-card--${unit.team}`}>
+       <div className="unit-card__top">
+@@ -2095,34 +2149,39 @@ function UnitCard({ unit }: { unit: BattleUnit }) {
+               {equippedWeapon(unit).name}
+             </span>
+           </p>
++          {showExp ? (
++            <p className="unit-card__exp">
++              <NesExpBar exp={exp} scale={2} />
++            </p>
++          ) : null}
+         </div>
+       </div>
+-      <dl>
+-        <div>
+-          <dt>力</dt>
+-          <dd>{unit.atk}</dd>
++      <div className="unit-card__stats" role="list">
++        <div className="unit-card__stat" role="listitem">
++          <NesLabel kind="atc" scale={2} />
++          <NesDigits value={unit.atk} scale={2} pad={2} />
+         </div>
+-        <div>
+-          <dt>技</dt>
+-          <dd>{unit.skl}</dd>
++        <div className="unit-card__stat" role="listitem">
++          <NesStatKanji kind="skl" scale={2} />
++          <NesDigits value={unit.skl} scale={2} pad={2} />
+         </div>
+-        <div>
+-          <dt>速</dt>
+-          <dd>{unit.spd}</dd>
++        <div className="unit-card__stat" role="listitem">
++          <NesStatKanji kind="spd" scale={2} />
++          <NesDigits value={unit.spd} scale={2} pad={2} />
+         </div>
+-        <div>
+-          <dt>守</dt>
+-          <dd>{unit.def}</dd>
++        <div className="unit-card__stat" role="listitem">
++          <NesStatKanji kind="def" scale={2} />
++          <NesDigits value={unit.def} scale={2} pad={2} />
+         </div>
+-        <div>
+-          <dt>魔防</dt>
+-          <dd>{unit.res}</dd>
++        <div className="unit-card__stat" role="listitem">
++          <span className="unit-card__stat-txt">魔</span>
++          <NesDigits value={unit.res} scale={2} pad={2} />
+         </div>
+-        <div>
+-          <dt>移</dt>
+-          <dd>{unit.move}</dd>
++        <div className="unit-card__stat" role="listitem">
++          <NesStatKanji kind="troop" scale={2} />
++          <NesDigits value={unit.move} scale={2} pad={2} />
+         </div>
+-      </dl>
++      </div>
+     </div>
+   );
+ }
+diff --git a/src/components/CombatHud.tsx b/src/components/CombatHud.tsx
+index 0d61be1..9516bac 100644
+--- a/src/components/CombatHud.tsx
++++ b/src/components/CombatHud.tsx
+@@ -10,7 +10,14 @@ import {
+ import { Portrait } from "./Portrait";
+ import { UnitSprite } from "./UnitSprite";
+ 
+-export { NesDigits, NesHeart, NesHpPips, NesLabel } from "./NesHudGlyphs";
++export {
++  NesDigits,
++  NesExpBar,
++  NesHeart,
++  NesHpPips,
++  NesLabel,
++  NesStatKanji,
++} from "./NesHudGlyphs";
+ 
+ interface CombatHudSideProps {
+   name: string;
+diff --git a/src/components/NesHudGlyphs.tsx b/src/components/NesHudGlyphs.tsx
+index a036da8..fec4820 100644
+--- a/src/components/NesHudGlyphs.tsx
++++ b/src/components/NesHudGlyphs.tsx
+@@ -107,3 +107,58 @@ export function NesHpPips({
+     </span>
+   );
+ }
++
++/** Row-2 bank000 kanji: 守 / 速 / 技 / 兵 (see build-combat-ui.py). */
++export type StatKanjiKind = "def" | "spd" | "skl" | "troop";
++
++const STAT_KANJI_COL: Record<StatKanjiKind, number> = {
++  def: 1,
++  spd: 2,
++  skl: 3,
++  troop: 4,
++};
++
++export function NesStatKanji({
++  kind,
++  scale = 2,
++}: {
++  kind: StatKanjiKind;
++  scale?: number;
++}) {
++  return (
++    <i
++      className="nes-stat-kanji"
++      style={glyphStyle(STAT_KANJI_COL[kind], 2, scale)}
++      aria-hidden
++    />
++  );
++}
++
++/** Gaiden EXP meter: EXP. label + EX box tiles + pip fill (0–100). */
++export function NesExpBar({
++  exp,
++  maxExp = 100,
++  scale = 2,
++  maxPips = 10,
++}: {
++  exp: number;
++  maxExp?: number;
++  scale?: number;
++  maxPips?: number;
++}) {
++  const filled = Math.max(
++    0,
++    Math.min(maxPips, Math.round((exp / Math.max(1, maxExp)) * maxPips)),
++  );
++  return (
++    <span className="nes-exp-bar" aria-hidden>
++      <NesLabel kind="exp" scale={scale} />
++      <i style={glyphStyle(5, 2, scale)} />
++      <i style={glyphStyle(6, 2, scale)} />
++      {Array.from({ length: maxPips }, (_, i) => (
++        <i key={i} style={glyphStyle(i < filled ? 11 : 12, 0, scale)} />
++      ))}
++      <NesDigits value={Math.min(maxExp, Math.max(0, exp))} scale={scale} pad={2} />
++    </span>
++  );
++}
