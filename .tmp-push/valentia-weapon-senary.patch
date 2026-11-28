@@ -1,0 +1,76 @@
+From d860be221a7fe9c6f06c5d239242c9eda45a04d7 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 20:49:35 +0000
+Subject: [PATCH] Weapon-icons senary SE mid densify
+
+---
+ scripts/build-weapon-icons.py | 19 ++++++++++++++++++-
+ scripts/verify-systems.mjs    |  3 +++
+ 2 files changed, 21 insertions(+), 1 deletion(-)
+
+diff --git a/scripts/build-weapon-icons.py b/scripts/build-weapon-icons.py
+index 149cbac..18b60ce 100644
+--- a/scripts/build-weapon-icons.py
++++ b/scripts/build-weapon-icons.py
+@@ -53,6 +53,17 @@ ICON_QUINS = [
+     ("bank011", 14, 4),
+     ("bank011", 15, 4),
+ ]
++# Senary SE mid pips (8×8 tile indices) — denser item OAM (full ROM still WEAK)
++ICON_SENS = [
++    ("bank011", 8, 5),
++    ("bank011", 10, 5),
++    ("bank011", 12, 5),
++    ("bank011", 13, 5),
++    ("bank011", 8, 5),
++    ("bank011", 10, 5),
++    ("bank011", 12, 5),
++    ("bank011", 13, 5),
++]
+ 
+ 
+ def meta16(im: Image.Image, mx: int, my: int) -> Image.Image:
+@@ -113,19 +124,25 @@ def main() -> None:
+         if nb not in banks:
+             banks[nb] = Image.open(ART / f"{nb}.png").convert("RGBA")
+         quin = tile8(banks[nb], nx, ny)
++        sb, sx, sy = ICON_SENS[col]
++        if sb not in banks:
++            banks[sb] = Image.open(ART / f"{sb}.png").convert("RGBA")
++        sen = tile8(banks[sb], sx, sy)
+         composed = base.copy()
+         composed.paste(pip, (0, 0), pip)
+         # Quaternary tip pip at SE
+         composed.paste(quat, (8, 8), quat)
+         # Quinary NW tip pip (full ROM item OAM still WEAK)
+         composed.paste(quin, (0, 0), quin)
++        # Senary SE mid pip (full ROM item OAM still WEAK)
++        composed.paste(sen, (8, 0), sen)
+         atlas.paste(brighten(composed), (col * CELL, 0))
+     OUT.parent.mkdir(parents=True, exist_ok=True)
+     atlas.save(OUT)
+     print(
+         f"wrote {OUT} {atlas.size[0]}x{atlas.size[1]} weapon-icons "
+         f"COUNT={COUNT} tertiary-pip=True quaternary-tip-pip=True "
+-        f"quinary-nw-tip-pip=True"
++        f"quinary-nw-tip-pip=True senary-se-mid-pip=True"
+     )
+ 
+ 
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index af5064d..a056701 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -1749,6 +1749,9 @@ mustInclude(
+     "ICON_QUINS",
+     "Quinary NW tip pip",
+     "quinary-nw-tip-pip=True",
++    "ICON_SENS",
++    "Senary SE mid pip",
++    "senary-se-mid-pip=True",
+   ],
+   "weapon-icons-tertiary-pip",
+ );
+-- 
+2.43.0
+
