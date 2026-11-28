@@ -1,0 +1,62 @@
+From 7b8129dcb9c4828d96c1d73b0e21826b11ffc669 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 21:31:42 +0000
+Subject: [PATCH] APU DMC delta-counter clock step (nesDmcDeltaClockStep)
+
+---
+ scripts/verify-systems.mjs |  9 +++++++++
+ src/engine/sfx.ts          | 18 ++++++++++++++++++
+ 2 files changed, 27 insertions(+)
+
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 68410d6..584c5f0 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -1903,6 +1903,15 @@ mustInclude(
+   ],
+   "nes-2a03-sweep-divider-clock",
+ );
++mustInclude(
++  "src/engine/sfx.ts",
++  [
++    "nesDmcDeltaClockStep",
++    "level + 2",
++    "level - 2",
++  ],
++  "nes-2a03-dmc-delta-clock",
++);
+ mustInclude(
+   "src/engine/sfx.ts",
+   [
+diff --git a/src/engine/sfx.ts b/src/engine/sfx.ts
+index 6e4a7e2..fdb1282 100644
+--- a/src/engine/sfx.ts
++++ b/src/engine/sfx.ts
+@@ -1215,6 +1215,24 @@ export function nesDmcRateHz(rateIndex: number): number {
+   return NES_DMC_RATES_NTSC[i]!;
+ }
+ 
++/**
++ * One DMC delta-counter clock (2A03). Consumes the next sample bit: 1 → +2,
++ * 0 → −2, clamped to the 7-bit DAC (0–127). When `bitsRemaining` hits 0 the
++ * caller reloads from the sample buffer (loop / IRQ still WEAK vs NSF).
++ */
++export function nesDmcDeltaClockStep(
++  dac: number,
++  sampleBit: 0 | 1,
++): number {
++  let level = Math.max(0, Math.min(127, dac | 0));
++  if (sampleBit) {
++    level = Math.min(127, level + 2);
++  } else {
++    level = Math.max(0, level - 2);
++  }
++  return level;
++}
++
+ function dmcKick(
+   dur = 0.09,
+   gain = 0.028,
+-- 
+2.43.0
+
