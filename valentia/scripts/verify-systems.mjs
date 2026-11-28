@@ -371,6 +371,21 @@ mustInclude(
   "triangle-attack",
 );
 mustInclude(
+  "src/data/endings.ts",
+  ["ENDINGS", "alm:", "celica:", "est:", "endingFor"],
+  "gaiden-cast-endings",
+);
+mustInclude(
+  "src/components/EndingView.tsx",
+  ["endingFor", "ending__crawl", "永别", "跳过滚动"],
+  "nes-ending-crawl",
+);
+mustInclude(
+  "src/components/BattleView.tsx",
+  ['"reinforce"', "REINFORCEMENTS", "VICTORY", "DEFEAT"],
+  "nes-reinforce-victory-banners",
+);
+mustInclude(
   "src/data/weapons.ts",
   [
     "blessed_ring",

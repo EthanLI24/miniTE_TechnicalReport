@@ -198,7 +198,9 @@ export function BattleView({
     /** Whitewing triangle attack — triple spark + △ badge. */
     triangle?: boolean;
   } | null>(null);
-  const [phaseBanner, setPhaseBanner] = useState<"player" | "enemy" | null>(null);
+  const [phaseBanner, setPhaseBanner] = useState<
+    "player" | "enemy" | "reinforce" | "victory" | "defeat" | null
+  >(null);
   const [phaseBannerTick, setPhaseBannerTick] = useState(0);
   const prevBannerPhase = useRef<Phase | null>(null);
   const [log, setLog] = useState<BattleLogEntry[]>([
@@ -406,17 +408,33 @@ export function BattleView({
     return () => window.clearTimeout(t);
   }, [deployed]);
 
-  /** NES phase flip banner on player ↔ enemy handoff. */
+  /** NES phase flip banner on player ↔ enemy handoff; VICTORY/DEFEAT wipe. */
   useEffect(() => {
     if (!deployed) return;
-    if (phase !== "player" && phase !== "enemy") return;
+    if (
+      phase !== "player" &&
+      phase !== "enemy" &&
+      phase !== "victory" &&
+      phase !== "defeat"
+    ) {
+      return;
+    }
     const prev = prevBannerPhase.current;
     prevBannerPhase.current = phase;
     if (prev === null || prev === phase) return;
-    setPhaseBannerTick((n) => n + 1);
-    setPhaseBanner(phase);
-    const t = window.setTimeout(() => setPhaseBanner(null), 1200);
-    return () => window.clearTimeout(t);
+    if (phase === "player" || phase === "enemy") {
+      setPhaseBannerTick((n) => n + 1);
+      setPhaseBanner(phase);
+      const t = window.setTimeout(() => setPhaseBanner(null), 1200);
+      return () => window.clearTimeout(t);
+    }
+    if (phase === "victory" || phase === "defeat") {
+      setPhaseBannerTick((n) => n + 1);
+      setPhaseBanner(phase);
+      playSfx(phase === "victory" ? "fanfare" : "miss");
+      const t = window.setTimeout(() => setPhaseBanner(null), 1400);
+      return () => window.clearTimeout(t);
+    }
   }, [phase, deployed]);
 
   // Fort/shrine + Angel Ring regen when a phase begins.
@@ -471,7 +489,11 @@ export function BattleView({
           next = [...next, ...spawned];
           setUnits(next.map((u) => ({ ...u })));
           pushLog(`敌方援军出现！（${spawned.map((s) => s.name).join("、")}）`);
-          await wait(400);
+          setPhaseBannerTick((n) => n + 1);
+          setPhaseBanner("reinforce");
+          playSfx("combat");
+          await wait(900);
+          setPhaseBanner(null);
           if (cancelled) return;
         }
       }
@@ -1845,7 +1867,26 @@ export function BattleView({
           aria-live="polite"
         >
           <span className="phase-banner__text">
-            {phaseBanner === "player" ? "PLAYER PHASE" : "ENEMY PHASE"}
+            {phaseBanner === "player"
+              ? "PLAYER PHASE"
+              : phaseBanner === "enemy"
+                ? "ENEMY PHASE"
+                : phaseBanner === "reinforce"
+                  ? "REINFORCEMENTS"
+                  : phaseBanner === "victory"
+                    ? "VICTORY"
+                    : "DEFEAT"}
+          </span>
+          <span className="phase-banner__sub">
+            {phaseBanner === "player"
+              ? "我方回合"
+              : phaseBanner === "enemy"
+                ? "敌方回合"
+                : phaseBanner === "reinforce"
+                  ? "敌方援军出现"
+                  : phaseBanner === "victory"
+                    ? "胜利"
+                    : "败北"}
           </span>
         </div>
       )}
