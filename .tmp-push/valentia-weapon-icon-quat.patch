@@ -1,0 +1,84 @@
+From cd01e17a4e5ace33da783de2f4ee60521b94d6f5 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 20:03:56 +0000
+Subject: [PATCH] Weapon-icon quaternary SE tip pip densify
+
+Equipment glyphs get an SE tip pip under tertiary edge chrome;
+full ROM item OAM tables remain WEAK.
+---
+ scripts/build-weapon-icons.py | 23 ++++++++++++++++++++++-
+ scripts/verify-systems.mjs    |  3 +++
+ 2 files changed, 25 insertions(+), 1 deletion(-)
+
+diff --git a/scripts/build-weapon-icons.py b/scripts/build-weapon-icons.py
+index 70efbb8..6b711b3 100644
+--- a/scripts/build-weapon-icons.py
++++ b/scripts/build-weapon-icons.py
+@@ -31,6 +31,17 @@ ICON_PIPS = [
+     ("bank011", 4, 3),
+     ("bank011", 7, 3),
+ ]
++# Quaternary tip pips (8×8 tile indices) — denser item OAM (full ROM still WEAK)
++ICON_QUATS = [
++    ("bank011", 8, 4),
++    ("bank011", 10, 4),
++    ("bank011", 12, 4),
++    ("bank011", 13, 4),
++    ("bank011", 8, 4),
++    ("bank011", 10, 4),
++    ("bank011", 12, 4),
++    ("bank011", 13, 4),
++]
+ 
+ 
+ def meta16(im: Image.Image, mx: int, my: int) -> Image.Image:
+@@ -46,6 +57,10 @@ def meta16(im: Image.Image, mx: int, my: int) -> Image.Image:
+     return out
+ 
+ 
++def tile8(im: Image.Image, tx: int, ty: int) -> Image.Image:
++    return im.crop((tx * 8, ty * 8, tx * 8 + 8, ty * 8 + 8))
++
++
+ def brighten(sprite: Image.Image) -> Image.Image:
+     px = sprite.load()
+     out = Image.new("RGBA", sprite.size, (0, 0, 0, 0))
+@@ -79,14 +94,20 @@ def main() -> None:
+             banks[pb] = Image.open(ART / f"{pb}.png").convert("RGBA")
+         # Dense tertiary weapon-icon edge pip
+         pip = meta16(banks[pb], px, py)
++        qb, qx, qy = ICON_QUATS[col]
++        if qb not in banks:
++            banks[qb] = Image.open(ART / f"{qb}.png").convert("RGBA")
++        quat = tile8(banks[qb], qx, qy)
+         composed = base.copy()
+         composed.paste(pip, (0, 0), pip)
++        # Quaternary tip pip at SE
++        composed.paste(quat, (8, 8), quat)
+         atlas.paste(brighten(composed), (col * CELL, 0))
+     OUT.parent.mkdir(parents=True, exist_ok=True)
+     atlas.save(OUT)
+     print(
+         f"wrote {OUT} {atlas.size[0]}x{atlas.size[1]} weapon-icons "
+-        f"COUNT={COUNT} tertiary-pip=True"
++        f"COUNT={COUNT} tertiary-pip=True quaternary-tip-pip=True"
+     )
+ 
+ 
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 4937964..d562d3c 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -1737,6 +1737,9 @@ mustInclude(
+     "tertiary-pip=True",
+     "Dense tertiary weapon-icon edge pip",
+     "full ROM item OAM still WEAK",
++    "ICON_QUATS",
++    "Quaternary tip pip at SE",
++    "quaternary-tip-pip=True",
+   ],
+   "weapon-icons-tertiary-pip",
+ );
+-- 
+2.43.0
+
