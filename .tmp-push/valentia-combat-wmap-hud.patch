@@ -1,0 +1,119 @@
+From 93beb613d0f9bc5abf8c058b07420ef81f82db9a Mon Sep 17 00:00:00 2001
+From: Cursor Agent <agent@cursor.com>
+Date: Sat, 28 Nov 2026 19:09:32 +0000
+Subject: [PATCH] Combat/world-map HUD talk-window + phase scanlines
+
+Style in-combat nameplates and world-map status bar with NES
+talk-window chrome; add CRT scanline veil on phase wipe.
+---
+ scripts/verify-systems.mjs      | 23 +++++++++++++++++++++++
+ src/components/BattleView.css   | 25 +++++++++++++++++++++++++
+ src/components/WorldMapView.css |  8 ++++++--
+ 3 files changed, 54 insertions(+), 2 deletions(-)
+
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index f83a7f9..a609516 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -2016,6 +2016,29 @@ mustInclude(
+   ["NES_DMC_RATES_NTSC", "dmcKick", "function dmcKick"],
+   "dmc-kick-channel",
+ );
++mustInclude(
++  "src/components/BattleView.css",
++  [
++    ".combat-hud",
++    'url("/art/talk-window.png")',
++    "in-combat name/HP chrome",
++  ],
++  "combat-hud-talk-window",
++);
++mustInclude(
++  "src/components/WorldMapView.css",
++  [
++    ".wmap__hud",
++    'url("/art/talk-window.png")',
++    "world-map status chrome",
++  ],
++  "wmap-hud-talk-window",
++);
++mustInclude(
++  "src/components/BattleView.css",
++  [".phase-banner::before", "CRT scanline veil"],
++  "phase-banner-scanlines",
++);
+ mustInclude(
+   "src/components/WorldMapView.css",
+   [
+diff --git a/src/components/BattleView.css b/src/components/BattleView.css
+index ebb1b69..090f043 100644
+--- a/src/components/BattleView.css
++++ b/src/components/BattleView.css
+@@ -1521,6 +1521,26 @@
+   background: #000;
+ }
+ 
++.phase-banner::before {
++  /* CRT scanline veil over Gaiden phase wipe */
++  content: "";
++  position: absolute;
++  inset: 0;
++  background: repeating-linear-gradient(
++    0deg,
++    rgba(0, 0, 0, 0.35) 0 1px,
++    transparent 1px 3px
++  );
++  pointer-events: none;
++  z-index: 0;
++}
++
++.phase-banner__text,
++.phase-banner__sub {
++  position: relative;
++  z-index: 1;
++}
++
+ .phase-banner--wipe {
+   animation: phase-banner-wipe 1.1s steps(10) both;
+ }
+@@ -2547,6 +2567,11 @@
+   flex-direction: column;
+   gap: 0.2rem;
+   min-width: 0;
++  padding: 0.35rem 0.4rem 0.4rem;
++  background: #000068;
++  /* bank000 talk-window — Gaiden in-combat name/HP chrome */
++  border: 8px solid transparent;
++  border-image: url("/art/talk-window.png") 8 fill;
+   color: #f8f8f8;
+   font-family: "Press Start 2P", monospace;
+ }
+diff --git a/src/components/WorldMapView.css b/src/components/WorldMapView.css
+index 948fdc8..ef216d5 100644
+--- a/src/components/WorldMapView.css
++++ b/src/components/WorldMapView.css
+@@ -272,8 +272,11 @@
+ 
+ /* Bottom NES command / status window */
+ .wmap__hud {
+-  background: #000080;
+-  border-top: 4px solid #f8f8f8;
++  background: #000068;
++  /* bank000 talk-window — Gaiden world-map status chrome */
++  border: 8px solid transparent;
++  border-image: url("/art/talk-window.png") 8 fill;
++  border-top-width: 8px;
+   color: #f8f8f8;
+   font-family: "Press Start 2P", monospace;
+   font-size: 0.48rem;
+@@ -281,6 +284,7 @@
+   padding: 0.45rem 0.65rem 0.55rem;
+   display: grid;
+   gap: 0.4rem;
++  margin: 0 0.35rem 0.35rem;
+ }
+ 
+ .wmap__hud-row {
+-- 
+2.43.0
+
