@@ -1,0 +1,428 @@
+.battle {
+  --cell: clamp(28px, 5.2vw, 48px);
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%, #2a4a38 0%, transparent 55%),
+    linear-gradient(180deg, #15241c 0%, #1c3226 40%, #243a2e 100%);
+  color: var(--paper);
+}
+
+.battle__top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.5rem;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 1rem clamp(1rem, 3vw, 2rem);
+  border-bottom: 1px solid rgba(228, 238, 230, 0.12);
+}
+
+.battle__brand {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  letter-spacing: 0.18em;
+  color: var(--gold);
+}
+
+.battle__title {
+  margin: 0.15rem 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 3vw, 1.85rem);
+  font-weight: 400;
+}
+
+.battle__title span {
+  margin-left: 0.65rem;
+  font-style: italic;
+  color: rgba(228, 238, 230, 0.7);
+  font-size: 0.85em;
+}
+
+.battle__phase-pill {
+  display: inline-block;
+  padding: 0.25rem 0.7rem;
+  border-radius: 2px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  background: var(--player);
+}
+
+.battle__phase-pill--enemy {
+  background: var(--enemy);
+}
+
+.battle__phase-pill--victory {
+  background: var(--gold);
+  color: var(--deep);
+}
+
+.battle__phase-pill--defeat {
+  background: #4a3030;
+}
+
+.battle__objective {
+  margin: 0.35rem 0 0;
+  font-size: 0.85rem;
+  color: rgba(228, 238, 230, 0.65);
+}
+
+.battle__top-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.battle__btn {
+  padding: 0.55rem 0.9rem;
+  background: rgba(228, 238, 230, 0.12);
+  border-radius: 2px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: background 0.15s ease;
+}
+
+.battle__btn:hover {
+  background: rgba(228, 238, 230, 0.2);
+}
+
+.battle__btn--ghost {
+  background: transparent;
+  border: 1px solid rgba(228, 238, 230, 0.25);
+}
+
+.battle__main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  padding: 1rem clamp(1rem, 3vw, 2rem) 2rem;
+  align-items: start;
+}
+
+@media (min-width: 960px) {
+  .battle__main {
+    grid-template-columns: minmax(0, 1fr) minmax(240px, 300px);
+  }
+}
+
+.battle__grid {
+  display: grid;
+  gap: 2px;
+  width: max-content;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 8px;
+  background: rgba(0, 0, 0, 0.25);
+  border-radius: 4px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+  animation: grid-in 0.55s ease both;
+}
+
+.cell {
+  position: relative;
+  width: var(--cell);
+  height: var(--cell);
+  padding: 0;
+  border-radius: 2px;
+  transition:
+    filter 0.15s ease,
+    transform 0.15s ease;
+}
+
+.cell--plains {
+  background: var(--tile-plains);
+}
+.cell--forest {
+  background: var(--tile-forest);
+}
+.cell--mountain {
+  background: var(--tile-mountain);
+}
+.cell--fort {
+  background: var(--tile-fort);
+}
+.cell--village {
+  background: var(--tile-village);
+}
+.cell--water {
+  background: var(--tile-water);
+}
+
+.cell--move::after,
+.cell--attack::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.cell--move::after {
+  background: var(--move);
+}
+
+.cell--attack::after {
+  background: var(--attack);
+}
+
+.cell--hover {
+  filter: brightness(1.12);
+  z-index: 1;
+}
+
+.unit {
+  position: absolute;
+  inset: 3px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  border-radius: 3px;
+  font-weight: 700;
+  font-size: clamp(0.7rem, 1.6vw, 0.85rem);
+  color: #fff;
+  animation: unit-pop 0.35s ease both;
+}
+
+.unit--player {
+  background: linear-gradient(160deg, var(--player-glow), var(--player));
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2);
+}
+
+.unit--enemy {
+  background: linear-gradient(160deg, var(--enemy-glow), var(--enemy));
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.15);
+}
+
+.unit--moved {
+  filter: saturate(0.55) brightness(0.85);
+}
+
+.unit--selected {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+}
+
+.unit__glyph {
+  line-height: 1;
+}
+
+.unit__hp {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  bottom: 2px;
+  height: 3px;
+  background: rgba(0, 0, 0, 0.35);
+  border-radius: 1px;
+  overflow: hidden;
+}
+
+.unit__hp i {
+  display: block;
+  height: 100%;
+  background: #e8f5e9;
+}
+
+.battle__side {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.panel {
+  padding: 0.9rem 1rem;
+  background: rgba(228, 238, 230, 0.06);
+  border: 1px solid rgba(228, 238, 230, 0.1);
+  border-radius: 4px;
+}
+
+.panel h2 {
+  margin: 0 0 0.55rem;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 400;
+  color: var(--gold);
+}
+
+.panel__muted {
+  margin: 0;
+  font-size: 0.9rem;
+  color: rgba(228, 238, 230, 0.7);
+}
+
+.panel--log ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 160px;
+  overflow: auto;
+  font-size: 0.82rem;
+  color: rgba(228, 238, 230, 0.8);
+}
+
+.panel--log li {
+  padding: 0.25rem 0;
+  border-bottom: 1px solid rgba(228, 238, 230, 0.06);
+}
+
+.unit-card__name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+}
+
+.unit-card__name span {
+  margin-left: 0.5rem;
+  font-size: 0.85rem;
+  font-style: italic;
+  color: rgba(228, 238, 230, 0.65);
+}
+
+.unit-card--enemy .unit-card__name {
+  color: #f0b4c0;
+}
+
+.unit-card--player .unit-card__name {
+  color: #b7d7ea;
+}
+
+.unit-card__hp {
+  margin: 0.35rem 0 0.6rem;
+  font-size: 0.9rem;
+}
+
+.unit-card dl {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.35rem;
+  margin: 0;
+}
+
+.unit-card dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  padding: 0.2rem 0.35rem;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 2px;
+}
+
+.unit-card dt {
+  margin: 0;
+  color: rgba(228, 238, 230, 0.55);
+}
+
+.unit-card dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.forecast {
+  margin-top: 0.75rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid rgba(228, 238, 230, 0.12);
+  font-size: 0.88rem;
+}
+
+.forecast p {
+  margin: 0.2rem 0;
+}
+
+.roster {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.roster li {
+  margin-bottom: 0.3rem;
+}
+
+.roster button {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  padding: 0.4rem 0.5rem;
+  border-radius: 2px;
+  background: rgba(42, 98, 133, 0.25);
+  font-size: 0.85rem;
+}
+
+.roster button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.roster .is-dead button {
+  text-decoration: line-through;
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.battle__overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  background: rgba(10, 18, 14, 0.72);
+  backdrop-filter: blur(4px);
+  animation: brand-rise 0.4s ease both;
+}
+
+.battle__modal {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  align-items: flex-start;
+  padding: 1.75rem 2rem;
+  background: #1c3226;
+  border: 1px solid rgba(212, 160, 23, 0.35);
+  border-radius: 4px;
+  min-width: min(90vw, 320px);
+}
+
+.battle__modal h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 400;
+}
+
+@keyframes grid-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes unit-pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes brand-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
