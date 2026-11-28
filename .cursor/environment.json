@@ -1,0 +1,4 @@
+{
+  "install": "cd stratus && npm install",
+  "start": "cd stratus && npm run build && NODE_ENV=production PORT=8787 npm start"
+}
