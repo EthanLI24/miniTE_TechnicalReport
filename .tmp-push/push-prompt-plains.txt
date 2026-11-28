@@ -1,0 +1,18 @@
+Apply plains/EXP toast fidelity to fy1214/Valentia branch cursor/battle-terrain-tiles-5367.
+
+BASE tip should be 40eb0e5 (Dense sand/shrine/warp) or newer.
+
+1. Fetch and checkout cursor/battle-terrain-tiles-5367
+2. Download patch from this URL (raw):
+   https://raw.githubusercontent.com/EthanLI24/miniTE_TechnicalReport/cursor/duty-landmarks-crt-5367/.tmp-push/valentia-plains-exp-toast.patch
+   OR if that 404s, the workspace mirror may use another branch — try:
+   curl -fsSL from the committed file path after mirror push.
+3. git apply the patch (text + binary PNGs included in format-patch)
+4. If binary apply fails: apply text only, then run:
+   python3 scripts/build-battle-terrain.py
+5. node scripts/verify-systems.mjs must pass (needles: PLAINS_OVERLAY_CHR, plains-dense-fringe, exp-toast-talk-window)
+6. Commit message: Dense plains fringe + EXP toast talk-window chrome
+7. Push to origin cursor/battle-terrain-tiles-5367
+8. Report tip SHA
+
+Do NOT shrink scope. Do NOT mark Gaiden parity complete. Weapon durability is out of scope.

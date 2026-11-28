@@ -1,0 +1,220 @@
+From 01943f96b6e607dad761410cd68da1ed4af14634 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 19:27:52 +0000
+Subject: [PATCH] Dense plains fringe + EXP toast talk-window chrome
+
+Gaiden plains battle backdrop gets bank015 grass fringe;
+EXP gain toast uses bank000 talk-window 9-slice like other HUD.
+---
+ public/art/battle-terrain.png   | Bin 2461 -> 2586 bytes
+ public/art/terrain/plains.png   | Bin 114 -> 280 bytes
+ scripts/build-battle-terrain.py |   9 +++++++--
+ scripts/verify-systems.mjs      |  14 ++++++++++++++
+ src/components/BattleView.css   |   8 +++++---
+ 5 files changed, 26 insertions(+), 5 deletions(-)
+
+diff --git a/public/art/battle-terrain.png b/public/art/battle-terrain.png
+index 3ce1837b3b5a4a39784ea72c64732e695e9f52a5..2336eb47fb9be68a561781cd404252149b1f4e8a 100644
+GIT binary patch
+delta 2577
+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
+
+delta 2451
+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
+RDhvPs002ovPDHLkV1jEK)N23$
+
+diff --git a/public/art/terrain/plains.png b/public/art/terrain/plains.png
+index 52037a44b4c43629181bd74fadd6c1be0e4cd817..f36ef12a05181c78326e127a5f73db5181f93a35 100644
+GIT binary patch
+delta 251
+zcmV<X00jSXm;#U_f8R+&K~#90jZ-lWgD?y{Dh38d9^x-l%2)V7p260UuSDt>{1C<t
+z+1jBvIF6w`2}KUR_~LWA@qsrCwmI7^0Kl{k&ECx;6H)n6N+6<!_<DZVUV`y{{9Kl$
+zO13d@<o7xd#271bj1kQ2TxvhS!X}@Q0n-EBJh?xBvR)prb<MdnjEG8AOP1ydI&Gs?
+zkWxYjp{Z!CtQ3e{*0wV%fxU?yIfPK;drHK5*9CzlGBbz>8)r=GP^@nzQ9~Mfg`1YI
+ztNn{cfslVy7IZo1>NR?5^jv66>u}7$*%S6i8XuPfX(0j>OZ)%;002ovPDHLkV1jK+
+BaDD&)
+
+delta 84
+zcmbQiR5U@w&(hPyF{ENn@{^foKFn`qI?&?%=ycs5sl-n{J48NPJTm7|JMUqv&ohVd
+o2%8)a&m#i~Uv?1*hwmi}4001?PwkX?<HG<1p00i_>zopr0M=+9_W%F@
+
+diff --git a/scripts/build-battle-terrain.py b/scripts/build-battle-terrain.py
+index 800c7cd..02e983a 100644
+--- a/scripts/build-battle-terrain.py
++++ b/scripts/build-battle-terrain.py
+@@ -24,6 +24,8 @@ SWAMP_REED_CHR = (0, 6)
+ SAND_OVERLAY_CHR = (3, 6)
+ SHRINE_GLOW_CHR = (3, 8)
+ WARP_RING_CHR = (4, 8)
++# Dense plains grass fringe
++PLAINS_OVERLAY_CHR = (2, 6)
+ 
+ # world-landmarks.png pick indices (see build-world-landmarks.py PICKS)
+ LANDMARK_VILLAGE = 4
+@@ -144,7 +146,10 @@ def main() -> None:
+     world = Image.open(ART / "nes-worldtiles.png").convert("RGBA")
+     landmarks = Image.open(LANDMARKS).convert("RGBA")
+     buildings = Image.open(BUILDINGS).convert("RGBA")
+-    plains = tile(nes, 0, 3)
++    plains = tile(nes, 0, 3).copy()
++    # Dense plains: nes plains + bank015 grass fringe
++    grass = meta16_chr(bank15, *PLAINS_OVERLAY_CHR)
++    plains.paste(grass, (0, 0), grass)
+     water = tile(nes, 1, 6).copy()
+     # Dense water: nes water + bank015 ripple overlay
+     ripple = meta16_chr(bank15, *WATER_OVERLAY_CHR)
+@@ -179,7 +184,7 @@ def main() -> None:
+     warp.paste(warp_ring, (0, 0), warp_ring)
+     # Index order must match BattleView.css .cell--* positions
+     tiles = [
+-        plains,  # 0 plains
++        plains,  # 0 plains — dense grass fringe
+         forest,  # 1 forest — dense canopy overlay
+         mountain,  # 2 mountain — dense ridge overlay
+         compose_fort(plains, landmarks),  # 3 fort — landmark fort icon
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 1ba9806..3a10ae1 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -2186,6 +2186,20 @@ mustInclude(
+   ],
+   "sand-shrine-warp-dense",
+ );
++mustInclude(
++  "scripts/build-battle-terrain.py",
++  ["PLAINS_OVERLAY_CHR", "dense grass fringe"],
++  "plains-dense-fringe",
++);
++mustInclude(
++  "src/components/BattleView.css",
++  [
++    ".exp-toast",
++    'url("/art/talk-window.png")',
++    "EXP gain flash chrome",
++  ],
++  "exp-toast-talk-window",
++);
+ mustInclude(
+   "src/engine/sfx.ts",
+   [
+diff --git a/src/components/BattleView.css b/src/components/BattleView.css
+index 994d754..3c64d3b 100644
+--- a/src/components/BattleView.css
++++ b/src/components/BattleView.css
+@@ -1888,13 +1888,15 @@
+   align-items: center;
+   gap: 0.45rem;
+   padding: 0.35rem 0.55rem;
+-  border: 2px solid #f8f8f8;
+-  background: #000080;
++  background: #000068;
++  /* bank000 talk-window — Gaiden EXP gain flash chrome */
++  border: 8px solid transparent;
++  border-image: url("/art/talk-window.png") 8 fill;
+   color: #f8f8f8;
+   font-family: "Press Start 2P", monospace;
+   pointer-events: none;
+   animation: exp-toast-pop 1.1s steps(6) both;
+-  box-shadow: 3px 3px 0 #000;
++  box-shadow: none;
+ }
+ 
+ @keyframes exp-toast-pop {
+-- 
+2.43.0
+
