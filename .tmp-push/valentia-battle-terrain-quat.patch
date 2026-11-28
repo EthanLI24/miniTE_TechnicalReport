@@ -1,0 +1,104 @@
+From c4d624e61b67cb598d3033494ffe9b8e427a4001 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 20:11:28 +0000
+Subject: [PATCH] Battle-terrain quaternary tip pip densify
+
+Plains/forest/water/mountain get SE tip pips under dense overlays;
+full ROM map OAM tables remain WEAK.
+---
+ scripts/build-battle-terrain.py | 19 ++++++++++++++++++-
+ scripts/verify-systems.mjs      | 12 ++++++++++++
+ 2 files changed, 30 insertions(+), 1 deletion(-)
+
+diff --git a/scripts/build-battle-terrain.py b/scripts/build-battle-terrain.py
+index 02e983a..a14e7e7 100644
+--- a/scripts/build-battle-terrain.py
++++ b/scripts/build-battle-terrain.py
+@@ -26,6 +26,11 @@ SHRINE_GLOW_CHR = (3, 8)
+ WARP_RING_CHR = (4, 8)
+ # Dense plains grass fringe
+ PLAINS_OVERLAY_CHR = (2, 6)
++# Quaternary SE tip pips (8×8 tile indices) — denser map OAM (full ROM still WEAK)
++PLAINS_QUAT = (4, 13)
++FOREST_QUAT = (1, 17)
++WATER_QUAT = (3, 13)
++MOUNTAIN_QUAT = (7, 21)
+ 
+ # world-landmarks.png pick indices (see build-world-landmarks.py PICKS)
+ LANDMARK_VILLAGE = 4
+@@ -43,6 +48,10 @@ def meta16_chr(im: Image.Image, mx: int, my: int) -> Image.Image:
+     return out
+ 
+ 
++def tile8(im: Image.Image, tx: int, ty: int) -> Image.Image:
++    return im.crop((tx * 8, ty * 8, tx * 8 + 8, ty * 8 + 8))
++
++
+ def tile(im: Image.Image, tx: int, ty: int) -> Image.Image:
+     return im.crop((tx * 16, ty * 16, tx * 16 + 16, ty * 16 + 16))
+ 
+@@ -150,10 +159,14 @@ def main() -> None:
+     # Dense plains: nes plains + bank015 grass fringe
+     grass = meta16_chr(bank15, *PLAINS_OVERLAY_CHR)
+     plains.paste(grass, (0, 0), grass)
++    # Quaternary plains tip pip at SE
++    plains.paste(tile8(bank15, *PLAINS_QUAT), (8, 8), tile8(bank15, *PLAINS_QUAT))
+     water = tile(nes, 1, 6).copy()
+     # Dense water: nes water + bank015 ripple overlay
+     ripple = meta16_chr(bank15, *WATER_OVERLAY_CHR)
+     water.paste(ripple, (0, 0), ripple)
++    # Quaternary water tip pip at SE
++    water.paste(tile8(bank15, *WATER_QUAT), (8, 8), tile8(bank15, *WATER_QUAT))
+     shrine_tile = meta16_chr(bank15, *SHRINE_CHR)
+     # Dense shrine: base + glow accent
+     shrine_glow = meta16_chr(bank15, *SHRINE_GLOW_CHR)
+@@ -162,10 +175,14 @@ def main() -> None:
+     forest = tile(nes, 1, 3).copy()
+     canopy = meta16_chr(bank15, *FOREST_OVERLAY_CHR)
+     forest.paste(canopy, (0, 0), canopy)
++    # Quaternary forest tip pip at SE
++    forest.paste(tile8(bank15, *FOREST_QUAT), (8, 8), tile8(bank15, *FOREST_QUAT))
+     # Dense mountain: worldtile base + bank015 ridge overlay
+     mountain = tile(world, 0, 10).copy()
+     ridge = meta16_chr(bank15, *MOUNTAIN_OVERLAY_CHR)
+     mountain.paste(ridge, (0, 0), ridge)
++    # Quaternary mountain tip pip at SE
++    mountain.paste(tile8(bank15, *MOUNTAIN_QUAT), (8, 8), tile8(bank15, *MOUNTAIN_QUAT))
+     # Dense castle: bank015 castle + parapet overlay
+     castle = meta16_chr(bank15, *CASTLE_CHR)
+     parapet = meta16_chr(bank15, *CASTLE_OVERLAY_CHR)
+@@ -221,7 +238,7 @@ def main() -> None:
+     atlas.save(out)
+     print(
+         f"wrote {out} ({atlas.size[0]}x{atlas.size[1]}) kinds={len(tiles)}; "
+-        f"also {terrain_dir}/*.png"
++        f"also {terrain_dir}/*.png quaternary-tip-pip=True"
+     )
+ 
+ 
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 9387c0f..bd0e635 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -2370,6 +2370,18 @@ mustInclude(
+   ["PLAINS_OVERLAY_CHR", "dense grass fringe"],
+   "plains-dense-fringe",
+ );
++mustInclude(
++  "scripts/build-battle-terrain.py",
++  [
++    "PLAINS_QUAT",
++    "FOREST_QUAT",
++    "WATER_QUAT",
++    "MOUNTAIN_QUAT",
++    "Quaternary plains tip pip at SE",
++    "quaternary-tip-pip=True",
++  ],
++  "battle-terrain-quaternary-tip",
++);
+ mustInclude(
+   "src/components/BattleView.css",
+   [
+-- 
+2.43.0
+

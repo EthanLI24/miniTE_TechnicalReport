@@ -1,0 +1,26 @@
+CRITICAL for https://github.com/fy1214/Valentia branch cursor/battle-terrain-tiles-5367.
+
+Apply the EXACT patch from the mirror handoff. Then rebuild battle-terrain, verify + push.
+Do NOT invent other work. Do NOT open miniTE PRs. Do NOT change scope.
+
+Steps:
+1. Clone or cd into Valentia. Fetch and checkout:
+   git fetch origin cursor/battle-terrain-tiles-5367
+   git checkout -B cursor/battle-terrain-tiles-5367 origin/cursor/battle-terrain-tiles-5367
+   Confirm HEAD starts at 4b3be0e (World-map quaternary landmark flag pip densify) or newer tip that already includes world-map quat.
+2. Download the patch (raw from mirror):
+   curl -fsSL -o /tmp/valentia-battle-terrain-quat.patch \
+     "https://raw.githubusercontent.com/EthanLI24/miniTE_TechnicalReport/cursor/duty-landmarks-crt-5367/.tmp-push/valentia-battle-terrain-quat.patch"
+3. Apply:
+   git apply /tmp/valentia-battle-terrain-quat.patch
+4. Rebuild binaries from scripts (patch is text-only):
+   python3 scripts/build-battle-terrain.py
+5. Run:
+   node scripts/verify-systems.mjs
+   npm run build
+6. Commit:
+   git add scripts/build-battle-terrain.py scripts/verify-systems.mjs public/art/battle-terrain.png public/art/terrain
+   git commit -m "Battle-terrain quaternary tip pip densify"
+7. Push:
+   git push -u origin cursor/battle-terrain-tiles-5367
+8. Reply with the pushed SHA only. Do not invent other commits.
