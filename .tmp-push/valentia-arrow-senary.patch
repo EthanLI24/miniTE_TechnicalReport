@@ -1,0 +1,61 @@
+From 95f46d720ca17eac2e62b6c6355bb62af08003c1 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 20:51:34 +0000
+Subject: [PATCH] Arrow FX senary trail densify
+
+---
+ scripts/build-arrow-fx.py  | 10 ++++++++--
+ scripts/verify-systems.mjs |  3 +++
+ 2 files changed, 11 insertions(+), 2 deletions(-)
+
+diff --git a/scripts/build-arrow-fx.py b/scripts/build-arrow-fx.py
+index f756a14..bf545a1 100644
+--- a/scripts/build-arrow-fx.py
++++ b/scripts/build-arrow-fx.py
+@@ -15,6 +15,8 @@ ARROW_PIP_TILES = [(10, 7), (14, 7), (15, 7)]
+ ARROW_QUAT_TILES = [(8, 7), (9, 7), (8, 8)]
+ # Quinary mid-flight pips — denser flight OAM (full ROM arrow tables still WEAK)
+ ARROW_QUIN_TILES = [(9, 8), (10, 8), (11, 8)]
++# Senary trail pips — denser flight OAM (full ROM arrow tables still WEAK)
++ARROW_SEN_TILES = [(12, 8), (13, 8), (14, 8)]
+ OUT_W, OUT_H = 32, 8
+ GOLD = ((40, 28, 8), (180, 130, 40), (248, 208, 48))
+ 
+@@ -64,14 +66,18 @@ def main() -> None:
+     for i, (tx, ty) in enumerate(ARROW_QUIN_TILES):
+         quin = tile8(b3, tx, ty)
+         strip.paste(quin, (min(i * 8, strip.size[0] - 8), 0), quin)
++    # Senary trail pips (full ROM arrow tables still WEAK)
++    for i, (tx, ty) in enumerate(ARROW_SEN_TILES):
++        sen = tile8(b3, tx, ty)
++        strip.paste(sen, (min(i * 8, strip.size[0] - 8), 0), sen)
+     arrow = colorize(strip.resize((OUT_W, OUT_H), Image.NEAREST))
+     OUT.parent.mkdir(parents=True, exist_ok=True)
+     arrow.save(OUT)
+     print(
+         f"wrote {OUT.name} size={OUT_W}x{OUT_H} tiles={ARROW_TILES} "
+         f"tertiary-pip=True quaternary-shaft-pip=True "
+-        f"quinary-mid-flight-pip=True pips={ARROW_PIP_TILES} "
+-        f"quats={ARROW_QUAT_TILES} quins={ARROW_QUIN_TILES}"
++        f"quinary-mid-flight-pip=True senary-trail-pip=True pips={ARROW_PIP_TILES} "
++        f"quats={ARROW_QUAT_TILES} quins={ARROW_QUIN_TILES} sens={ARROW_SEN_TILES}"
+     )
+ 
+ 
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index df4ee26..49efa22 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -2423,6 +2423,9 @@ mustInclude(
+     "ARROW_QUIN_TILES",
+     "Quinary mid-flight pips",
+     "quinary-mid-flight-pip=True",
++    "ARROW_SEN_TILES",
++    "Senary trail pips",
++    "senary-trail-pip=True",
+   ],
+   "arrow-fx-tertiary-pip",
+ );
+-- 
+2.43.0
+
