@@ -1,6 +1,6 @@
-From e5056f9200b652fe7a17767d21f2304ce2824eec Mon Sep 17 00:00:00 2001
+From 7a7a2036e0e95f47e32948b87317f4bae589fc24 Mon Sep 17 00:00:00 2001
 From: Cursor Agent <cursoragent@cursor.com>
-Date: Sat, 28 Nov 2026 21:25:31 +0000
+Date: Sat, 28 Nov 2026 21:25:56 +0000
 Subject: [PATCH] APU envelope divider clock step (nesEnvelopeDividerClockStep)
 
 ---
@@ -30,13 +30,13 @@ index fa205a5..6fa77c4 100644
    "src/engine/sfx.ts",
    [
 diff --git a/src/engine/sfx.ts b/src/engine/sfx.ts
-index 2248ff3..65480ab 100644
+index 2248ff3..fa1636e 100644
 --- a/src/engine/sfx.ts
 +++ b/src/engine/sfx.ts
-@@ -528,6 +528,31 @@ export function nesEnvelopeDecayStep(
-     next = 15;
-   }
+@@ -530,6 +530,31 @@ export function nesEnvelopeDecayStep(
    return { level: next, startFlag: false };
+ }
+ 
 +/**
 + * One envelope divider clock (2A03 quarter-frame). The period divider counts
 + * from `period` (volume nibble, 0–15 → period+1) down to 0; when it underflows
@@ -62,9 +62,9 @@ index 2248ff3..65480ab 100644
 +  return { divider: period, clockDecay: true };
 +}
 +
- }
- 
  /**
+  * Map $4003 / $4007 / $400B / $400F bits 3–7 to a length-counter table index.
+  * Hardware loads NES_LENGTH_COUNTER[index] on the write (and sets envelope
 -- 
 2.43.0
 
