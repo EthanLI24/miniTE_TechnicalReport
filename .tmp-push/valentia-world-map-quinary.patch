@@ -1,0 +1,94 @@
+From 47d1a32740c15540d2068267426439545e6d853c Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 20:31:41 +0000
+Subject: [PATCH] World-map/landmarks quinary NW densify
+
+---
+ scripts/build-world-landmarks.py | 11 ++++++++++-
+ scripts/build-world-map.py       | 10 +++++++++-
+ scripts/verify-systems.mjs       |  4 ++++
+ 3 files changed, 23 insertions(+), 2 deletions(-)
+
+diff --git a/scripts/build-world-landmarks.py b/scripts/build-world-landmarks.py
+index fb24c8b..6474a0c 100644
+--- a/scripts/build-world-landmarks.py
++++ b/scripts/build-world-landmarks.py
+@@ -54,11 +54,20 @@ def main() -> None:
+             )
+             mid = side.crop((CELL // 2, CELL // 4, CELL, 3 * CELL // 4))
+             composed.paste(mid, (CELL // 2, CELL // 4), mid)
++            # Quinary NW corner pip from neighbor column left
++            # (denser overworld OAM; full ROM landmark tables still WEAK)
++            left_gx = max(0, gx + t - 1)
++            left = im.crop(
++                (left_gx * CELL, gy * CELL, (left_gx + 1) * CELL, (gy + 1) * CELL)
++            )
++            nw = left.crop((0, 0, CELL // 2, CELL // 2))
++            composed.paste(nw, (0, 0), nw)
+             atlas.paste(composed, (dest_x + t * CELL, 0))
+     atlas.save(OUT)
+     print(
+         f"wrote {OUT.relative_to(ROOT)} ({atlas.size[0]}x{atlas.size[1]}) "
+-        "dense-overlay=True tertiary-pip=True quaternary-side-pip=True"
++        "dense-overlay=True tertiary-pip=True quaternary-side-pip=True "
++        "quinary-nw-corner-pip=True"
+     )
+ 
+ 
+diff --git a/scripts/build-world-map.py b/scripts/build-world-map.py
+index ad55844..3111b13 100644
+--- a/scripts/build-world-map.py
++++ b/scripts/build-world-map.py
+@@ -97,6 +97,8 @@ def main() -> None:
+     roof_pip = tile(sheet, 14, 9)
+     # Quaternary landmark flag/base pip — denser overworld OAM (full ROM still WEAK)
+     flag_pip = tile(sheet, 15, 9)
++    # Quinary landmark NW corner pip — denser overworld OAM (full ROM still WEAK)
++    nw_pip = tile(sheet, 13, 9)
+     for x, y, t in [
+         (7, 21, village),   # Ram
+         (20, 14, castle),   # Zofia
+@@ -113,11 +115,17 @@ def main() -> None:
+             # Quaternary SE flag/base pip
+             flag = flag_pip.crop((TW // 2, TW // 2, TW, TW))
+             composed.paste(flag, (TW // 2, TW // 2), flag)
++            # Quinary NW corner pip (full ROM overworld OAM still WEAK)
++            nw = nw_pip.crop((0, 0, TW // 2, TW // 2))
++            composed.paste(nw, (0, 0), nw)
+             out.paste(composed, (x * TW, y * TW))
+ 
+     OUT.parent.mkdir(parents=True, exist_ok=True)
+     out.save(OUT)
+-    print(f"wrote {OUT} {out.size} tertiary-pip=True quaternary-flag-pip=True")
++    print(
++        f"wrote {OUT} {out.size} tertiary-pip=True quaternary-flag-pip=True "
++        "quinary-nw-corner-pip=True"
++    )
+ 
+ 
+ if __name__ == "__main__":
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index b9fb014..88573d0 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -2493,6 +2493,8 @@ mustInclude(
+     "full ROM landmark OAM still WEAK",
+     "Quaternary side mid-band pip",
+     "quaternary-side-pip=True",
++    "Quinary NW corner pip",
++    "quinary-nw-corner-pip=True",
+   ],
+   "world-landmarks-tertiary-pip",
+ );
+@@ -2747,6 +2749,8 @@ mustInclude(
+     "flag_pip",
+     "Quaternary SE flag/base pip",
+     "quaternary-flag-pip=True",
++    "Quinary NW corner pip",
++    "quinary-nw-corner-pip=True",
+   ],
+   "world-map-tertiary-pip",
+ );
+-- 
+2.43.0
+
