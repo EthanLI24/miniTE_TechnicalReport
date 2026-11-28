@@ -10,7 +10,14 @@ import {
 import { Portrait } from "./Portrait";
 import { UnitSprite } from "./UnitSprite";
 
-export { NesDigits, NesHeart, NesHpPips, NesLabel } from "./NesHudGlyphs";
+export {
+  NesDigits,
+  NesExpBar,
+  NesHeart,
+  NesHpPips,
+  NesLabel,
+  NesStatKanji,
+} from "./NesHudGlyphs";
 
 interface CombatHudSideProps {
   name: string;

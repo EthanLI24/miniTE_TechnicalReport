@@ -66,7 +66,14 @@ import {
   ForecastStrip,
   LevelUpPanel,
 } from "./CombatHud";
-import { NesDigits, NesHeart } from "./NesHudGlyphs";
+import {
+  NesCaret,
+  NesDigits,
+  NesExpBar,
+  NesHeart,
+  NesLabel,
+  NesStatKanji,
+} from "./NesHudGlyphs";
 import { SlashFx } from "./SlashFx";
 import { Portrait } from "./Portrait";
 import { SpellFx } from "./SpellFx";
@@ -1452,12 +1459,44 @@ export function BattleView({
             </span>
           </div>
           {(hoverUnit || selectedUnit) && (
-            <p className="battle__hud-stats">
+            <div className="battle__hud-stats">
               {(() => {
                 const u = hoverUnit ?? selectedUnit!;
-                return `HP ${u.hp}/${u.maxHp} · 力${u.atk} 技${u.skl} 速${u.spd} 幸${u.lck} 防${u.def} 魔${u.res}`;
+                const exp =
+                  (u.characterId &&
+                    (rosterDelta[u.characterId] ?? roster[u.characterId])?.exp) ??
+                  0;
+                return (
+                  <>
+                    <span className="battle__hud-stat">
+                      <NesHeart scale={1} />
+                      <NesDigits value={u.hp} scale={1} pad={2} />
+                      <span className="unit-card__slash">/</span>
+                      <NesDigits value={u.maxHp} scale={1} pad={2} />
+                    </span>
+                    <span className="battle__hud-stat">
+                      <NesLabel kind="atc" scale={1} />
+                      <NesDigits value={u.atk} scale={1} pad={2} />
+                    </span>
+                    <span className="battle__hud-stat">
+                      <NesStatKanji kind="skl" scale={1} />
+                      <NesDigits value={u.skl} scale={1} pad={2} />
+                    </span>
+                    <span className="battle__hud-stat">
+                      <NesStatKanji kind="spd" scale={1} />
+                      <NesDigits value={u.spd} scale={1} pad={2} />
+                    </span>
+                    <span className="battle__hud-stat">
+                      <NesStatKanji kind="def" scale={1} />
+                      <NesDigits value={u.def} scale={1} pad={2} />
+                    </span>
+                    {u.team === "player" && u.characterId ? (
+                      <NesExpBar exp={exp} scale={1} maxPips={8} />
+                    ) : null}
+                  </>
+                );
               })()}
-            </p>
+            </div>
           )}
           {forecast && (
             <div className="battle__hud-forecast">
@@ -1492,7 +1531,15 @@ export function BattleView({
           <section className="panel">
             <h2>检视</h2>
             {hoverUnit ? (
-              <UnitCard unit={hoverUnit} />
+              <UnitCard
+                unit={hoverUnit}
+                exp={
+                  hoverUnit.characterId
+                    ? (rosterDelta[hoverUnit.characterId] ??
+                        roster[hoverUnit.characterId])?.exp
+                    : undefined
+                }
+              />
             ) : hoverTile ? (
               <p className="panel__muted">
                 地形：{TILE_LABEL[hoverTile] ?? hoverTile}
@@ -1715,7 +1762,7 @@ export function BattleView({
               <p className="talk-box__name">{talk.title}</p>
               <p className="talk-box__line">{talk.lines[talk.line]}</p>
               <span className="talk-box__caret" aria-hidden>
-                ▼
+                <NesCaret scale={2} />
               </span>
             </div>
           </div>
@@ -2056,8 +2103,15 @@ export function BattleView({
   );
 }
 
-function UnitCard({ unit }: { unit: BattleUnit }) {
+function UnitCard({
+  unit,
+  exp,
+}: {
+  unit: BattleUnit;
+  exp?: number;
+}) {
   const cls = CLASSES[unit.classId];
+  const showExp = unit.team === "player" && exp != null;
   return (
     <div className={`unit-card unit-card--${unit.team}`}>
       <div className="unit-card__top">
@@ -2094,34 +2148,39 @@ function UnitCard({ unit }: { unit: BattleUnit }) {
               {equippedWeapon(unit).name}
             </span>
           </p>
+          {showExp ? (
+            <p className="unit-card__exp">
+              <NesExpBar exp={exp} scale={2} />
+            </p>
+          ) : null}
         </div>
       </div>
-      <dl>
-        <div>
-          <dt>力</dt>
-          <dd>{unit.atk}</dd>
+      <div className="unit-card__stats" role="list">
+        <div className="unit-card__stat" role="listitem">
+          <NesLabel kind="atc" scale={2} />
+          <NesDigits value={unit.atk} scale={2} pad={2} />
         </div>
-        <div>
-          <dt>技</dt>
-          <dd>{unit.skl}</dd>
+        <div className="unit-card__stat" role="listitem">
+          <NesStatKanji kind="skl" scale={2} />
+          <NesDigits value={unit.skl} scale={2} pad={2} />
         </div>
-        <div>
-          <dt>速</dt>
-          <dd>{unit.spd}</dd>
+        <div className="unit-card__stat" role="listitem">
+          <NesStatKanji kind="spd" scale={2} />
+          <NesDigits value={unit.spd} scale={2} pad={2} />
         </div>
-        <div>
-          <dt>守</dt>
-          <dd>{unit.def}</dd>
+        <div className="unit-card__stat" role="listitem">
+          <NesStatKanji kind="def" scale={2} />
+          <NesDigits value={unit.def} scale={2} pad={2} />
         </div>
-        <div>
-          <dt>魔防</dt>
-          <dd>{unit.res}</dd>
+        <div className="unit-card__stat" role="listitem">
+          <span className="unit-card__stat-txt">魔</span>
+          <NesDigits value={unit.res} scale={2} pad={2} />
         </div>
-        <div>
-          <dt>移</dt>
-          <dd>{unit.move}</dd>
+        <div className="unit-card__stat" role="listitem">
+          <NesStatKanji kind="troop" scale={2} />
+          <NesDigits value={unit.move} scale={2} pad={2} />
         </div>
-      </dl>
+      </div>
     </div>
   );
 }

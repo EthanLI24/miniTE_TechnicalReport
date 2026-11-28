@@ -1321,6 +1321,54 @@ mustInclude(
   console.log("OK battle-terrain-width", width);
 }
 
+const battleTerrainKinds = [
+  "plains",
+  "forest",
+  "mountain",
+  "fort",
+  "village",
+  "water",
+  "sand",
+  "castle",
+  "shrine",
+  "swamp",
+  "warp",
+];
+for (const kind of battleTerrainKinds) {
+  const tilePath = join(root, `public/art/terrain/${kind}.png`);
+  if (!existsSync(tilePath)) {
+    console.error(`FAIL battle-terrain-tile: missing public/art/terrain/${kind}.png`);
+    process.exit(1);
+  }
+  const tileBuf = readFileSync(tilePath);
+  const tw = tileBuf.readUInt32BE(16);
+  const th = tileBuf.readUInt32BE(20);
+  if (tw !== 16 || th !== 16) {
+    console.error(`FAIL battle-terrain-tile-${kind}: expected 16×16, got ${tw}×${th}`);
+    process.exit(1);
+  }
+}
+console.log("OK battle-terrain-tiles", battleTerrainKinds.length);
+mustInclude(
+  "scripts/build-battle-terrain.py",
+  ['ART / "terrain"', "kinds[i]", "t.save(terrain_dir"],
+  "battle-terrain-per-kind-export",
+);
+mustInclude(
+  "src/components/BattleView.css",
+  [
+    "combat-scene__floor",
+    'url("/art/terrain/plains.png")',
+    "combat-scene__floor--warp",
+  ],
+  "combat-floor-terrain-tiles",
+);
+mustInclude(
+  "src/components/BattleView.tsx",
+  ["combat-scene__floor--", "combatFx.terrain"],
+  "combat-floor-terrain-wired",
+);
+
 const chapters = readFileSync(join(root, "src/data/chapters/index.ts"), "utf8");
 const chapterIds = [
   "ch1",
@@ -1821,7 +1869,7 @@ mustInclude(
 );
 mustInclude(
   "src/components/CombatHud.tsx",
-  ["ExpGainToast", "NesLabel", "NesDigits", 'kind="exp"'],
+  ["ExpGainToast", "NesLabel", "NesDigits", 'kind="exp"', "NesExpBar"],
   "exp-gain-toast-component",
 );
 mustInclude(
@@ -1985,8 +2033,25 @@ mustInclude(
 );
 mustInclude(
   "src/components/NesHudGlyphs.tsx",
-  ["NesCaret", "ROWS = 3", "combat-ui.png"],
+  [
+    "NesCaret",
+    "ROWS = 3",
+    "combat-ui.png",
+    "NesExpBar",
+    "NesStatKanji",
+    "STAT_KANJI_COL",
+  ],
   "nes-hud-glyphs",
+);
+mustInclude(
+  "src/components/BattleView.tsx",
+  ["NesExpBar", "unit-card__stats", "NesStatKanji", "NesCaret"],
+  "nes-unit-card-exp-bar",
+);
+mustInclude(
+  "src/components/BattleView.css",
+  ["nes-exp-bar", "unit-card__stats", "unit-card__stat", "battle__hud-stat"],
+  "nes-unit-card-exp-css",
 );
 {
   const buf = readFileSync(join(root, "public/art/combat-ui.png"));

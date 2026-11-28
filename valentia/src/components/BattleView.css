@@ -203,10 +203,25 @@
 }
 
 .battle__hud-stats {
-  margin: 0.2rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.55rem;
+  margin: 0.25rem 0 0;
   font-size: 0.72rem;
   color: #f8f8f8;
-  line-height: 1.35;
+  line-height: 1;
+  image-rendering: pixelated;
+}
+
+.battle__hud-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.battle__hud-stats .nes-exp-bar {
+  margin-left: 0.15rem;
 }
 
 .battle__cmd-strip {
@@ -917,14 +932,16 @@
 
 .unit-card__name {
   margin: 0;
-  font-family: var(--font-display);
-  font-size: 1.25rem;
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  color: #f8f0d0;
 }
 
 .unit-card__name span {
   margin-left: 0.5rem;
-  font-size: 0.85rem;
-  font-style: italic;
+  font-size: 0.55rem;
+  font-style: normal;
   color: rgba(228, 238, 230, 0.65);
 }
 
@@ -964,31 +981,39 @@
   vertical-align: middle;
 }
 
-.unit-card dl {
+.unit-card__exp {
+  margin: 0.35rem 0 0;
+}
+
+.nes-exp-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  image-rendering: pixelated;
+}
+
+.unit-card__stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 0.35rem;
+  gap: 0.3rem;
   margin: 0;
 }
 
-.unit-card dl div {
+.unit-card__stat {
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  gap: 0.35rem;
-  font-size: 0.8rem;
-  padding: 0.2rem 0.35rem;
-  background: rgba(0, 0, 0, 0.2);
-  border-radius: 2px;
+  gap: 0.25rem;
+  padding: 0.15rem 0.2rem;
+  background: #101828;
+  border: 1px solid #f8f0d0;
+  image-rendering: pixelated;
 }
 
-.unit-card dt {
-  margin: 0;
-  color: rgba(228, 238, 230, 0.55);
-}
-
-.unit-card dd {
-  margin: 0;
-  font-weight: 600;
+.unit-card__stat-txt {
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.45rem;
+  color: #f8d030;
 }
 
 .forecast {

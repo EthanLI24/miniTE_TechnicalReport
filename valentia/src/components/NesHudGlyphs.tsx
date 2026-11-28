@@ -107,3 +107,58 @@ export function NesHpPips({
     </span>
   );
 }
+
+/** Row-2 bank000 kanji: 守 / 速 / 技 / 兵 (see build-combat-ui.py). */
+export type StatKanjiKind = "def" | "spd" | "skl" | "troop";
+
+const STAT_KANJI_COL: Record<StatKanjiKind, number> = {
+  def: 1,
+  spd: 2,
+  skl: 3,
+  troop: 4,
+};
+
+export function NesStatKanji({
+  kind,
+  scale = 2,
+}: {
+  kind: StatKanjiKind;
+  scale?: number;
+}) {
+  return (
+    <i
+      className="nes-stat-kanji"
+      style={glyphStyle(STAT_KANJI_COL[kind], 2, scale)}
+      aria-hidden
+    />
+  );
+}
+
+/** Gaiden EXP meter: EXP. label + EX box tiles + pip fill (0–100). */
+export function NesExpBar({
+  exp,
+  maxExp = 100,
+  scale = 2,
+  maxPips = 10,
+}: {
+  exp: number;
+  maxExp?: number;
+  scale?: number;
+  maxPips?: number;
+}) {
+  const filled = Math.max(
+    0,
+    Math.min(maxPips, Math.round((exp / Math.max(1, maxExp)) * maxPips)),
+  );
+  return (
+    <span className="nes-exp-bar" aria-hidden>
+      <NesLabel kind="exp" scale={scale} />
+      <i style={glyphStyle(5, 2, scale)} />
+      <i style={glyphStyle(6, 2, scale)} />
+      {Array.from({ length: maxPips }, (_, i) => (
+        <i key={i} style={glyphStyle(i < filled ? 11 : 12, 0, scale)} />
+      ))}
+      <NesDigits value={Math.min(maxExp, Math.max(0, exp))} scale={scale} pad={2} />
+    </span>
+  );
+}
