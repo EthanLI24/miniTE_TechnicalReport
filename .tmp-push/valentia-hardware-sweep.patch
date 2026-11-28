@@ -1,0 +1,171 @@
+From aa9e32b98379d390672156a48d55c56844b5215e Mon Sep 17 00:00:00 2001
+From: Cursor Agent <agent@cursor.com>
+Date: Sat, 28 Nov 2026 18:58:50 +0000
+Subject: [PATCH] 2A03 hardware pulse sweep unit (timer/shift/negate)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Step pitch via NES timer math on ~120 Hz half-frames with overflow
+mute — closer to $4001/$4005 than simple semitone slides.
+---
+ scripts/verify-systems.mjs |  12 +++++
+ src/engine/sfx.ts          | 101 +++++++++++++++++++++++++++++++++----
+ 2 files changed, 103 insertions(+), 10 deletions(-)
+
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 25ff25b..6021436 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -1812,6 +1812,18 @@ mustInclude(
+   ],
+   "nes-2a03-triangle-linear-counter",
+ );
++mustInclude(
++  "src/engine/sfx.ts",
++  [
++    "nesSweepStep",
++    "nesPulseTimerFromHz",
++    "nesPulseHzFromTimer",
++    "NesSweep",
++    "NES_CPU_NTSC_HZ",
++    "0x7ff",
++  ],
++  "nes-2a03-hardware-sweep",
++);
+ mustInclude(
+   "scripts/build-battler-atlases.py",
+   [
+diff --git a/src/engine/sfx.ts b/src/engine/sfx.ts
+index 7b09edf..6ee4b99 100644
+--- a/src/engine/sfx.ts
++++ b/src/engine/sfx.ts
+@@ -156,11 +156,58 @@ export function nesNoiseHoldSamples(
+   return Math.max(1, Math.round((cycles * sampleRate) / 1_789_773));
+ }
+ 
++/** NTSC CPU clock used for pulse timer ↔ frequency conversion. */
++export const NES_CPU_NTSC_HZ = 1_789_773;
++
++/**
++ * Hardware pulse sweep unit ($4001/$4005):
++ * period = divider reload 0–7, shift = 0–7, negate = decrease pitch.
++ * pulse1 uses ones'-complement negate; pulse2 uses two's-complement.
++ */
++export type NesSweep = {
++  enabled?: boolean;
++  period?: number;
++  shift?: number;
++  negate?: boolean;
++  /** true = pulse channel 1 (ones' complement negate). */
++  pulse1?: boolean;
++};
++
++/** NES timer period from Hz: f = CPU / (16 × (t+1)). */
++export function nesPulseTimerFromHz(freq: number): number {
++  return Math.max(8, Math.round(NES_CPU_NTSC_HZ / (16 * Math.max(1, freq)) - 1));
++}
++
++/** Hz from NES pulse timer period. */
++export function nesPulseHzFromTimer(timer: number): number {
++  return NES_CPU_NTSC_HZ / (16 * (Math.max(0, timer) + 1));
++}
++
++/** One sweep-unit step on a raw timer period (mute if result overflows 0x7ff). */
++export function nesSweepStep(
++  timerPeriod: number,
++  shift: number,
++  negate: boolean,
++  pulse1 = true,
++): number | null {
++  const s = Math.max(0, Math.min(7, shift | 0));
++  const delta = timerPeriod >> s;
++  let next = negate
++    ? pulse1
++      ? timerPeriod - delta - 1
++      : timerPeriod - delta
++    : timerPeriod + delta;
++  if (next < 8 || next > 0x7ff) return null;
++  return next;
++}
++
+ type PulseOpts = {
+   /** NES envelope unit: stepped decay (default) or hold-then-cut. */
+   envelope?: "decay" | "sustain";
+-  /** Hardware-style pitch sweep in semitones over the note (negative = down). */
++  /** Convenience pitch slide in semitones (used when `sweep` unset). */
+   sweepSemis?: number;
++  /** Hardware sweep unit — stepped on frame-sequencer half-frames (~120 Hz). */
++  sweep?: NesSweep;
+   /** Index into NES_LENGTH_COUNTER (0–31); hard-cuts the note when length expires. */
+   lengthIndex?: number;
+ };
+@@ -230,14 +277,45 @@ function pulse(
+   // Length counter may truncate the sounding window before `dur` elapses.
+   const lenCut =
+     opts.lengthIndex != null ? nesLengthSeconds(opts.lengthIndex) : dur;
+-  const gate = Math.max(0.02, Math.min(dur, lenCut));
+-  const sweep = opts.sweepSemis ?? 0;
+-  if (sweep !== 0) {
+-    const target = freq * Math.pow(2, sweep / 12);
+-    osc.frequency.exponentialRampToValueAtTime(
+-      Math.max(1, target),
+-      t0 + Math.max(0.02, gate * 0.6),
+-    );
++  let gate = Math.max(0.02, Math.min(dur, lenCut));
++  const hw = opts.sweep;
++  if (hw?.enabled !== false && (hw?.shift || hw?.period)) {
++    // Clock sweep on half-frames (~120 Hz) like the APU sweep unit
++    const half = 1 / 120;
++    const divReload = Math.max(0, Math.min(7, hw.period ?? 0));
++    let timer = nesPulseTimerFromHz(freq);
++    let div = divReload;
++    let t = t0;
++    while (t - t0 < gate) {
++      t += half;
++      if (div <= 0) {
++        const next = nesSweepStep(
++          timer,
++          hw.shift ?? 0,
++          !!hw.negate,
++          hw.pulse1 !== false,
++        );
++        if (next == null) {
++          // Sweep overflow mutes channel (hardware behavior)
++          gate = Math.max(0.02, t - t0);
++          break;
++        }
++        timer = next;
++        osc.frequency.setValueAtTime(nesPulseHzFromTimer(timer), t);
++        div = divReload;
++      } else {
++        div -= 1;
++      }
++    }
++  } else {
++    const sweep = opts.sweepSemis ?? 0;
++    if (sweep !== 0) {
++      const target = freq * Math.pow(2, sweep / 12);
++      osc.frequency.exponentialRampToValueAtTime(
++        Math.max(1, target),
++        t0 + Math.max(0.02, gate * 0.6),
++      );
++    }
+   }
+   const env = opts.envelope ?? "decay";
+   if (env === "sustain") {
+@@ -544,7 +622,10 @@ function tickBgm() {
+       bgmKind === "battle"
+         ? {
+             envelope: "decay",
+-            sweepSemis: bgmStep % 8 === 0 ? -2 : 0,
++            sweep:
++              bgmStep % 8 === 0
++                ? { enabled: true, period: 2, shift: 3, negate: true, pulse1: true }
++                : undefined,
+             lengthIndex: leadLen,
+           }
+         : bgmKind === "ending"
+-- 
+2.43.0
+
