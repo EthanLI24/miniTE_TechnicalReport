@@ -1,0 +1,123 @@
+From ba2d2efaad7f1e80cdfda8b737bc7e61d081c97e Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 19:41:31 +0000
+Subject: [PATCH] World landmarks tertiary roof/flag pip densify
+
+Hand-place neighbor-above roof pip on overworld icons; full ROM
+landmark OAM tables still WEAK.
+---
+ public/art/world-landmarks.png   | Bin 1390 -> 1541 bytes
+ scripts/build-world-landmarks.py |   8 +++++++-
+ scripts/verify-systems.mjs       |   9 +++++++++
+ 3 files changed, 16 insertions(+), 1 deletion(-)
+
+diff --git a/public/art/world-landmarks.png b/public/art/world-landmarks.png
+index 9a1b65ef7653ab7ada7693361fd0e9f79b59dccd..01cbc184cd6e089e89e136c9086495c2a967412b 100644
+GIT binary patch
+delta 1523
+zcmV<P1q}M`3WW@iB!A3FL_t(|oXuOkPU}b%{(>m8T5U^v%li_mtD6=<`~cf+3KS_4
+z&w+%5wxHwz98g*!-XbOKwyPDX$rk2|znsjB$38afC!yG$nKNh3-<&x%BLF)9xIf1p
+z-xk2nAHe$M@K^iHR@MD%Ro!<Te?0--u66)`U;Y{asP1{)7k@a1B6kku$MPC_HU$4e
+zVLPvWyXx=T0(iZx?$<BXwYJ-SY-3;QU*+|1R-z~h?A~jgeYHGO_T%CI>AO#UA^+1c
+zK&3mv_B&m_)ScM)dRtvn`LDN!%mLLs0IV0j@o&HHuzXxr*B?S&J}&WgwZrISv=?H^
+z;c_uLsr!>|%739bzw%*u4LxhizutFUTM8-qUi|~L!Kp#&^VzDl6Si|c^5Y4bL(7jy
+z*^h^RkNh+cXuz1QfP2IP34_S!{v11v6m};74i&G@+2$Gl?>}WwDAUVn&;fzkF+)xj
+zf*o(4$LQ-X0F-5zR}cShS9JiKUQQ3L`!M1r`Zv!${eQ7dvj%I()-W~b?A|N>R9?%+
+z<<Smmp~15c`FZTe!~e~5b>CHf)~RiO;5Z0yzSmpel!VqVb*e`qz;Sf35yv}zwkm=G
+zvcl8o8^h>i6m?P>Mrv#miXzNw2yOTe(M=goTQt%4=<j+`8L<YBkiqGAosW8<d}4ai
+z=hMq6wtsVAe3!SrTy(J?FaKWo0d){&pV;wS>8}?bM*uchMU$|m4(rA7ZqUd0uAmTg
+z7buD%sKhqT`&rn|0bDir8@dMJ)!+4`N;f%%G{$!TK6W_LQA7Xv11QTw-KhR@oGAx6
+z^7Gh_mw%7^s2g6ZlZRk~$f-WCsRnSE5;EP_!haCpAJ1sbC~Bj(rs1J>po*#l6{3nP
+z%W|(AtIQ_)+HQIE^1pms9*hsw8ay?K<yo4(SO4Ql)yAES*L<$Kn573Gs*@B{*IxNC
+z5OlR4FaJbW`2lr}Ms*0(8PaTCkJDPt{s_RR6PmzQCpn2u<{AIzQyqO(NffAU<Fk+u
+zEq_AMJftXl#?uJRw9pz*sDD@fwNGr<u<2>2U(=2gqwmq*we-E79M3(ztNM&5hkdcB
+z+E_97pfCAZ<k(MJ=TD)F{P6tY@DeEK_?E_Yeq0zF-JfG;&v;slV6ng!8i-JVqRseJ
+zVJ#Gi2^L*=1c;&OY|q^}rsy_>KZ_jxV}I>MQS8^2Q=hPCDqfQQ&9hH`*4WzO;jG;A
+zL#R{5if^2IJNL=YYd@U3EB{}O(fAIH)sly^@}R;>SOeE|h`-)NK7Buarf(iXVEe^p
+zSo%Qo98L6dc<f3)hqgM<5c&&29WGU?;My)W)wNevsW}vF<d;LcZ~kKetIJ!XlYgcT
+z>ijnCF3U1`PV(%Y#Kq?D%mN%cXQ;i6u)EODMGpU7c-B9({w%m7^Us1#!w+PD`fRN2
+zeZp%$ilO<p^3%UmCKE$r08r=8IX9(>ZCyc!vG1j=Luq>(L3g3Azh3%Yc-OBOLVtv&
+z<Gc6WQF=_C)nR~oU9omA`jX$!{C|h!r*iBP1R4W?I)9tOTc10KjmE05kQ23u;IZ*d
+z^!2w1DgM3iuHRy)44~;Ot|@Yk{QJrT`jX$!{O8t!+6Dnv22d15v?|)?4x;H)?5i}}
+zo-5#{UAd24JH@{j-t~Wm{s{Xfg!V-FsGNw{`uaLgd*#QzpTU1fekw=yX@B#bL}L-q
+z)&QD_4^>EFgr#C^g<8=@xcVuqB1K=@bLWcj?=|EQ|7~cp3Qr8BKi!pdCnIg^a5?f1
+zy*6tLul$Ii`H#s@q0axu-+941nE`C)l|guG0Q`?L4{RmXrqO(^PL_kF@7;60htENb
+ze=of2w-`!)0D|XNAY36&$!z~(^Z%0HXYn69|MO43Kgp&U%K)s>+nxtwjP&(dNq1Dw
+zYZj($s;JOgfLObyTHHq(>s`Oi0EoWzr)OBTrC)z5I?2DUS8HEoKW*oX$xorL<#RKD
+Z{{VZQ#X4i2Cd2>$002ovPDHLkV1nXeBeDPh
+
+delta 1371
+zcmV-h1*H0g4DJe$B!4wYL_t(|oZVYJZrnH+eKT+wW3g@8l)l8m>$HoBb%2yEi~$Vn
+zIRXR-Ql!iQq%qva$StN!n+teqYYXj@p1vU^ilpR89w3Y)QlCCPet)FwRsCGotMv*1
+z@ahv5!_#ez)p|ASJD+ZARJ#gAQ7k&PDL8EV*I)htZXS-W^?$x=EKj#J04z3M&R_l9
+z{8BH=`PbJa0H7#}-t&CUrRV)c|N82(`L*1*5X+x$j4^yp(La?xdrp*P^W6KNg>xL7
+zzcW5?st)qI<MDg{n#KY&2BV+>9k%`XqVvBbR3B@sMNy!BZgixfGI*SS?i((h=f}tH
+z-sAU%mz#%UzJDxY_{)h{{bTv7c2zGBu&pSHHVC+65^J8=O!O<_>9+12O2lD{_V^V*
+zW7X`%bD$dso&Wsv>d2Xvgz~C}r=ZdLaDUM`Ff-+wyT+Nu9N!|8KSiqjr05^ZpLJ{>
+z$3B_AO$DG?u-a9)es_J;ha{ZRl0Y*Bp=B%JK4&I7$A8N?y`n5jT)(?+OU<$@8{-ta
+zvt?_wtJ=2vi_TGgd~C)@=K;EVF1{?L@TVm)5o15G`v3h`Cp(6}wx6R9$7N-z?m-oR
+zlEdg|+ijmEq3d5xo|4cb6lf#*DS(-Y2k-g%TH_{$=3t5WQ->kf^>f|++A>u^=h1On
+z4&K~#_kV{D*Rv|q#b2uZr07q?@@GqZtpGGIs7%%Uj6$`1Bq6%VL!pe?He%|%YFG6(
+zi2yj|=YYObp`_WhkgptiX>hFw^f!!L8(9iQd5gmqi_YI_y>ezGW-4Fy*YN}0TAA7M
+z<^g!TJLbss{8avO+E1$fG5oPV+ihjwlBqc3;D5(TAPUkx7Os1t@>5{tx#a7_`O2YF
+zfvbeIZPt)AJGrpb{P_%x@Hs!hQdwcI$1s(@oc5Ede++*b1g6S7V+R}MT&3EWa#m4&
+zE<}D#RJ*Dr%Qtza0A`J=OMhkn+}X<&yoSa#=lqdxg=Wy9cW?Fp-U9dkUu(uBt}gpo
+z)qnN%BnN-Q6#L1ce+qxDB?`}dGTZA{pD^l)Utf0{6!yh@p;aVThPB^Rfrdn`sa#<D
+zW<RfdVEi3p@<Vitl^-Jeu$_1QT+nJ_=*tDiw%Ir5say@cLotQF5ZSr)_btI<z5=bs
+zI;iv8vZyS}US_bylVh#D+4px+fn(=%wSP|`J4SveLiA5X%J}D=KMU?H@UWoMaAOSs
+zK72cF&xus~QOvEs<xh{8y|vK*pw2(Eb|b72<p3Rqzdnc3_9;Zi$k*Rg`Kd@9zhaL0
+zBWS!pQ<~cHlsc=!0NuEJ?WxGc-`x7U_){KZg1~41Q0EWXxSJz`*l4U1=5nGb5r5qG
+z{Fr?G9mA0RsYo5a#atDD8m|jlB8Tvws}jh?-`x6-@kdMz0!bA>Q4~j6VvY==<&-7V
+zmsLXv9?Qx(vi6YvsYo6F67xrB#^*P8pyNk*B7Eb^wVqDpkA0WW-^HKu$UY&JIx)Hl
+zX!iidgwM5+#0aZ@Yt0C2GwBp^KYx64XW}9G+8+8YpZ=+a?9zXVO#ZV8G1vTQR?<vH
+z+1BAg`2Y89x?ZXL5p(PB<4>W^|NduK@E)uH4%@~cQuhFI{MDV^NwsA(@2iuAz(#0$
+zf2=(eKK)aXI)00}<_~~#{R+5u$cOmf>`#lorS$i$|9S9}<s_ND3cybK)KvALPmx@o
+zl{BNKd}d+UrW57*3gBx`*)7gd#-@(nRsclq`O`J5+R`6?7E%1?`n2{^_A~XJKK>N?
+dSw6G^_z$E6&@aWoQ#Swr002ovPDHLkV1hDD+w1@U
+
+diff --git a/scripts/build-world-landmarks.py b/scripts/build-world-landmarks.py
+index 7413ce0..a688226 100644
+--- a/scripts/build-world-landmarks.py
++++ b/scripts/build-world-landmarks.py
+@@ -40,11 +40,17 @@ def main() -> None:
+             # Soft-paste lower half of neighbor for ground shadow / depth
+             region = below.crop((0, CELL // 2, CELL, CELL))
+             composed.paste(region, (0, CELL // 2), region)
++            # Dense tertiary roof/flag pip from neighbor row above
++            # (hand-placed; full ROM landmark OAM still WEAK)
++            above_y = max(0, gy - 1)
++            above = im.crop((sx, above_y * CELL, sx + CELL, (above_y + 1) * CELL))
++            roof = above.crop((0, 0, CELL, CELL // 2))
++            composed.paste(roof, (0, 0), roof)
+             atlas.paste(composed, (dest_x + t * CELL, 0))
+     atlas.save(OUT)
+     print(
+         f"wrote {OUT.relative_to(ROOT)} ({atlas.size[0]}x{atlas.size[1]}) "
+-        "dense-overlay=True"
++        "dense-overlay=True tertiary-pip=True"
+     )
+ 
+ 
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 0727f36..5ebc555 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -2320,6 +2320,15 @@ mustInclude(
+   ["dense-overlay=True", "neighbor row below"],
+   "world-landmarks-dense",
+ );
++mustInclude(
++  "scripts/build-world-landmarks.py",
++  [
++    "tertiary-pip=True",
++    "Dense tertiary roof/flag pip",
++    "full ROM landmark OAM still WEAK",
++  ],
++  "world-landmarks-tertiary-pip",
++);
+ mustInclude(
+   "src/components/BattleView.css",
+   [
+-- 
+2.43.0
+
