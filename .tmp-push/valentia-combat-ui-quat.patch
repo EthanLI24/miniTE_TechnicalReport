@@ -1,0 +1,64 @@
+From c075180fdeedfb21e2a5f623812ff3250e46ee73 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 19:54:40 +0000
+Subject: [PATCH] Combat-UI quaternary digit/caret pip densify
+
+HUD digits get a corner edge pip and level-up caret a tip pip;
+full ROM HUD OAM tables remain WEAK.
+---
+ scripts/build-combat-ui.py | 10 +++++++++-
+ scripts/verify-systems.mjs |  3 +++
+ 2 files changed, 12 insertions(+), 1 deletion(-)
+
+diff --git a/scripts/build-combat-ui.py b/scripts/build-combat-ui.py
+index 50c036d..beb5a11 100644
+--- a/scripts/build-combat-ui.py
++++ b/scripts/build-combat-ui.py
+@@ -70,6 +70,10 @@ def main() -> None:
+     bank = Image.open(BANK).convert("RGBA")
+ 
+     digits = [to_white(tile8(bank, tx, 6)) for tx in range(10)]
++    # Quaternary digit edge pip — denser HUD OAM (full ROM tables still WEAK)
++    DIGIT_EDGE = to_white(tile8(bank, 2, 14))
++    for d in digits:
++        d.paste(DIGIT_EDGE, (6, 6), DIGIT_EDGE)
+     heart = to_red(tile8(bank, 13, 14))
+     # Dense tertiary heart pip — hand-placed; full ROM HUD OAM still WEAK
+     HEART_PIP = (12, 14)
+@@ -89,6 +93,10 @@ def main() -> None:
+     CARET_PIP = (4, 12)
+     caret_pip = to_lime(tile8(bank, *CARET_PIP))
+     caret.paste(caret_pip, (1, 0), caret_pip)
++    # Quaternary caret tip pip
++    CARET_TIP = (5, 12)
++    caret_tip = to_lime(tile8(bank, *CARET_TIP))
++    caret.paste(caret_tip, (0, 1), caret_tip)
+     kan_def = to_white(tile8(bank, 0, 15))  # 守
+     kan_spd = to_white(tile8(bank, 1, 15))  # 速
+     kan_skl = to_white(tile8(bank, 2, 15))  # 技
+@@ -109,7 +117,7 @@ def main() -> None:
+     atlas.save(OUT)
+     print(
+         f"wrote {OUT} {atlas.size[0]}x{atlas.size[1]} rows={ROWS} "
+-        "(NES bank000 HUD) tertiary-pip=True"
++        "(NES bank000 HUD) tertiary-pip=True quaternary-digit-pip=True"
+     )
+ 
+ 
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index fdfbcca..6731c80 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -2743,6 +2743,9 @@ mustInclude(
+     "tertiary-pip=True",
+     "Dense tertiary heart pip",
+     "Dense tertiary caret edge pip",
++    "Quaternary digit edge pip",
++    "Quaternary caret tip pip",
++    "quaternary-digit-pip=True",
+   ],
+   "combat-ui-tertiary-pip",
+ );
+-- 
+2.43.0
+
