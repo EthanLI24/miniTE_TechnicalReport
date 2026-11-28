@@ -1,4 +1,69 @@
-/** Class chrome + SVG silhouettes (procedural until ripped NES CHR is wired). */
+/** Class chrome + NES CHR atlas (bank012 map units) with SVG silhouette fallback. */
+
+/**
+ * Index into /art/unit-atlas-{player|enemy}.png (16×16 cells, left→right).
+ * Matches fe2 bank012 map-unit metas (verified against CHR dump).
+ * Slot 31 is a terrain scrap — never referenced.
+ */
+export const ATLAS_INDEX: Record<string, number> = {
+  // Row 0
+  fighter: 0,
+  hero: 0,
+  lord: 0,
+  soldier: 1,
+  cavalier: 2,
+  paladin: 3,
+  gold_knight: 4,
+  archer: 5,
+  sniper: 6,
+  bow_knight: 7,
+  skogul: 7,
+  // Row 1
+  mercenary: 8,
+  myrmidon: 9,
+  dread_fighter: 10,
+  mage: 11,
+  mage_m: 11,
+  mage_f: 11,
+  sage: 12,
+  villager: 13,
+  knight: 14,
+  baron: 15,
+  // Row 2
+  priestess: 16,
+  princess: 16,
+  cleric: 17,
+  saint: 18,
+  pegasus_knight: 19,
+  falcon_knight: 20,
+  witch: 21,
+  arcanist: 21,
+  revenant: 22,
+  bonewalker: 23,
+  // Row 3
+  gargoyle: 24,
+  deathgoyle: 24,
+  cantor: 12,
+  brigand: 26,
+  necrodragon: 27,
+  mogall: 28,
+  boss: 29,
+  duma: 29,
+  beast: 30,
+  /** archetype aliases */
+  sword: 8,
+  lance: 1,
+  axe: 26,
+  bow: 5,
+  cavalry: 2,
+  pegasus: 19,
+  armor: 14,
+};
+
+export const ATLAS_CELL = 16;
+export const ATLAS_COUNT = 32;
+/** Vertical walk/idle frames in unit-atlas (bank012 + bank013). */
+export const ATLAS_FRAMES = 2;
 
 export const CLASS_HUE: Record<string, string> = {
   villager: "#8b7355",
@@ -18,6 +83,7 @@ export const CLASS_HUE: Record<string, string> = {
   archer: "#5c8a4a",
   sniper: "#3f6b32",
   bow_knight: "#6b9e4a",
+  skogul: "#7eb85a",
   mage_m: "#6b5b95",
   mage_f: "#9b6b9b",
   mage: "#6b5b95",
@@ -28,8 +94,14 @@ export const CLASS_HUE: Record<string, string> = {
   princess: "#e8b4d4",
   witch: "#9b3a6b",
   cantor: "#5a3a7a",
+  arcanist: "#4a2a6a",
+  brigand: "#8a4a2a",
+  revenant: "#5a6a4a",
+  bonewalker: "#c8b89a",
   gargoyle: "#6a6a5a",
+  deathgoyle: "#4a4a3a",
   necrodragon: "#3a4a3a",
+  mogall: "#5a3060",
   duma: "#5a2028",
 };
 
@@ -65,6 +137,7 @@ const ARCHETYPE: Record<string, SpriteArchetype> = {
   archer: "bow",
   sniper: "bow",
   bow_knight: "bow",
+  skogul: "bow",
   mage_m: "mage",
   mage_f: "mage",
   mage: "mage",
@@ -75,8 +148,14 @@ const ARCHETYPE: Record<string, SpriteArchetype> = {
   princess: "cleric",
   witch: "mage",
   cantor: "mage",
+  arcanist: "mage",
+  brigand: "axe",
+  revenant: "beast",
+  bonewalker: "sword",
   gargoyle: "beast",
+  deathgoyle: "beast",
   necrodragon: "beast",
+  mogall: "beast",
   duma: "boss",
 };
 
@@ -90,6 +169,12 @@ export function unitMonogram(name: string): string {
 
 export function classArchetype(classId: string): SpriteArchetype {
   return ARCHETYPE[classId] ?? "sword";
+}
+
+export function atlasIndexForClass(classId: string): number {
+  if (classId in ATLAS_INDEX) return ATLAS_INDEX[classId]!;
+  const arch = classArchetype(classId);
+  return ATLAS_INDEX[arch] ?? 0;
 }
 
 /** Tiny inline SVG paths per archetype (16×16 viewBox). */

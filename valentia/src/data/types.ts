@@ -7,7 +7,11 @@ export type TileKind =
   | "water"
   | "sand"
   | "castle"
-  | "shrine";
+  | "shrine"
+  /** Gaiden bog/swamp — damages units each phase. */
+  | "swamp"
+  /** Indoor warp pad (Duma temple etc.). */
+  | "warp";
 
 export type Team = "player" | "enemy";
 
@@ -94,6 +98,11 @@ export interface MapDef {
   fog?: boolean;
   /** Chebyshev sight radius when fog is on (default 3). */
   sightRange?: number;
+  /**
+   * Gaiden warp pads: map from tile key "x,y" to destination "x,y".
+   * Waiting on a pad teleports the unit if the landing tile is free.
+   */
+  warps?: Record<string, string>;
 }
 
 export interface ChapterDef {
@@ -138,16 +147,37 @@ export interface CampaignProgress {
   version: 1;
   /** Cleared battle/hub node ids */
   cleared: string[];
-  /** Current selectable / last position node */
+  /** Current selectable / last position node (active army). */
   locationId: string;
+  /** Alm army last hub/battle node (Gaiden dual overworld). */
+  locationIdAlm?: string;
+  /** Celica army last hub/battle node (Gaiden dual overworld). */
+  locationIdCelica?: string;
   /** Active route focus for UI (both routes still advance independently) */
   focusRoute: "alm" | "celica";
+  /**
+   * Free-roam overworld party position in map percent coords (active army).
+   * Prefer mapXAlm/mapYAlm and mapXCelica/mapYCelica for dual-army roam.
+   */
+  mapX?: number;
+  mapY?: number;
+  mapXAlm?: number;
+  mapYAlm?: number;
+  mapXCelica?: number;
+  mapYCelica?: number;
   /** Party character ids recruited so far */
   roster: string[];
   /** Persistent grown stats / class for roster members */
   units: Record<string, RosterUnitState>;
-  /** Party gold for shops */
-  gold: number;
+  /**
+   * Legacy single purse (migrated into goldAlm/goldCelica on load).
+   * Prefer route purses — Gaiden keeps Alm/Celica gold separate until merge.
+   */
+  gold?: number;
+  /** Alm army gold (Gaiden dual purse). */
+  goldAlm: number;
+  /** Celica army gold (Gaiden dual purse). */
+  goldCelica: number;
   /** Equipped weapon id per character */
   equipment: Record<string, string>;
   /** Owned weapon ids per character (inventory bag) */
@@ -156,6 +186,27 @@ export interface CampaignProgress {
   fallen: string[];
   /** Equipped accessory id per character (Angel Ring, etc.) */
   accessories: Record<string, string>;
+  /**
+   * Cleared dungeon room ids per dungeon (campaign node id).
+   * Treasure/spring rooms stay claimed across visits.
+   */
+  dungeonRooms?: Record<string, string[]>;
+  /** Last room visited per dungeon (resume position). */
+  dungeonRoomAt?: Record<string, string>;
+  /**
+   * Gaiden overworld turn clock — advances on Rest / entering a location.
+   * Marauding bands spawn from uncleared forts on this cadence.
+   */
+  worldTurn?: number;
+  /** Active marauding enemy bands on the overworld. */
+  marauders?: {
+    id: string;
+    x: number;
+    y: number;
+    chapterId: string;
+    sourceId: string;
+    label: string;
+  }[];
 }
 
 export interface BattleUnit {
@@ -196,6 +247,8 @@ export type UiMode =
       attackCells: string[];
       healCells: string[];
       talkCells: string[];
+      /** Empty tiles for Rewarp accessory (consumes on use). */
+      warpCells?: string[];
     }
   | {
       kind: "moved";
@@ -203,8 +256,29 @@ export type UiMode =
       attackCells: string[];
       healCells: string[];
       talkCells: string[];
+      /** Adjacent allied units eligible for free trade. */
+      tradeCells: string[];
       fromX: number;
       fromY: number;
+    }
+  | {
+      /** Mid-battle adjacent trade (Gaiden free trade). */
+      kind: "trade";
+      unitId: string;
+      partnerId: string;
+      attackCells: string[];
+      healCells: string[];
+      talkCells: string[];
+      tradeCells: string[];
+      fromX: number;
+      fromY: number;
+    }
+  | {
+      /** Gaiden Warp: pick landing tile for an adjacent ally. */
+      kind: "allyWarp";
+      unitId: string;
+      allyId: string;
+      landCells: string[];
     }
   | { kind: "animating" };
 

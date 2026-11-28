@@ -14,6 +14,16 @@ export const CLASSES: Record<string, ClassDef> = {
     lck: 5,
     def: 3,
     res: 1,
+    // Gaiden: villagers pick a career at Mila's statue / shrine
+    promoteOptions: [
+      "soldier",
+      "cavalier",
+      "mercenary",
+      "archer",
+      "mage_m",
+      "mage_f",
+      "fighter",
+    ],
     promotesTo: "fighter",
   },
   fighter: {
@@ -192,12 +202,14 @@ export const CLASSES: Record<string, ClassDef> = {
     lck: 7,
     def: 10,
     res: 6,
+    // Gaiden: Dread Fighter may reclass back to Villager
+    promotesTo: "villager",
   },
   archer: {
     id: "archer",
     name: "弓箭手",
     move: 4,
-    attackRange: [2, 2],
+    attackRange: [1, 3],
     maxHp: 20,
     atk: 8,
     skl: 7,
@@ -211,7 +223,7 @@ export const CLASSES: Record<string, ClassDef> = {
     id: "sniper",
     name: "狙击手",
     move: 5,
-    attackRange: [2, 3],
+    attackRange: [1, 5],
     maxHp: 28,
     atk: 13,
     skl: 14,
@@ -225,7 +237,7 @@ export const CLASSES: Record<string, ClassDef> = {
     id: "bow_knight",
     name: "弓骑士",
     move: 8,
-    attackRange: [2, 2],
+    attackRange: [1, 5],
     maxHp: 34,
     atk: 14,
     skl: 12,
@@ -233,6 +245,24 @@ export const CLASSES: Record<string, ClassDef> = {
     lck: 5,
     def: 9,
     res: 3,
+    // NES Gaiden terminal class — no further promote (Skogul is Echoes DLC).
+  },
+  /**
+   * Echoes remake DLC overclass — kept in catalog for remake comparison only.
+   * Not reachable via NES Gaiden promotion paths.
+   */
+  skogul: {
+    id: "skogul",
+    name: "天马弓骑",
+    move: 9,
+    attackRange: [1, 5],
+    maxHp: 40,
+    atk: 18,
+    skl: 16,
+    spd: 14,
+    lck: 6,
+    def: 11,
+    res: 5,
   },
   mage_m: {
     id: "mage_m",
@@ -352,6 +382,152 @@ export const CLASSES: Record<string, ClassDef> = {
     res: 10,
     magical: true,
   },
+  /** Enemy / monster classes from Gaiden */
+  brigand: {
+    id: "brigand",
+    name: "山贼",
+    move: 4,
+    attackRange: [1, 1],
+    maxHp: 26,
+    atk: 9,
+    skl: 2,
+    spd: 4,
+    lck: 0,
+    def: 3,
+    res: 0,
+  },
+  revenant: {
+    id: "revenant",
+    name: "尸兵",
+    move: 4,
+    attackRange: [1, 1],
+    maxHp: 28,
+    atk: 8,
+    skl: 1,
+    spd: 2,
+    lck: 0,
+    def: 4,
+    res: 0,
+    magTaken: 1.2,
+  },
+  bonewalker: {
+    id: "bonewalker",
+    name: "骨兵",
+    move: 4,
+    attackRange: [1, 1],
+    maxHp: 30,
+    atk: 11,
+    skl: 6,
+    spd: 6,
+    lck: 0,
+    def: 6,
+    res: 1,
+  },
+  witch: {
+    id: "witch",
+    name: "魔女",
+    move: 5,
+    attackRange: [1, 2],
+    maxHp: 24,
+    atk: 12,
+    skl: 8,
+    spd: 10,
+    lck: 4,
+    def: 4,
+    res: 8,
+    magical: true,
+  },
+  cantor: {
+    id: "cantor",
+    name: "巫师",
+    move: 4,
+    attackRange: [1, 2],
+    maxHp: 30,
+    atk: 14,
+    skl: 10,
+    spd: 8,
+    lck: 3,
+    def: 6,
+    res: 10,
+    magical: true,
+  },
+  gargoyle: {
+    id: "gargoyle",
+    name: "石像鬼",
+    move: 7,
+    attackRange: [1, 1],
+    maxHp: 28,
+    atk: 12,
+    skl: 8,
+    spd: 12,
+    lck: 0,
+    def: 8,
+    res: 4,
+    // Soft vs magic, tougher vs blades
+    magTaken: 1.25,
+  },
+  necrodragon: {
+    id: "necrodragon",
+    name: "死灵龙",
+    move: 6,
+    attackRange: [1, 1],
+    maxHp: 40,
+    atk: 18,
+    skl: 8,
+    spd: 6,
+    lck: 0,
+    def: 14,
+    res: 6,
+    // Gaiden terrors shrug off most magic; Falchion effectiveVs still applies
+    magTaken: 0.5,
+    physTaken: 0.85,
+  },
+  mogall: {
+    id: "mogall",
+    name: "魔球",
+    move: 5,
+    attackRange: [1, 2],
+    maxHp: 22,
+    atk: 10,
+    skl: 6,
+    spd: 8,
+    lck: 0,
+    def: 4,
+    res: 8,
+    magical: true,
+    // Floating horror: physical weapons glance off
+    physTaken: 0.5,
+    magTaken: 1.1,
+  },
+  deathgoyle: {
+    id: "deathgoyle",
+    name: "死石像鬼",
+    move: 8,
+    attackRange: [1, 1],
+    maxHp: 34,
+    atk: 15,
+    skl: 10,
+    spd: 14,
+    lck: 0,
+    def: 10,
+    res: 5,
+    magTaken: 0.65,
+  },
+  /** Echoes remake Duma Faithful caster (catalog parity with remake). */
+  arcanist: {
+    id: "arcanist",
+    name: "秘术师",
+    move: 4,
+    attackRange: [1, 2],
+    maxHp: 32,
+    atk: 15,
+    skl: 11,
+    spd: 9,
+    lck: 2,
+    def: 7,
+    res: 12,
+    magical: true,
+  },
 };
 
 /** Movement cost; 99 = impassable */
@@ -365,11 +541,14 @@ export const TILE_MOVE_COST: Record<TileKind, number> = {
   sand: 2,
   castle: 1,
   shrine: 1,
+  swamp: 2,
+  warp: 1,
 };
 
 export const TILE_AVOID: Record<TileKind, number> = {
   plains: 0,
-  forest: 20,
+  /** NES Gaiden forest evade bonus */
+  forest: 40,
   mountain: 30,
   fort: 20,
   village: 10,
@@ -377,6 +556,8 @@ export const TILE_AVOID: Record<TileKind, number> = {
   sand: 0,
   castle: 10,
   shrine: 15,
+  swamp: 0,
+  warp: 5,
 };
 
 export const TILE_DEF_BONUS: Record<TileKind, number> = {
@@ -389,4 +570,67 @@ export const TILE_DEF_BONUS: Record<TileKind, number> = {
   sand: 0,
   castle: 2,
   shrine: 1,
+  swamp: 0,
+  warp: 0,
+};
+
+/** Gaiden-style movement categories for terrain costs. */
+export type MoveGroup =
+  | "infantry"
+  | "armor"
+  | "cavalry"
+  | "flier"
+  | "mage"
+  | "pirate"
+  | "monster";
+
+export const CLASS_MOVE_GROUP: Record<string, MoveGroup> = {
+  villager: "infantry",
+  fighter: "infantry",
+  hero: "infantry",
+  mercenary: "infantry",
+  myrmidon: "infantry",
+  dread_fighter: "infantry",
+  soldier: "infantry",
+  archer: "infantry",
+  sniper: "infantry",
+  cleric: "infantry",
+  saint: "infantry",
+  priestess: "infantry",
+  princess: "infantry",
+  knight: "armor",
+  baron: "armor",
+  cavalier: "cavalry",
+  paladin: "cavalry",
+  gold_knight: "cavalry",
+  bow_knight: "cavalry",
+  skogul: "cavalry",
+  pegasus_knight: "flier",
+  falcon_knight: "flier",
+  mage_m: "mage",
+  mage_f: "mage",
+  mage: "mage",
+  sage: "mage",
+  arcanist: "mage",
+  witch: "mage",
+  cantor: "mage",
+  brigand: "pirate",
+  revenant: "monster",
+  bonewalker: "monster",
+  gargoyle: "flier",
+  deathgoyle: "flier",
+  necrodragon: "flier",
+  mogall: "flier",
+  duma: "monster",
+};
+
+/** Per-group overrides on top of TILE_MOVE_COST (99 = blocked). */
+export const GROUP_TILE_COST: Record<MoveGroup, Partial<Record<TileKind, number>>> = {
+  infantry: {},
+  armor: { forest: 3, mountain: 99, swamp: 3, sand: 2 },
+  cavalry: { forest: 3, mountain: 99, swamp: 4, sand: 3 },
+  flier: {},
+  mage: { sand: 1, forest: 2, swamp: 2 },
+  pirate: { water: 2, swamp: 1 },
+  monster: { swamp: 1 },
 };

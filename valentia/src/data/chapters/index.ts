@@ -6,6 +6,7 @@ import {
   enemy,
   makeChapter,
   makeMap,
+  autoPairWarps,
   mapWantsFog,
   TEMPLATES,
   unitFromCharacter,
@@ -20,7 +21,8 @@ function almParty(spots: [number, number][]) {
 }
 
 function celicaParty(spots: [number, number][]) {
-  const ids = ["celica", "mae", "boey", "genny", "saber"] as const;
+  // Gaiden: Saber is hired at Novis Port (hub), not a free fifth starter.
+  const ids = ["celica", "mae", "boey", "genny"] as const;
   return ids.map((id, i) => {
     const [x, y] = spots[i] ?? spots[spots.length - 1]!;
     return unitFromCharacter(id, "player", x, y);
@@ -90,7 +92,9 @@ const ch = (
       ? {
           objectiveKind: "seize" as const,
           seizeKey: `${fortIdx % rows[0]!.length},${Math.floor(fortIdx / rows[0]!.length)}`,
-          objective: id.includes("mila") ? "进入神殿深处" : "占领据点",
+          objective: id.includes("mila")
+            ? "君主进入神殿深处并占领"
+            : "君主登上王座并占领",
         }
       : hasBoss
         ? { objectiveKind: "boss" as const, objective: "击败首领" }
@@ -104,6 +108,8 @@ const ch = (
   if (fog) {
     map = { ...map, tiles: dungeonizeTiles(map.tiles) };
   }
+  // Pair any warp-pad tiles into a cyclic teleport graph (Duma temple etc.).
+  map = autoPairWarps(map);
   return makeChapter({
     id,
     title,
@@ -117,6 +123,190 @@ const ch = (
 /** All campaign battles. ch1 keeps the hand-authored Ram Woods layout. */
 export const CHAPTERS: Record<string, ChapterDef> = {
   ch1: { ...CHAPTER_1, route: "alm" },
+
+  "alm-thieves-shrine": ch(
+    "alm-thieves-shrine",
+    "第一章",
+    "盗贼神殿",
+    "alm",
+    "shrine",
+    "盗贼神殿",
+    [
+      ...almParty([
+        [2, 7],
+        [3, 7],
+        [4, 7],
+        [1, 6],
+        [5, 6],
+      ]),
+      // Silque is held in the shrine — Talk (Alm) to recruit (Gaiden).
+      unitFromCharacter("silque", "enemy", 7, 1),
+      ...foes([
+        ["e1", "山贼", "brigand", 6, 2],
+        ["e2", "山贼", "brigand", 8, 3],
+        ["e3", "弓贼", "archer", 10, 2],
+        ["boss", "盗贼头目", "mercenary", 7, 3],
+      ]),
+    ],
+  ),
+
+  "alm-ram-valley": ch(
+    "alm-ram-valley",
+    "第一章",
+    "拉姆谷地",
+    "alm",
+    "mountain",
+    "拉姆谷地",
+    [
+      ...almParty([
+        [2, 7],
+        [3, 7],
+        [4, 7],
+        [2, 6],
+        [5, 7],
+      ]),
+      ...foes([
+        ["e1", "索菲亚兵", "soldier", 6, 2],
+        ["e2", "枪兵", "soldier", 8, 3],
+        ["e3", "弓兵", "archer", 9, 2],
+        ["e4", "骑兵", "cavalier", 7, 4],
+        ["boss", "队长", "knight", 7, 3],
+      ]),
+    ],
+  ),
+
+  "alm-deliverance": ch(
+    "alm-deliverance",
+    "第一章",
+    "解放军隐匿处",
+    "alm",
+    "castle",
+    "解放军隐匿处",
+    [
+      ...almParty([
+        [2, 7],
+        [3, 7],
+        [4, 7],
+        [1, 6],
+        [5, 6],
+      ]),
+      // Clive & Forsyth hold the hideout — Talk (Alm) to join Deliverance.
+      unitFromCharacter("clive", "enemy", 6, 3),
+      unitFromCharacter("forsyth", "enemy", 7, 3),
+      ...foes([
+        ["e1", "帝国兵", "soldier", 9, 2],
+        ["e2", "重装", "knight", 10, 3],
+        ["e3", "法师", "mage_m", 11, 2],
+        ["boss", "德塞亲信", "mercenary", 7, 3],
+      ]),
+    ],
+  ),
+
+  "celica-seabound": ch(
+    "celica-seabound",
+    "第二章",
+    "海上神殿",
+    "celica",
+    "coast",
+    "海上神殿",
+    [
+      ...celicaParty([
+        [2, 7],
+        [3, 7],
+        [4, 7],
+        [1, 6],
+        [5, 6],
+      ]),
+      // Atlas waits near the shrine — Talk to recruit (Gaiden mountain/coast join).
+      unitFromCharacter("atlas", "enemy", 5, 3),
+      ...foes([
+        ["e1", "海盗", "brigand", 8, 2],
+        ["e2", "海盗", "brigand", 10, 3],
+        ["e3", "弓手", "archer", 9, 2],
+        ["boss", "神殿守卫", "mercenary", 7, 3],
+      ]),
+    ],
+  ),
+
+  "celica-sylvan": ch(
+    "celica-sylvan",
+    "第三章",
+    "森之神殿",
+    "celica",
+    "shrine",
+    "森之神殿",
+    [
+      ...celicaParty([
+        [2, 7],
+        [3, 7],
+        [4, 7],
+        [2, 6],
+        [5, 7],
+      ]),
+      ...foes([
+        ["e1", "亡者", "revenant", 6, 2],
+        ["e2", "骨兵", "bonewalker", 8, 3],
+        ["e3", "魔女", "witch", 10, 2],
+        ["boss", "神殿祭司", "cantor", 7, 3],
+      ]),
+    ],
+  ),
+
+  "alm-swamps": ch(
+    "alm-swamps",
+    "第四章",
+    "杜马沼泽",
+    "alm",
+    "coast",
+    "杜马沼泽",
+    [
+      ...almParty([
+        [2, 7],
+        [3, 7],
+        [4, 7],
+        [1, 6],
+        [5, 6],
+      ]),
+      ...foes([
+        ["e1", "沼怪", "mogall", 8, 2],
+        ["e2", "亡者", "revenant", 9, 3],
+        ["e3", "石像鬼", "gargoyle", 10, 2],
+        ["boss", "沼泽领主", "baron", 7, 3],
+      ]),
+    ],
+  ),
+
+  "merge-border": ch(
+    "merge-border",
+    "终章",
+    "国境之战",
+    "shared",
+    "woods",
+    "国境战场",
+    [
+      ...almParty([
+        [1, 7],
+        [2, 7],
+        [3, 7],
+        [1, 6],
+        [2, 6],
+      ]),
+      ...celicaParty([
+        [11, 7],
+        [10, 7],
+        [9, 7],
+        [11, 6],
+        [10, 6],
+      ]),
+      ...foes([
+        ["e1", "帝国兵", "soldier", 6, 2],
+        ["e2", "重装", "knight", 7, 3],
+        ["e3", "法师", "mage_m", 8, 2],
+        ["e4", "石像鬼", "gargoyle", 5, 3],
+        ["boss", "国境队长", "gold_knight", 7, 4],
+      ]),
+    ],
+  ),
 
   "alm-south-zofia-1": ch(
     "alm-south-zofia-1",
@@ -157,7 +347,8 @@ export const CHAPTERS: Record<string, ChapterDef> = {
         [2, 6],
         [5, 7],
       ]),
-      unitFromCharacter("clair", "player", 6, 6),
+      // Clair flies in to aid Alm — Talk to recruit (Gaiden).
+      unitFromCharacter("clair", "enemy", 6, 3),
       ...foes([
         ["e1", "重装", "knight", 9, 2],
         ["e2", "法师", "mage_m", 11, 3],
@@ -183,8 +374,8 @@ export const CHAPTERS: Record<string, ChapterDef> = {
         [1, 7],
         [5, 7],
       ]),
-      unitFromCharacter("clive", "player", 6, 8),
-      unitFromCharacter("forsyth", "player", 7, 8),
+      // Mathilda imprisoned by Desaix — Talk (Clive/Alm) to recruit (Gaiden).
+      unitFromCharacter("mathilda", "enemy", 8, 1),
       ...foes([
         ["e1", "德塞亲兵", "knight", 7, 2],
         ["e2", "德塞亲兵", "soldier", 6, 3],
@@ -210,7 +401,6 @@ export const CHAPTERS: Record<string, ChapterDef> = {
         [1, 6],
         [5, 6],
       ]),
-      unitFromCharacter("clive", "player", 6, 7),
       ...foes([
         ["e1", "守门兵", "soldier", 10, 2],
         ["e2", "弓兵", "archer", 11, 3],
@@ -223,11 +413,11 @@ export const CHAPTERS: Record<string, ChapterDef> = {
 
   "alm-sofia-port": ch(
     "alm-sofia-port",
-    "第二章",
-    "索菲亚港湾",
+    "第一章",
+    "南方前哨",
     "alm",
     "plains",
-    "索菲亚港",
+    "南方前哨",
     [
       ...almParty([
         [2, 7],
@@ -236,13 +426,12 @@ export const CHAPTERS: Record<string, ChapterDef> = {
         [1, 6],
         [5, 6],
       ]),
-      unitFromCharacter("mathilda", "player", 6, 7),
-      unitFromCharacter("silque", "player", 0, 7),
       ...foes([
-        ["e1", "海盗", "mercenary", 10, 2],
-        ["e2", "海盗", "archer", 11, 3],
-        ["e3", "海盗", "soldier", 9, 2],
-        ["e4", "海盗头目", "hero", 12, 4],
+        ["e1", "帝国兵", "soldier", 10, 2],
+        ["e2", "弓兵", "archer", 11, 3],
+        ["e3", "骑兵", "cavalier", 9, 2],
+        ["e4", "佣兵", "mercenary", 12, 4],
+        ["boss", "前哨队长", "knight", 11, 1],
       ]),
     ],
   ),
@@ -262,7 +451,8 @@ export const CHAPTERS: Record<string, ChapterDef> = {
         [1, 6],
         [5, 6],
       ]),
-      unitFromCharacter("python", "player", 6, 7),
+      // Python lounges at the sluice — Talk (Alm/Clive) to recruit.
+      unitFromCharacter("python", "enemy", 6, 3),
       ...foes([
         ["e1", "帝国兵", "soldier", 10, 2],
         ["e2", "弓兵", "archer", 11, 3],
@@ -287,8 +477,7 @@ export const CHAPTERS: Record<string, ChapterDef> = {
         [2, 6],
         [5, 7],
       ]),
-      unitFromCharacter("python", "player", 6, 7),
-      unitFromCharacter("luthier", "player", 1, 7),
+      unitFromCharacter("luthier", "enemy", 1, 3),
       ...foes([
         ["e1", "利格尔兵", "soldier", 10, 2],
         ["e2", "女巫", "mage_f", 11, 3],
@@ -386,7 +575,8 @@ export const CHAPTERS: Record<string, ChapterDef> = {
         [1, 6],
         [5, 6],
       ]),
-      unitFromCharacter("tatiana", "player", 6, 7),
+      // Tatiana captive — Talk (Alm) before Zeke will join for her.
+      unitFromCharacter("tatiana", "enemy", 6, 1),
       unitFromCharacter("delthea", "enemy", 10, 3),
       unitFromCharacter("zeke", "enemy", 0, 7),
       ...foes([
@@ -394,7 +584,108 @@ export const CHAPTERS: Record<string, ChapterDef> = {
         ["e2", "魔女", "witch", 12, 3],
         ["e3", "魔物", "knight", 9, 2],
         ["e4", "巫师", "cantor", 12, 4],
-        ["boss", "奴伊芭芭亲卫", "cantor", 7, 1],
+        // Gaiden: Nuibaba herself is the map boss (Arcanist).
+        ["boss", "奴伊芭芭", "arcanist", 7, 1],
+      ]),
+    ],
+  ),
+
+  "alm-rigel-plains": ch(
+    "alm-rigel-plains",
+    "第四章",
+    "利格尔平原",
+    "alm",
+    "plains",
+    "利格尔平原",
+    [
+      ...almParty([
+        [2, 11],
+        [3, 11],
+        [4, 11],
+        [1, 10],
+        [5, 10],
+      ]),
+      ...foes([
+        ["e1", "利格尔骑兵", "cavalier", 10, 2],
+        ["e2", "利格尔弓兵", "archer", 12, 3],
+        ["e3", "利格尔步兵", "soldier", 9, 2],
+        ["e4", "利格尔骑士", "paladin", 11, 4],
+        ["boss", "平原队长", "gold_knight", 7, 1],
+      ]),
+    ],
+  ),
+
+  "alm-dragons-maw": ch(
+    "alm-dragons-maw",
+    "第四章",
+    "龙之口",
+    "alm",
+    "mountain",
+    "龙之口",
+    [
+      ...almParty([
+        [2, 9],
+        [3, 9],
+        [4, 9],
+        [1, 8],
+        [5, 8],
+      ]),
+      ...foes([
+        ["e1", "死灵龙", "necrodragon", 10, 2],
+        ["e2", "石像鬼", "gargoyle", 12, 3],
+        ["e3", "魔女", "witch", 9, 2],
+        ["e4", "巫师", "cantor", 11, 4],
+        ["boss", "古龙", "necrodragon", 7, 1],
+      ]),
+    ],
+  ),
+
+  "alm-border": ch(
+    "alm-border",
+    "第四章",
+    "国境之战",
+    "alm",
+    "woods",
+    "索菲亚—利格尔国境",
+    [
+      ...almParty([
+        [2, 12],
+        [3, 12],
+        [4, 12],
+        [1, 11],
+        [5, 11],
+      ]),
+      ...foes([
+        ["e1", "国境守军", "soldier", 10, 2],
+        ["e2", "国境弓兵", "archer", 12, 3],
+        ["e3", "国境骑士", "cavalier", 9, 2],
+        ["e4", "国境法师", "mage_m", 11, 4],
+        ["boss", "国境队长", "paladin", 7, 1],
+      ]),
+    ],
+  ),
+
+  "alm-secret-shrine": ch(
+    "alm-secret-shrine",
+    "第四章",
+    "秘密神殿",
+    "alm",
+    "shrine",
+    "秘密神殿",
+    [
+      ...almParty([
+        [2, 9],
+        [3, 9],
+        [4, 9],
+        [1, 8],
+        [5, 8],
+      ]),
+      ...foes([
+        ["e1", "神殿守卫", "knight", 10, 2],
+        ["e2", "魔女", "witch", 11, 3],
+        ["e3", "巫师", "cantor", 9, 2],
+        ["e4", "石像鬼", "gargoyle", 12, 4],
+        ["boss", "神殿守护", "baron", 7, 3],
       ]),
     ],
   ),
@@ -414,7 +705,6 @@ export const CHAPTERS: Record<string, ChapterDef> = {
         [1, 7],
         [5, 7],
       ]),
-      unitFromCharacter("mathilda", "player", 6, 8),
       ...foes([
         ["e1", "禁卫", "gold_knight", 7, 2],
         ["e2", "禁卫", "sniper", 9, 3],
@@ -453,10 +743,10 @@ export const CHAPTERS: Record<string, ChapterDef> = {
   "celica-novis": ch(
     "celica-novis",
     "第二章",
-    "诺维斯之岛",
+    "诺维斯墓地",
     "celica",
     "coast",
-    "诺维斯海岸",
+    "诺维斯墓地",
     [
       ...celicaParty([
         [2, 7],
@@ -466,9 +756,36 @@ export const CHAPTERS: Record<string, ChapterDef> = {
         [5, 6],
       ]),
       ...foes([
-        ["e1", "海盗", "mercenary", 10, 3],
-        ["e2", "海盗弓", "archer", 11, 4],
-        ["e3", "海盗", "fighter", 9, 2],
+        ["e1", "亡灵", "revenant", 10, 3],
+        ["e2", "亡灵", "bonewalker", 11, 4],
+        ["e3", "海盗", "brigand", 9, 2],
+      ]),
+    ],
+  ),
+
+  "celica-coast": ch(
+    "celica-coast",
+    "第二章",
+    "索菲亚海岸",
+    "celica",
+    "coast",
+    "索菲亚海岸",
+    [
+      ...celicaParty([
+        [2, 8],
+        [3, 8],
+        [4, 8],
+        [1, 7],
+        [5, 7],
+      ]),
+      // Saber waits on the coast if not yet hired at Novis — Talk to recruit.
+      unitFromCharacter("saber", "enemy", 6, 6),
+      ...foes([
+        ["e1", "海盗", "brigand", 12, 2],
+        ["e2", "海盗弓", "archer", 14, 3],
+        ["e3", "海盗", "fighter", 11, 2],
+        ["e4", "海盗", "mercenary", 13, 4],
+        ["boss", "海盗头目", "hero", 10, 1],
       ]),
     ],
   ),
@@ -488,11 +805,12 @@ export const CHAPTERS: Record<string, ChapterDef> = {
         [2, 6],
         [5, 7],
       ]),
-      unitFromCharacter("kamui", "player", 6, 7),
-      unitFromCharacter("valbar", "player", 1, 7),
+      // Valbar & Kamui fight the same pirates — Talk (Celica) to recruit.
+      unitFromCharacter("valbar", "enemy", 1, 4),
+      unitFromCharacter("kamui", "enemy", 6, 4),
       ...foes([
         ["e1", "海盗头目", "hero", 10, 2],
-        ["e2", "海盗", "mercenary", 11, 3],
+        ["e2", "海盗", "brigand", 11, 3],
         ["e3", "海盗弓", "archer", 9, 3],
         ["e4", "海盗", "soldier", 12, 4],
       ]),
@@ -514,9 +832,8 @@ export const CHAPTERS: Record<string, ChapterDef> = {
         [1, 6],
         [5, 6],
       ]),
-      unitFromCharacter("saber", "player", 6, 7),
       ...foes([
-        ["e1", "海盗", "mercenary", 10, 2],
+        ["e1", "海盗", "brigand", 10, 2],
         ["e2", "海盗", "fighter", 11, 3],
         ["e3", "海盗弓", "archer", 9, 2],
         ["e4", "海盗", "soldier", 12, 4],
@@ -540,10 +857,10 @@ export const CHAPTERS: Record<string, ChapterDef> = {
         [1, 7],
         [5, 8],
       ]),
-      unitFromCharacter("leo", "player", 6, 7),
-      unitFromCharacter("atlas", "player", 7, 7),
+      // Leo in the desert sands — Talk (Celica) to recruit (Gaiden).
+      unitFromCharacter("leo", "enemy", 6, 3),
       ...foes([
-        ["e1", "沙漠匪", "mercenary", 10, 2],
+        ["e1", "沙漠匪", "brigand", 10, 2],
         ["e2", "女巫", "mage_f", 11, 3],
         ["e3", "弓兵", "archer", 9, 3],
         ["e4", "重装", "knight", 8, 2],
@@ -566,9 +883,11 @@ export const CHAPTERS: Record<string, ChapterDef> = {
         [1, 6],
         [5, 6],
       ]),
+      // Jesse held at the Desert Stronghold — Talk (Celica/Saber).
+      unitFromCharacter("jesse", "enemy", 10, 2),
       ...foes([
-        ["e1", "沙漠兵", "mercenary", 10, 2],
-        ["e2", "弓兵", "archer", 11, 3],
+        ["e1", "沙漠兵", "mercenary", 11, 3],
+        ["e2", "弓兵", "archer", 12, 3],
         ["e3", "重装", "knight", 9, 2],
         ["e4", "女巫", "mage_f", 12, 4],
         ["boss", "要塞队长", "baron", 7, 1],
@@ -591,10 +910,8 @@ export const CHAPTERS: Record<string, ChapterDef> = {
         [1, 6],
         [5, 6],
       ]),
-      unitFromCharacter("jesse", "enemy", 10, 2),
-      unitFromCharacter("sonya", "enemy", 0, 2),
       ...foes([
-        ["e1", "山贼", "mercenary", 11, 3],
+        ["e1", "山贼", "brigand", 11, 3],
         ["e2", "山贼", "fighter", 12, 3],
         ["e3", "女巫", "mage_f", 9, 2],
         ["e4", "弓兵", "archer", 12, 4],
@@ -618,6 +935,8 @@ export const CHAPTERS: Record<string, ChapterDef> = {
         [1, 7],
         [5, 7],
       ]),
+      // Gaiden exclusive choice: Talk Sonya XOR Deen (not both).
+      unitFromCharacter("sonya", "enemy", 0, 2),
       unitFromCharacter("deen", "enemy", 9, 2),
       ...foes([
         ["e1", "格里斯兵", "knight", 7, 2],
@@ -644,9 +963,10 @@ export const CHAPTERS: Record<string, ChapterDef> = {
         [1, 6],
         [5, 6],
       ]),
-      unitFromCharacter("catria", "player", 6, 7),
+      // Catria appears seeking Celica — Talk to recruit (Gaiden Whitewing).
+      unitFromCharacter("catria", "enemy", 6, 3),
       ...foes([
-        ["e1", "魔物", "mercenary", 10, 2],
+        ["e1", "魔物", "revenant", 10, 2],
         ["e2", "魔物", "mage_f", 11, 3],
         ["e3", "魔物", "knight", 9, 2],
         ["e4", "魔物", "archer", 12, 4],
@@ -670,11 +990,12 @@ export const CHAPTERS: Record<string, ChapterDef> = {
         [1, 7],
         [5, 8],
       ]),
-      unitFromCharacter("nomah", "player", 6, 7),
+      // Nomah tends the temple — Talk (Celica) to recruit (Gaiden).
+      unitFromCharacter("nomah", "enemy", 6, 3),
       ...foes([
         ["e1", "魔女", "witch", 9, 2],
         ["e2", "石像鬼", "gargoyle", 10, 3],
-        ["e3", "魔物", "mercenary", 8, 2],
+        ["e3", "魔物", "revenant", 8, 2],
         ["e4", "巫师", "cantor", 11, 4],
       ]),
     ],
@@ -695,7 +1016,8 @@ export const CHAPTERS: Record<string, ChapterDef> = {
         [1, 6],
         [5, 6],
       ]),
-      unitFromCharacter("palla", "player", 6, 7),
+      // Palla searches for Est — Talk (Celica) to recruit.
+      unitFromCharacter("palla", "enemy", 6, 3),
       ...foes([
         ["e1", "教团", "soldier", 10, 2],
         ["e2", "魔女", "witch", 11, 3],
@@ -720,12 +1042,13 @@ export const CHAPTERS: Record<string, ChapterDef> = {
         [2, 7],
         [5, 8],
       ]),
-      unitFromCharacter("est", "player", 6, 8),
+      // Est held in Duma Tower — Talk (Palla/Catria/Celica) to recruit.
+      unitFromCharacter("est", "enemy", 7, 1),
       ...foes([
         ["e1", "教团", "knight", 7, 2],
         ["e2", "教团", "mage_m", 8, 3],
         ["e3", "教团", "archer", 6, 3],
-        ["e4", "教团", "mercenary", 9, 2],
+        ["e4", "骨兵", "bonewalker", 9, 2],
       ]),
     ],
   ),
@@ -745,15 +1068,22 @@ export const CHAPTERS: Record<string, ChapterDef> = {
         [2, 7],
         [5, 8],
       ]),
-      unitFromCharacter("deen", "player", 6, 8),
-      unitFromCharacter("sonya", "player", 7, 8),
       ...foes([
         ["e1", "教团", "sage", 7, 2],
         ["e2", "教团", "dread_fighter", 8, 3],
         ["e3", "教团", "baron", 6, 3],
         ["e4", "教团", "falcon_knight", 9, 2],
-        ["boss", "杰达", "cantor", 7, 1],
       ]),
+      // Jedah: Gaiden high priest — tanky cantor who conjures necrodragons
+      enemy("boss", "杰达", "cantor", 7, 1, {
+        maxHp: 52,
+        atk: 18,
+        skl: 14,
+        spd: 12,
+        lck: 5,
+        def: 12,
+        res: 16,
+      }, true),
     ],
   ),
 
@@ -772,7 +1102,6 @@ export const CHAPTERS: Record<string, ChapterDef> = {
         [2, 7],
         [5, 8],
       ]),
-      unitFromCharacter("catria", "player", 6, 8),
       ...foes([
         ["e1", "教团", "dread_fighter", 7, 2],
         ["e2", "魔女", "witch", 8, 3],
@@ -800,7 +1129,7 @@ export const CHAPTERS: Record<string, ChapterDef> = {
       ...foes([
         ["e1", "杜马使徒", "knight", 9, 2],
         ["e2", "杜马使徒", "mage_f", 10, 3],
-        ["e3", "杜马使徒", "mercenary", 8, 2],
+        ["e3", "骨兵", "bonewalker", 8, 2],
         ["e4", "杜马使徒", "archer", 11, 4],
       ]),
     ],
@@ -937,7 +1266,7 @@ export const CHAPTERS: Record<string, ChapterDef> = {
     [
       ...almParty([[2, 7], [3, 7], [4, 7], [1, 6], [5, 6]]),
       ...foes([
-        ["e1", "山贼", "mercenary", 10, 2],
+        ["e1", "山贼", "brigand", 10, 2],
         ["e2", "弓兵", "archer", 11, 3],
         ["e3", "枪兵", "soldier", 9, 2],
         ["e4", "法师", "mage_m", 12, 4],
@@ -948,7 +1277,7 @@ export const CHAPTERS: Record<string, ChapterDef> = {
 
   "alm-fleecer": ch(
     "alm-fleecer",
-    "第二章",
+    "第一章",
     "剪羊毛者之林",
     "alm",
     "woods",
@@ -957,7 +1286,7 @@ export const CHAPTERS: Record<string, ChapterDef> = {
       ...almParty([[2, 7], [3, 7], [4, 7], [1, 6], [5, 6]]),
       unitFromCharacter("gray", "player", 6, 7),
       ...foes([
-        ["e1", "盗贼", "mercenary", 10, 2],
+        ["e1", "盗贼", "brigand", 10, 2],
         ["e2", "盗贼", "archer", 11, 3],
         ["e3", "盗贼", "fighter", 9, 2],
         ["e4", "盗贼头目", "hero", 12, 4],
@@ -975,7 +1304,8 @@ export const CHAPTERS: Record<string, ChapterDef> = {
     "最后堡垒",
     [
       ...almParty([[2, 8], [3, 8], [4, 8], [1, 7], [5, 7]]),
-      unitFromCharacter("mycen", "player", 6, 8),
+      // Mycen returns for the final Alm push — Talk (Alm) if not yet recruited.
+      unitFromCharacter("mycen", "enemy", 6, 4),
       ...foes([
         ["e1", "帝国残兵", "knight", 7, 2],
         ["e2", "帝国残兵", "sniper", 8, 3],
@@ -996,9 +1326,8 @@ export const CHAPTERS: Record<string, ChapterDef> = {
     "海盗海岸",
     [
       ...celicaParty([[2, 7], [3, 7], [4, 7], [1, 6], [5, 6]]),
-      unitFromCharacter("kamui", "player", 6, 7),
       ...foes([
-        ["e1", "海盗", "mercenary", 10, 2],
+        ["e1", "海盗", "brigand", 10, 2],
         ["e2", "海盗弓", "archer", 11, 3],
         ["e3", "海盗", "soldier", 9, 2],
         ["e4", "海盗", "fighter", 12, 4],
@@ -1035,7 +1364,6 @@ export const CHAPTERS: Record<string, ChapterDef> = {
     "龙之口",
     [
       ...celicaParty([[2, 7], [3, 7], [4, 7], [1, 6], [5, 6]]),
-      unitFromCharacter("nomah", "player", 6, 7),
       ...foes([
         ["e1", "死灵龙", "necrodragon", 10, 2],
         ["e2", "石像鬼", "gargoyle", 11, 3],
@@ -1056,7 +1384,6 @@ export const CHAPTERS: Record<string, ChapterDef> = {
     "索菲亚城",
     [
       ...almParty([[2, 8], [3, 8], [4, 8], [1, 7], [5, 7]]),
-      unitFromCharacter("clive", "player", 6, 8),
       ...foes([
         ["e1", "残兵", "soldier", 7, 2],
         ["e2", "残兵", "archer", 8, 3],
@@ -1078,7 +1405,7 @@ export const CHAPTERS: Record<string, ChapterDef> = {
     [
       ...almParty([[2, 7], [3, 7], [4, 7], [1, 6], [5, 6]]),
       ...foes([
-        ["e1", "山贼", "mercenary", 10, 2],
+        ["e1", "山贼", "brigand", 10, 2],
         ["e2", "弓兵", "archer", 11, 3],
         ["e3", "枪兵", "soldier", 9, 2],
         ["e4", "骑兵", "cavalier", 12, 4],
@@ -1193,7 +1520,6 @@ export const CHAPTERS: Record<string, ChapterDef> = {
     "白之扉",
     [
       ...celicaParty([[2, 7], [3, 7], [4, 7], [1, 6], [5, 6]]),
-      unitFromCharacter("nomah", "player", 6, 7),
       ...foes([
         ["e1", "教团", "knight", 10, 2],
         ["e2", "魔女", "witch", 11, 3],
@@ -1229,6 +1555,32 @@ export const CHAPTERS: Record<string, ChapterDef> = {
     ],
   ),
 
+  /** Gaiden overworld marauding band — no campaign advance on clear. */
+  "overworld-skirmish": ch(
+    "overworld-skirmish",
+    "遭遇战",
+    "游荡敌军",
+    "shared",
+    "plains",
+    "野外遭遇",
+    [
+      ...almParty([
+        [2, 10],
+        [3, 10],
+        [4, 10],
+        [1, 9],
+        [5, 9],
+      ]),
+      ...foes([
+        ["e1", "游荡兵", "soldier", 10, 2],
+        ["e2", "游荡弓", "archer", 12, 3],
+        ["e3", "游荡骑", "cavalier", 9, 2],
+        ["e4", "游荡贼", "brigand", 11, 4],
+        ["boss", "巡逻队长", "mercenary", 7, 1],
+      ]),
+    ],
+  ),
+
   "final-duma": ch(
     "final-duma",
     "终章",
@@ -1249,8 +1601,17 @@ export const CHAPTERS: Record<string, ChapterDef> = {
         ["e3", "杜马使徒", "dread_fighter", 7, 3],
         ["e4", "杜马使徒", "gold_knight", 5, 3],
         ["e5", "死灵龙", "necrodragon", 9, 3],
-        ["boss", "杜马", "necrodragon", 7, 1],
       ]),
+      // NES Gaiden Fell God: 182 HP; seal below 52 (Falchion / Nosferatu only).
+      enemy("boss", "杜马", "necrodragon", 7, 1, {
+        maxHp: 182,
+        atk: 20,
+        skl: 10,
+        spd: 10,
+        lck: 0,
+        def: 20,
+        res: 20,
+      }, true),
     ],
   ),
 };

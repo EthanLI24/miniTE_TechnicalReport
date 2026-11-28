@@ -1,0 +1,68 @@
+/**
+ * Gaiden-style boss loot — weapon/accessory granted when the chapter boss falls.
+ * Killer's bag is preferred; otherwise the active army's lord bag.
+ * NES Gaiden has no armories; progression weapons come from drops / finds.
+ */
+
+export const BOSS_DROPS: Record<string, string> = {
+  ch1: "leather_shield",
+  "alm-fleecer": "steel_sword",
+  "alm-thieves-shrine": "steel_sword",
+  "alm-ram-valley": "steel_lance",
+  "alm-sofia-port": "javelin",
+  "alm-south-zofia-1": "steel_bow",
+  "alm-south-zofia-2": "leather_shield",
+  "alm-deliverance": "steel_lance",
+  "alm-desaix": "silver_lance",
+  "alm-northern-gate": "ridersbane",
+  "alm-zofia-castle": "royal_sword",
+  "alm-zofia-forest": "steel_bow",
+  "alm-sluice": "javelin",
+  "alm-forest-cross": "steel_sword",
+  "alm-rigel-forest": "thunder",
+  "alm-fear-mountain": "blessed_lance",
+  "alm-fear-shrine": "blessed_sword",
+  "alm-nuibaba": "angel_ring",
+  "alm-rigel-plains": "silver_bow",
+  "alm-dragons-maw": "blessed_bow",
+  "alm-rigel-falls": "silver_sword",
+  "alm-secret-shrine": "angel_ring",
+  "alm-last-bastion": "silver_shield",
+  "alm-rigel-castle": "gradivus",
+  "alm-duma-gate": "nosferatu",
+  "alm-border": "steel_lance",
+  "celica-coast": "steel_sword",
+  "celica-pirate": "steel_sword",
+  "celica-pirate-2": "javelin",
+  "celica-pirate-throne": "steel_shield",
+  "celica-seabound": "blessed_ring",
+  "celica-desert": "steel_bow",
+  "celica-desert-keep": "ridersbane",
+  "celica-valley": "thunder",
+  "celica-grieth": "silver_sword",
+  "celica-dolth": "seraphim",
+  "celica-mire": "blessed_lance",
+  "celica-mila": "angel_ring",
+  "celica-mila-statue": "blessed_bow",
+  "celica-duma-tower-1": "excalibur",
+  "celica-duma-tower": "aura",
+  "celica-duma-tower-3": "gradivus",
+  "celica-dragons-maw": "blessed_sword",
+  "celica-beast-hunt": "steel_bow",
+  "celica-fire-skirmish": "fire",
+  "celica-white-door": "physic",
+  "celica-mouth": "nosferatu",
+  "merge-border": "silver_shield",
+  "duma-temple-1": "blessed_shield",
+  "duma-temple-2": "angel_ring",
+  "duma-temple-3": "warp",
+  "duma-temple-4": "expel",
+  "duma-temple-5": "dracoshield",
+  "duma-temple-6": "falchion",
+  "final-duma": "royal_sword",
+  "overworld-skirmish": "heal_ring",
+};
+
+export function bossDropForChapter(chapterId: string): string | undefined {
+  return BOSS_DROPS[chapterId];
+}

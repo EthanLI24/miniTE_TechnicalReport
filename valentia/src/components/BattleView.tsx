@@ -10,6 +10,7 @@ import type {
   UiMode,
 } from "../data/types";
 import {
+  canLordSeize,
   checkPhaseEnd,
   computeAttackCells,
   computeHealCells,
@@ -21,6 +22,7 @@ import {
   combatExpAmount,
   applyRingPassives,
   forecastDamage,
+  triangleAttackReady,
   key,
   killExpAmount,
   planEnemyTurn,
@@ -40,7 +42,11 @@ import {
   visibleCells,
 } from "../engine/battle";
 import { classCanUseWeapon, WEAPONS } from "../data/weapons";
-import { deathQuoteFor, openingForChapter } from "../data/dialogue";
+import {
+  bossBattleQuoteFor,
+  deathQuoteFor,
+  openingForChapter,
+} from "../data/dialogue";
 import { joinLine } from "../data/joins";
 import { wavesForChapter } from "../data/reinforcements";
 import {
@@ -53,7 +59,11 @@ import { gainExp, rosterFromCharacter, type StatGainKey } from "../engine/growth
 import { playSfx, startBgm, stopBgm, unlockAudio } from "../engine/sfx";
 import { DeployView } from "./DeployView";
 import { BattlerSprite } from "./BattlerSprite";
+import { CombatHudSide, ForecastStrip, LevelUpPanel } from "./CombatHud";
+import { NesDigits } from "./NesHudGlyphs";
+import { SlashFx } from "./SlashFx";
 import { Portrait } from "./Portrait";
+import { SpellFx } from "./SpellFx";
 import { UnitSprite } from "./UnitSprite";
 import "./BattleView.css";
 
@@ -128,8 +138,11 @@ export function BattleView({
   }, []);
   const map = chapter.map;
   const [deployed, setDeployed] = useState<string[] | null>(null);
+  const [sideOpen, setSideOpen] = useState(false);
   const [units, setUnits] = useState<BattleUnit[]>([]);
   const enemyTurnRef = useRef(0);
+  /** NES Gaiden player-turn counter (Jedah barrier uses turns 4/8/12…). */
+  const [playerTurn, setPlayerTurn] = useState(1);
   const firedWaves = useRef<Set<number>>(new Set());
   const [rosterDelta, setRosterDelta] = useState<Record<string, RosterUnitState>>({});
   const [visitedVillages, setVisitedVillages] = useState<Set<string>>(() => new Set());
@@ -153,7 +166,7 @@ export function BattleView({
   const [mode, setMode] = useState<UiMode>({ kind: "idle" });
   const [hover, setHover] = useState<{ x: number; y: number } | null>(null);
   const [explored, setExplored] = useState<Set<string>>(() => new Set());
-  const [combatFx, setCombatFx] = useState<{
+    const [combatFx, setCombatFx] = useState<{
     atkId: string;
     defId: string;
     atkName: string;
@@ -162,8 +175,26 @@ export function BattleView({
     defClass: string;
     atkTeam: "player" | "enemy";
     defTeam: "player" | "enemy";
+    atkHp: number;
+    atkMaxHp: number;
+    defHp: number;
+    defMaxHp: number;
     /** Visual strike style from equipped weapon. */
-    style: "melee" | "bow" | "magic";
+    style: CombatFxStyle;
+    /** Spell id for magic projectile palette (fire / thunder / holy / dark…). */
+    spellId?: string;
+    /** Defender tile — NES Gaiden combat floor uses the fight hex. */
+    terrain: string;
+    /** Forecast for NES HIT/ATC/DEF strip (bank000 HUD). */
+    hit: number;
+    atc: number;
+    def: number;
+    /** Resolved first-strike popup (set after resolveAttack). */
+    popup?: { miss: boolean; crit: boolean; dmg: number };
+    /** Gaiden double attack — second swing when AS gap ≥ 4. */
+    double?: boolean;
+    /** 1 or 2 — remounts strike FX for a second swing. */
+    swing?: number;
   } | null>(null);
   const [log, setLog] = useState<BattleLogEntry[]>([
     { id: 0, text: `${chapter.title} · ${chapter.subtitle}——${map.objective}` },
@@ -280,7 +311,14 @@ export function BattleView({
     return list.find((e) => !firedEvents.has(e.id) && (!e.at || e.at === vk));
   }
 
-  function applyVillageHeal(unit: BattleUnit): BattleUnit {
+  function canVisitHere(unit: BattleUnit): boolean {
+    const tile = tileAt(map, unit.x, unit.y);
+    if (tile !== "village" && tile !== "fort" && tile !== "shrine") return false;
+    return !visitedVillages.has(key(unit.x, unit.y));
+  }
+
+  /** NES Gaiden Visit: talk at village/fort/shrine (not auto on Wait). */
+  function applyVillageVisit(unit: BattleUnit): BattleUnit {
     const tile = tileAt(map, unit.x, unit.y);
     if (tile !== "village" && tile !== "fort" && tile !== "shrine") return unit;
     const vk = key(unit.x, unit.y);
@@ -294,7 +332,7 @@ export function BattleView({
     if (ev) {
       setFiredEvents((s) => new Set(s).add(ev.id));
       setTalk({ title: ev.title, lines: ev.lines, line: 0 });
-      pushLog(`${unit.name} 与「${ev.title}」交谈。`);
+      pushLog(`${unit.name} 拜访「${ev.title}」。`);
       if (ev.fullHeal) nextUnit = { ...unit, hp: unit.maxHp };
       else nextUnit = { ...unit, hp: Math.min(unit.maxHp, unit.hp + 10) };
       if (ev.gold || ev.recruit || ev.item) {
@@ -328,14 +366,30 @@ export function BattleView({
     if (selectedUnit.team === hoverUnit.team) return null;
     if (mode.kind !== "moved" && mode.kind !== "selected") return null;
     if (!mode.attackCells.includes(key(hoverUnit.x, hoverUnit.y))) return null;
-    return forecastDamage(selectedUnit, hoverUnit, map);
-  }, [selectedUnit, hoverUnit, mode, map]);
+    const base = forecastDamage(selectedUnit, hoverUnit, map, playerTurn);
+    const triangle = triangleAttackReady(units, selectedUnit, hoverUnit);
+    return {
+      ...base,
+      // Gaiden Whitewing Triangle Attack: guaranteed crit.
+      crit: triangle ? 100 : base.crit,
+      triangle,
+    };
+  }, [selectedUnit, hoverUnit, mode, map, playerTurn, units]);
 
   const endPlayerTurn = useCallback(() => {
     setMode({ kind: "idle" });
     setPhase("enemy");
     pushLog("—— 敌方回合 ——");
   }, [pushLog]);
+
+  // Advance player-turn counter when returning to the player phase.
+  const prevPhase = useRef(phase);
+  useEffect(() => {
+    if (prevPhase.current === "enemy" && phase === "player") {
+      setPlayerTurn((t) => t + 1);
+    }
+    prevPhase.current = phase;
+  }, [phase]);
 
   // Fort/shrine + Angel Ring regen when a phase begins.
   const phaseHealDone = useRef<Phase | null>(null);
@@ -432,7 +486,11 @@ export function BattleView({
           const atk = next.find((u) => u.id === act.unitId)!;
           const def = next.find((u) => u.id === act.attackId);
           if (!def || !def.alive) continue;
-          playSfx("hit");
+          playSfx("combat");
+          const enemyBossQuote = bossBattleQuoteFor(atk);
+          if (enemyBossQuote) pushLog(`「${atk.name}」${enemyBossQuote}`);
+          const hud = combatHudStats(atk, def, map, playerTurn);
+          const willDouble = forecastDamage(atk, def, map, playerTurn).double;
           setCombatFx({
             atkId: atk.id,
             defId: def.id,
@@ -443,8 +501,29 @@ export function BattleView({
             atkTeam: atk.team,
             defTeam: def.team,
             style: combatStyleFor(atk),
+            spellId: equippedWeapon(atk).id,
+            atkHp: atk.hp,
+            atkMaxHp: atk.maxHp,
+            defHp: def.hp,
+            defMaxHp: def.maxHp,
+            terrain: tileAt(map, def.x, def.y) ?? "plains",
+            double: willDouble,
+            swing: 1,
+            ...hud,
           });
-          await wait(combatStyleFor(atk) === "melee" ? 520 : 620);
+          await wait(180);
+          if (cancelled) {
+            setCombatFx(null);
+            return;
+          }
+          playSfx("hit");
+          await wait(combatStyleFor(atk) === "melee" ? 420 : 480);
+          if (willDouble) {
+            setCombatFx((fx) => (fx ? { ...fx, swing: 2, popup: undefined } : fx));
+            await wait(60);
+            playSfx("hit");
+            await wait(combatStyleFor(atk) === "melee" ? 420 : 480);
+          }
           if (cancelled) {
             setCombatFx(null);
             return;
@@ -454,7 +533,31 @@ export function BattleView({
           let nid = logId.current;
           const defWasAlive = def.alive;
           const atkWasAlive = atk.alive;
-          resolveAttack(atk, def, map, entries, () => nid++, next);
+          const strike = resolveAttack(
+            atk,
+            def,
+            map,
+            entries,
+            () => nid++,
+            next,
+            playerTurn,
+          );
+          playSfx(strike.miss ? "miss" : strike.crit ? "crit" : "ok");
+          setCombatFx((fx) =>
+            fx
+              ? {
+                  ...fx,
+                  defHp: def.hp,
+                  atkHp: atk.hp,
+                  popup: {
+                    miss: strike.miss,
+                    crit: strike.crit,
+                    dmg: strike.dmg,
+                  },
+                }
+              : fx,
+          );
+          await wait(480);
           if (defWasAlive && !def.alive && def.classId === "cantor") {
             dismissCantorSummons(next, def.id, entries, () => nid++);
           }
@@ -479,6 +582,7 @@ export function BattleView({
       const ended = checkPhaseEnd(next, "enemy", map);
       if (ended === "victory" || ended === "defeat") {
         setPhase(ended);
+        if (ended === "victory") playSfx("fanfare");
         pushLog(ended === "victory" ? "胜利！" : "败北……");
       } else {
         resetMoved(next, "player");
@@ -494,7 +598,7 @@ export function BattleView({
       cancelled = true;
       enemyBusy.current = false;
     };
-  }, [phase, map, pushLog, deployed, chapter.id]);
+  }, [phase, map, pushLog, deployed, chapter.id, playerTurn]);
 
   function armyIds(): string[] {
     return army ?? Object.keys(roster);
@@ -550,6 +654,7 @@ export function BattleView({
     const ended = checkPhaseEnd(next, "player", map);
     if (ended === "victory" || ended === "defeat") {
       setPhase(ended);
+      if (ended === "victory") playSfx("fanfare");
       pushLog(ended === "victory" ? "胜利！" : "败北……");
       return;
     }
@@ -778,8 +883,14 @@ export function BattleView({
         void (async () => {
           const previewAtk = unitsRef.current.find((u) => u.id === atkId);
           const previewDef = unitsRef.current.find((u) => u.id === defId);
+          const willDouble =
+            previewAtk && previewDef
+              ? forecastDamage(previewAtk, previewDef, map, playerTurn).double
+              : false;
           if (previewAtk && previewDef) {
-            playSfx("hit");
+            const bq = bossBattleQuoteFor(previewDef);
+            if (bq) pushLog(`「${previewDef.name}」${bq}`);
+            playSfx("combat");
             setCombatFx({
               atkId,
               defId,
@@ -790,9 +901,32 @@ export function BattleView({
               atkTeam: previewAtk.team,
               defTeam: previewDef.team,
               style: combatStyleFor(previewAtk),
+              spellId: equippedWeapon(previewAtk).id,
+              atkHp: previewAtk.hp,
+              atkMaxHp: previewAtk.maxHp,
+              defHp: previewDef.hp,
+              defMaxHp: previewDef.maxHp,
+              terrain: tileAt(map, previewDef.x, previewDef.y) ?? "plains",
+              double: willDouble,
+              swing: 1,
+              ...combatHudStats(previewAtk, previewDef, map, playerTurn),
             });
           }
-          await wait(previewAtk && combatStyleFor(previewAtk) !== "melee" ? 620 : 520);
+          await wait(180);
+          playSfx("hit");
+          await wait(
+            previewAtk && combatStyleFor(previewAtk) !== "melee" ? 480 : 420,
+          );
+          if (willDouble) {
+            setCombatFx((fx) =>
+              fx ? { ...fx, swing: 2, popup: undefined } : fx,
+            );
+            await wait(60);
+            playSfx("hit");
+            await wait(
+              previewAtk && combatStyleFor(previewAtk) !== "melee" ? 480 : 420,
+            );
+          }
           const next = unitsRef.current.map((u) => ({ ...u }));
           const atk = next.find((u) => u.id === atkId);
           const def = next.find((u) => u.id === defId);
@@ -802,12 +936,36 @@ export function BattleView({
             return;
           }
           const before = [atk, def].map((u) => ({ ...u }));
-          const defHpBefore = def.hp;
           const atkHpBefore = atk.hp;
+          const defHpBefore = def.hp;
           const entries: BattleLogEntry[] = [];
           let nid = logId.current;
           const wasAlive = def.alive;
-          resolveAttack(atk, def, map, entries, () => nid++, next);
+          const strike = resolveAttack(
+            atk,
+            def,
+            map,
+            entries,
+            () => nid++,
+            next,
+            playerTurn,
+          );
+          playSfx(strike.miss ? "miss" : strike.crit ? "crit" : "ok");
+          setCombatFx((fx) =>
+            fx
+              ? {
+                  ...fx,
+                  defHp: def.hp,
+                  atkHp: atk.hp,
+                  popup: {
+                    miss: strike.miss,
+                    crit: strike.crit,
+                    dmg: strike.dmg,
+                  },
+                }
+              : fx,
+          );
+          await wait(480);
           if (wasAlive && !def.alive && def.classId === "cantor") {
             dismissCantorSummons(next, def.id, entries, () => nid++);
           }
@@ -819,6 +977,8 @@ export function BattleView({
           appendDeathQuotes(before, [atk, def], pushLog);
           // Brief counterstrike FX when the defender struck back
           if (def.alive && atk.hp < atkHpBefore) {
+            playSfx("combat");
+            const counterDmg = Math.max(0, atkHpBefore - atk.hp);
             setCombatFx({
               atkId: def.id,
               defId: atk.id,
@@ -829,8 +989,18 @@ export function BattleView({
               atkTeam: def.team,
               defTeam: atk.team,
               style: combatStyleFor(def),
+              spellId: equippedWeapon(def).id,
+              atkHp: def.hp,
+              atkMaxHp: def.maxHp,
+              defHp: atk.hp,
+              defMaxHp: atk.maxHp,
+              terrain: tileAt(map, atk.x, atk.y) ?? "plains",
+              ...combatHudStats(def, atk, map, playerTurn),
+              popup: { miss: false, crit: false, dmg: counterDmg },
             });
-            await wait(380);
+            await wait(160);
+            playSfx("hit");
+            await wait(420);
           }
           if (atk.team === "player") {
             if (wasAlive && !def.alive) {
@@ -856,9 +1026,9 @@ export function BattleView({
         })();
         return;
       }
-      const healed = applyVillageHeal(unit);
+      // Wait on empty tile — fort regen happens at phase start (Gaiden).
       const next = units.map((u) =>
-        u.id === unit.id ? { ...healed, moved: true } : u,
+        u.id === unit.id ? { ...unit, moved: true } : u,
       );
       pushLog(`${unit.name} 待命`);
       finishUnitAction(next, unit.id);
@@ -874,6 +1044,45 @@ export function BattleView({
       );
     }
     setMode({ kind: "idle" });
+  }
+
+  /** Gaiden Visit command — village / fort / shrine talk. */
+  function commandVisit() {
+    if (mode.kind !== "moved") return;
+    const unit = units.find((u) => u.id === mode.unitId);
+    if (!unit || !canVisitHere(unit)) return;
+    const visited = applyVillageVisit(unit);
+    const next = units.map((u) =>
+      u.id === unit.id ? { ...visited, moved: true } : u,
+    );
+    finishUnitAction(next, unit.id);
+  }
+
+  /** Gaiden Seize — lord claims the throne tile. */
+  function commandSeize() {
+    if (mode.kind !== "moved") return;
+    const unit = units.find((u) => u.id === mode.unitId);
+    if (!unit || !canLordSeize(unit, map)) return;
+    const next = units.map((u) =>
+      u.id === unit.id ? { ...unit, moved: true } : u,
+    );
+    pushLog(`${unit.name} 占领了据点！`);
+    playSfx("ok");
+    setMode({ kind: "idle" });
+    setUnits(next);
+    setPhase("victory");
+  }
+
+  /** Gaiden post-move command: Wait / Rest (no auto-visit). */
+  function commandWait() {
+    if (mode.kind !== "moved") return;
+    const unit = units.find((u) => u.id === mode.unitId);
+    if (!unit) return;
+    const next = units.map((u) =>
+      u.id === unit.id ? { ...unit, moved: true } : u,
+    );
+    pushLog(`${unit.name} 待命`);
+    finishUnitAction(next, unit.id);
   }
 
   const moveSet = new Set(
@@ -944,10 +1153,12 @@ export function BattleView({
               {map.objectiveKind === "boss"
                 ? "击败首领"
                 : map.objectiveKind === "seize"
-                  ? "占领"
+                  ? "君主占领"
                   : "歼灭"}
             </span>
-            {map.objective}
+            {map.objectiveKind === "seize"
+              ? "让阿尔姆／赛莉卡登上王座并选择「占领」"
+              : map.objective}
           </p>
         </div>
         <div className="battle__top-actions">
@@ -963,6 +1174,15 @@ export function BattleView({
               取消
             </button>
           )}
+          <button
+            type="button"
+            className={
+              sideOpen ? "battle__btn" : "battle__btn battle__btn--ghost"
+            }
+            onClick={() => setSideOpen((v) => !v)}
+          >
+            状况
+          </button>
           <button type="button" className="battle__btn battle__btn--ghost" onClick={onRetreat}>
             撤退
           </button>
@@ -1044,6 +1264,146 @@ export function BattleView({
           })}
         </div>
 
+        {mode.kind === "moved" && (
+          <div className="battle__cmd-strip" role="menu" aria-label="指令">
+            <button
+              type="button"
+              className="battle__btn"
+              disabled={mode.attackCells.length === 0}
+              onClick={() => pushLog("选择敌方目标攻击")}
+            >
+              攻击
+            </button>
+            <button
+              type="button"
+              className="battle__btn"
+              disabled={mode.healCells.length === 0}
+              onClick={() => {
+                const u = units.find((x) => x.id === mode.unitId);
+                const w = u ? equippedWeapon(u) : null;
+                pushLog(
+                  w?.id === "warp" || w?.passive === "warp"
+                    ? "选择友军传送"
+                    : "选择友军回复",
+                );
+              }}
+            >
+              {(() => {
+                const u = units.find((x) => x.id === mode.unitId);
+                const w = u ? equippedWeapon(u) : null;
+                return w?.id === "warp" || w?.passive === "warp"
+                  ? "传送"
+                  : "魔法";
+              })()}
+            </button>
+            <button
+              type="button"
+              className="battle__btn"
+              disabled={mode.talkCells.length === 0}
+              onClick={() => pushLog("选择相邻敌军交谈")}
+            >
+              对话
+            </button>
+            <button
+              type="button"
+              className="battle__btn"
+              disabled={mode.tradeCells.length === 0}
+              onClick={() => pushLog("选择相邻友军交换")}
+            >
+              交换
+            </button>
+            <button
+              type="button"
+              className="battle__btn"
+              disabled={
+                !units.find((u) => u.id === mode.unitId) ||
+                !canVisitHere(units.find((u) => u.id === mode.unitId)!)
+              }
+              onClick={commandVisit}
+            >
+              拜访
+            </button>
+            <button
+              type="button"
+              className="battle__btn"
+              disabled={
+                !units.find((u) => u.id === mode.unitId) ||
+                !canLordSeize(units.find((u) => u.id === mode.unitId)!, map)
+              }
+              onClick={commandSeize}
+            >
+              占领
+            </button>
+            <button type="button" className="battle__btn" onClick={commandWait}>
+              待命
+            </button>
+            <button
+              type="button"
+              className="battle__btn battle__btn--ghost"
+              onClick={cancel}
+            >
+              取消
+            </button>
+          </div>
+        )}
+
+        <footer className="battle__hud">
+          <div className="battle__hud-row">
+            <strong className="battle__hud-title">
+              {hoverUnit?.name ?? selectedUnit?.name ?? chapter.subtitle}
+            </strong>
+            <span className="battle__hud-meta">
+              第{playerTurn}回合 ·{" "}
+              {phase === "player"
+                ? "我方"
+                : phase === "enemy"
+                  ? "敌方"
+                  : phase === "victory"
+                    ? "胜利"
+                    : phase === "defeat"
+                      ? "败北"
+                      : phase}
+              {" · "}
+              {map.objective}
+            </span>
+          </div>
+          {(hoverUnit || selectedUnit) && (
+            <p className="battle__hud-stats">
+              {(() => {
+                const u = hoverUnit ?? selectedUnit!;
+                return `HP ${u.hp}/${u.maxHp} · 力${u.atk} 技${u.skl} 速${u.spd} 幸${u.lck} 防${u.def} 魔${u.res}`;
+              })()}
+            </p>
+          )}
+          {forecast && (
+            <div className="battle__hud-forecast">
+              <ForecastStrip
+                compact
+                hit={forecast.hit}
+                atc={
+                  forecast.dmg === 0 &&
+                  hoverUnit?.boss &&
+                  hoverUnit.name === "杰达"
+                    ? 0
+                    : forecast.dmg === 0 &&
+                        hoverUnit?.boss &&
+                        hoverUnit.name === "杜马" &&
+                        hoverUnit.hp < 52
+                      ? 0
+                      : forecast.dmg
+                }
+                def={hoverUnit?.def ?? 0}
+                double={forecast.double}
+                triangle={forecast.triangle}
+              />
+              <span className="battle__hud-crit">
+                CRT <strong>{forecast.crit}</strong>
+              </span>
+            </div>
+          )}
+        </footer>
+
+        {sideOpen && (
         <aside className="battle__side">
           <section className="panel">
             <h2>检视</h2>
@@ -1060,16 +1420,22 @@ export function BattleView({
                 )}
               </p>
             ) : (
-              <p className="panel__muted">选择我方单位移动；移动后点击敌方攻击，或点空白待命。</p>
+              <p className="panel__muted">
+                选择我方单位移动；移动后使用下方指令（攻击／魔法／对话／拜访／待命）。
+              </p>
             )}
             {forecast && (
               <div className="forecast">
-                <p>
-                  预估伤害 <strong>{forecast.dmg}</strong>
-                  {forecast.double ? " ×2" : ""}
-                </p>
-                <p>
-                  命中 {forecast.hit}% · 必杀 {forecast.crit}%
+                <ForecastStrip
+                  hit={forecast.hit}
+                  atc={forecast.dmg}
+                  def={hoverUnit?.def ?? 0}
+                  double={forecast.double}
+                  triangle={forecast.triangle}
+                />
+                <p className="forecast__crit">
+                  CRT {forecast.crit}%
+                  {forecast.triangle ? " · 三角形攻击！" : ""}
                 </p>
               </div>
             )}
@@ -1212,77 +1578,141 @@ export function BattleView({
             </ul>
           </section>
         </aside>
+        )}
       </div>
       </div>
 
       {talk && (
         <div className="battle__overlay battle__overlay--talk">
-          <div className="battle__modal battle__modal--talk">
-            <p className="battle__brand">对话</p>
-            <div className="talk__head">
-              <Portrait
-                characterId={talk.portraitId}
-                classId={talk.classId}
-                name={talk.title}
-                size={72}
-              />
-              <h2>{talk.title}</h2>
+          <div
+            className="talk-box"
+            role="dialog"
+            aria-label={talk.title}
+            onClick={() => {
+              playSfx("select");
+              if (talk.line + 1 < talk.lines.length) {
+                setTalk({ ...talk, line: talk.line + 1 });
+                return;
+              }
+              if (briefingQueue.length) {
+                const [nextBeat, ...rest] = briefingQueue;
+                setBriefingQueue(rest);
+                setTalk({
+                  title: nextBeat!.speaker,
+                  lines: nextBeat!.lines,
+                  line: 0,
+                  portraitId: nextBeat!.portraitId,
+                  classId: nextBeat!.classId,
+                });
+                return;
+              }
+              setTalk(null);
+            }}
+          >
+            <Portrait
+              characterId={talk.portraitId}
+              classId={talk.classId}
+              name={talk.title}
+              size={64}
+            />
+            <div className="talk-box__body">
+              <p className="talk-box__name">{talk.title}</p>
+              <p className="talk-box__line">{talk.lines[talk.line]}</p>
+              <span className="talk-box__caret" aria-hidden>
+                ▼
+              </span>
             </div>
-            <p className="talk__line">{talk.lines[talk.line]}</p>
-            <button
-              type="button"
-              className="title__cta"
-              onClick={() => {
-                if (talk.line + 1 < talk.lines.length) {
-                  setTalk({ ...talk, line: talk.line + 1 });
-                  return;
-                }
-                if (briefingQueue.length) {
-                  const [nextBeat, ...rest] = briefingQueue;
-                  setBriefingQueue(rest);
-                  setTalk({
-                    title: nextBeat!.speaker,
-                    lines: nextBeat!.lines,
-                    line: 0,
-                    portraitId: nextBeat!.portraitId,
-                    classId: nextBeat!.classId,
-                  });
-                  return;
-                }
-                setTalk(null);
-              }}
-            >
-              {talk.line + 1 < talk.lines.length || briefingQueue.length
-                ? "下一句"
-                : "关闭"}
-            </button>
           </div>
         </div>
       )}
 
       {combatFx && !talk && (
-        <div className={`combat-scene combat-scene--${combatFx.style}`} aria-hidden>
-          <div className="combat-scene__arena">
+        <div
+          className={`combat-scene combat-scene--shake combat-scene--${combatFx.style} combat-scene--spell-${spellPalette(combatFx.spellId)} combat-scene--terrain-${combatFx.terrain}${
+            combatFx.popup?.crit ? " combat-scene--crt-flash" : ""
+          }${
+            combatFx.popup && !combatFx.popup.miss && combatFx.defHp <= 0
+              ? " combat-scene--ko-flash"
+              : ""
+          }`}
+          aria-hidden
+        >
+          <div className={`combat-scene__arena combat-scene__arena--${combatFx.terrain}`}>
+            <span className="combat-scene__sky" aria-hidden />
+            <span
+              className={`combat-scene__floor combat-scene__floor--${combatFx.terrain}`}
+              aria-hidden
+            />
+            {combatFx.popup?.crit ? (
+              <span className="combat-scene__crt-flash" aria-hidden />
+            ) : null}
             <BattlerSprite
+              key={`atk-${combatFx.swing ?? 1}`}
               classId={combatFx.atkClass}
               team={combatFx.atkTeam}
-              striking={combatFx.style === "melee"}
+              striking={combatFx.style === "melee" || combatFx.style === "bow"}
+              size={96}
             />
-            <span
-              className={
-                combatFx.style === "bow"
-                  ? "combat-scene__arrow"
-                  : combatFx.style === "magic"
-                    ? "combat-scene__bolt"
-                    : "combat-scene__slash"
-              }
-            />
+            {combatFx.style === "magic" ? (
+              <SpellFx
+                key={`spell-${combatFx.swing ?? 1}`}
+                palette={spellPalette(combatFx.spellId)}
+                size={56}
+                className="combat-scene__spell-fx"
+              />
+            ) : (
+              <SlashFx
+                key={`slash-${combatFx.swing ?? 1}`}
+                kind={combatFx.style === "bow" ? "bow" : "melee"}
+                size={56}
+                className="combat-scene__slash-fx"
+              />
+            )}
             <BattlerSprite
+              key={`def-${combatFx.swing ?? 1}`}
               classId={combatFx.defClass}
               team={combatFx.defTeam}
               faceLeft
               hitFlash
+              size={96}
             />
+            {combatFx.double ? (
+              <span className="combat-double" aria-hidden>
+                ×{combatFx.swing ?? 1}
+              </span>
+            ) : null}
+            {combatFx.popup &&
+            !combatFx.popup.miss &&
+            combatFx.defHp <= 0 ? (
+              <span className="combat-ko" aria-hidden>
+                KO
+              </span>
+            ) : null}
+            <span
+              className={`combat-dmg${
+                combatFx.popup?.miss
+                  ? " combat-dmg--miss"
+                  : combatFx.popup?.crit
+                    ? " combat-dmg--crit"
+                    : ""
+              }`}
+              aria-hidden
+            >
+              {combatFx.popup?.miss ? (
+                <span className="combat-dmg__miss">MISS</span>
+              ) : (
+                <>
+                  {combatFx.popup?.crit ? (
+                    <span className="combat-dmg__crt">CRT</span>
+                  ) : null}
+                  <NesDigits
+                    value={combatFx.popup?.dmg ?? combatFx.atc}
+                    scale={3}
+                    pad={2}
+                  />
+                </>
+              )}
+            </span>
           </div>
           <div className="combat-scene__strip">
             <div className={`combat-scene__side combat-scene__side--${combatFx.atkTeam}`}>
@@ -1292,17 +1722,29 @@ export function BattleView({
                 name={combatFx.atkName}
                 size={48}
               />
-              <div>
-                <strong>{combatFx.atkName}</strong>
-                <span>{CLASSES[combatFx.atkClass]?.name ?? combatFx.atkClass}</span>
-              </div>
+              <CombatHudSide
+                name={combatFx.atkName}
+                className={CLASSES[combatFx.atkClass]?.name ?? combatFx.atkClass}
+                hp={combatFx.atkHp}
+                maxHp={combatFx.atkMaxHp}
+                hit={combatFx.hit}
+                atc={combatFx.atc}
+                def={combatFx.def}
+                align="left"
+              />
             </div>
             <p className="combat-scene__vs">VS</p>
             <div className={`combat-scene__side combat-scene__side--${combatFx.defTeam}`}>
-              <div>
-                <strong>{combatFx.defName}</strong>
-                <span>{CLASSES[combatFx.defClass]?.name ?? combatFx.defClass}</span>
-              </div>
+              <CombatHudSide
+                name={combatFx.defName}
+                className={CLASSES[combatFx.defClass]?.name ?? combatFx.defClass}
+                hp={combatFx.defHp}
+                maxHp={combatFx.defMaxHp}
+                hit={combatFx.hit}
+                atc={combatFx.atc}
+                def={combatFx.def}
+                align="right"
+              />
               <Portrait
                 characterId={combatFx.defId}
                 classId={combatFx.defClass}
@@ -1315,31 +1757,12 @@ export function BattleView({
       )}
 
       {levelFlash && !talk && (
-        <div className="battle__overlay battle__overlay--level">
-          <div className="battle__modal battle__modal--level">
-            <p className="battle__brand">LEVEL UP</p>
-            <h2>
-              {levelFlash.name} → Lv.{levelFlash.level}
-            </h2>
-            <ul className="level-gains">
-              {(Object.entries(levelFlash.gains) as [StatGainKey, number][]).map(
-                ([k, v]) =>
-                  v ? (
-                    <li key={k}>
-                      {STAT_LABEL[k]} <strong>+{v}</strong>
-                    </li>
-                  ) : null,
-              )}
-            </ul>
-            <button
-              type="button"
-              className="title__cta"
-              onClick={() => setLevelFlash(null)}
-            >
-              继续
-            </button>
-          </div>
-        </div>
+        <LevelUpPanel
+          name={levelFlash.name}
+          level={levelFlash.level}
+          gains={levelFlash.gains}
+          onDismiss={() => setLevelFlash(null)}
+        />
       )}
 
       {(phase === "victory" || phase === "defeat") && !levelFlash && (
@@ -1414,6 +1837,7 @@ export function BattleView({
                 setVisitedVillages(new Set());
                 enemyTurnRef.current = 0;
                 firedWaves.current = new Set();
+                setPlayerTurn(1);
                 setPhase("player");
                 setMode({ kind: "idle" });
                 setTalk(null);
@@ -1430,16 +1854,6 @@ export function BattleView({
     </div>
   );
 }
-
-const STAT_LABEL: Record<StatGainKey, string> = {
-  maxHp: "HP",
-  atk: "力",
-  skl: "技",
-  spd: "速",
-  lck: "幸",
-  def: "守",
-  res: "魔防",
-};
 
 function UnitCard({ unit }: { unit: BattleUnit }) {
   const cls = CLASSES[unit.classId];
@@ -1598,11 +2012,49 @@ function BattleTradePanel({
   );
 }
 
-function combatStyleFor(unit: BattleUnit): "melee" | "bow" | "magic" {
+type CombatFxStyle = "melee" | "bow" | "magic";
+
+function combatStyleFor(unit: BattleUnit): CombatFxStyle {
   const w = equippedWeapon(unit);
   if (w.magical || w.kind === "magic") return "magic";
   if (w.kind === "bow") return "bow";
   return "melee";
+}
+
+/** HIT / displayed ATC (forecast dmg) / DEF for the bank000 combat strip. */
+function combatHudStats(
+  atk: BattleUnit,
+  def: BattleUnit,
+  map: Parameters<typeof forecastDamage>[2],
+  playerTurn: number,
+): { hit: number; atc: number; def: number } {
+  const fc = forecastDamage(atk, def, map, playerTurn);
+  return { hit: fc.hit, atc: fc.dmg, def: def.def };
+}
+
+/** NES Gaiden spell projectile palette keyed by weapon id. */
+function spellPalette(spellId?: string): string {
+  switch (spellId) {
+    case "fire":
+    case "ragnarok":
+      return "fire";
+    case "thunder":
+    case "excalibur":
+      return "thunder";
+    case "seraphim":
+    case "angel":
+    case "aura":
+      return "holy";
+    case "nosferatu":
+    case "miasma":
+    case "death":
+    case "medusa":
+    case "oculus":
+    case "ocular_beam":
+      return "dark";
+    default:
+      return "arcane";
+  }
 }
 
 function wait(ms: number) {

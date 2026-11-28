@@ -11,6 +11,10 @@ const CHAR_TILE: Record<string, TileKind> = {
   s: "sand",
   c: "castle",
   S: "shrine",
+  /** Bog / swamp (Gaiden −5 HP per phase) */
+  b: "swamp",
+  /** Warp pad */
+  T: "warp",
 };
 
 export function rowsToTiles(rows: string[]): { width: number; height: number; tiles: TileKind[] } {
@@ -29,21 +33,36 @@ export function makeMap(
   name: string,
   rows: string[],
   objective = "击败全部敌人",
-  extras?: Pick<MapDef, "objectiveKind" | "seizeKey" | "fog" | "sightRange">,
+  extras?: Pick<MapDef, "objectiveKind" | "seizeKey" | "fog" | "sightRange" | "warps">,
 ): MapDef {
   const { width, height, tiles } = rowsToTiles(rows);
   return { id, name, width, height, tiles, objective, ...extras };
 }
 
-/** Gaiden dungeon / temple interiors use fog of war. */
-export function mapWantsFog(chapterId: string): boolean {
-  return (
-    chapterId.includes("duma-temple") ||
-    chapterId.includes("duma-tower") ||
-    chapterId.includes("mouth") ||
-    chapterId.includes("white-door") ||
-    chapterId.includes("dragons-maw")
-  );
+/** Pair every warp tile with the next warp tile (cyclic) for simple Gaiden pads. */
+export function autoPairWarps(map: MapDef): MapDef {
+  const pads: string[] = [];
+  for (let y = 0; y < map.height; y++) {
+    for (let x = 0; x < map.width; x++) {
+      if (map.tiles[y * map.width + x] === "warp") pads.push(`${x},${y}`);
+    }
+  }
+  if (pads.length < 2) return map;
+  const warps: Record<string, string> = { ...(map.warps ?? {}) };
+  for (let i = 0; i < pads.length; i++) {
+    const from = pads[i]!;
+    const to = pads[(i + 1) % pads.length]!;
+    warps[from] = to;
+  }
+  return { ...map, warps };
+}
+
+/**
+ * NES Fire Emblem Gaiden has no battle fog of war.
+ * Kept as a hook for optional remake-style fog; currently always off for parity.
+ */
+export function mapWantsFog(_chapterId: string): boolean {
+  return false;
 }
 
 /**
@@ -52,6 +71,7 @@ export function mapWantsFog(chapterId: string): boolean {
  */
 export function dungeonizeTiles(tiles: TileKind[]): TileKind[] {
   return tiles.map((t) => {
+    if (t === "warp" || t === "swamp" || t === "fort" || t === "water") return t;
     if (t === "forest") return "castle";
     if (t === "plains") return "shrine";
     if (t === "sand") return "castle";

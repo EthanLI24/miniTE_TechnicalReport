@@ -143,6 +143,30 @@ export const REINFORCEMENTS: Record<string, ReinforcementWave[]> = {
       ["r3", "死灵龙", "necrodragon", 12, 1],
     ]),
   ],
+  "alm-rigel-plains": [
+    wave(2, [
+      ["r1", "平原骑兵", "cavalier", 1, 1],
+      ["r2", "平原弓兵", "archer", 12, 1],
+    ]),
+  ],
+  "alm-dragons-maw": [
+    wave(2, [
+      ["r1", "龙穴石像鬼", "gargoyle", 1, 1],
+      ["r2", "龙穴魔女", "witch", 12, 1],
+    ]),
+  ],
+  "alm-border": [
+    wave(2, [
+      ["r1", "国境援军", "soldier", 1, 1],
+      ["r2", "国境援军", "archer", 12, 1],
+    ]),
+  ],
+  "alm-secret-shrine": [
+    wave(2, [
+      ["r1", "神殿魔物", "bonewalker", 1, 2],
+      ["r2", "神殿魔女", "witch", 12, 2],
+    ]),
+  ],
   "alm-rigel-castle": [
     wave(2, [
       ["r1", "禁卫援军", "paladin", 1, 1],
@@ -167,8 +191,14 @@ export const REINFORCEMENTS: Record<string, ReinforcementWave[]> = {
   ],
   "celica-novis": [
     wave(2, [
-      ["r1", "诺维斯海盗", "mercenary", 1, 1],
-      ["r2", "诺维斯海盗", "fighter", 2, 1],
+      ["r1", "墓地亡灵", "revenant", 1, 1],
+      ["r2", "墓地亡灵", "bonewalker", 2, 1],
+    ]),
+  ],
+  "celica-coast": [
+    wave(2, [
+      ["r1", "海岸海盗", "brigand", 1, 1],
+      ["r2", "海岸海盗", "archer", 12, 1],
     ]),
   ],
   "celica-pirate": [

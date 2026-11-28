@@ -1166,9 +1166,217 @@
 .combat-scene__arena > .combat-scene__arrow,
 .combat-scene__arena > .combat-scene__bolt,
 .combat-scene__arena > .combat-scene__spell-fx,
-.combat-scene__arena > .spell-fx {
+.combat-scene__arena > .combat-scene__slash-fx,
+.combat-scene__arena > .spell-fx,
+.combat-scene__arena > .slash-fx,
+.combat-scene__arena > .combat-dmg {
   position: relative;
   z-index: 1;
+}
+
+.slash-fx {
+  display: block;
+  flex-shrink: 0;
+  align-self: center;
+  margin-bottom: 3.5rem;
+  animation: slash-fx-fly 0.42s steps(4) both;
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.45));
+}
+
+@keyframes slash-fx-fly {
+  from {
+    background-position-x: 0;
+    transform: translateX(-18px) scale(0.85);
+    opacity: 0.4;
+  }
+  to {
+    background-position-x: calc(var(--slash-fx-size, 56px) * -4);
+    transform: translateX(22px) scale(1.15);
+    opacity: 1;
+  }
+}
+
+.combat-dmg {
+  position: absolute !important;
+  right: 18%;
+  top: 28%;
+  z-index: 3 !important;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  animation: combat-dmg-pop 0.55s steps(4) both;
+  filter: drop-shadow(0 2px 0 #000);
+  pointer-events: none;
+}
+
+.combat-dmg__miss {
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.7rem;
+  color: #f8f8f8;
+  letter-spacing: 0.08em;
+  text-shadow: 2px 0 #000, -2px 0 #000, 0 2px #000, 0 -2px #000;
+}
+
+.combat-dmg__crt {
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.4rem;
+  color: #f8d030;
+  letter-spacing: 0.1em;
+}
+
+.combat-dmg--miss {
+  right: 22%;
+}
+
+.combat-dmg--crit .nes-digits {
+  filter: brightness(1.35) saturate(1.4);
+}
+
+.combat-double {
+  position: absolute !important;
+  left: 50%;
+  top: 12%;
+  z-index: 4 !important;
+  transform: translateX(-50%);
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.55rem;
+  color: #f8d030;
+  text-shadow: 2px 0 #000, -2px 0 #000, 0 2px #000, 0 -2px #000;
+  pointer-events: none;
+}
+
+/* NES CRT white flash on critical hit (full arena blink). */
+.combat-scene__crt-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  background: #f8f8f8;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: combat-crt-flash 0.22s steps(2) both;
+}
+
+@keyframes combat-crt-flash {
+  0% {
+    opacity: 0.95;
+  }
+  50% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.combat-scene--crt-flash .combat-scene__arena {
+  animation: combat-crt-arena 0.22s steps(2) both;
+}
+
+@keyframes combat-crt-arena {
+  0% {
+    filter: brightness(2.4) contrast(1.2);
+  }
+  100% {
+    filter: none;
+  }
+}
+
+.combat-scene--ko-flash .combat-scene__arena {
+  animation: combat-ko-arena 0.55s steps(3) both;
+}
+
+@keyframes combat-ko-arena {
+  0%,
+  40% {
+    filter: brightness(1.8) saturate(0.4);
+  }
+  100% {
+    filter: none;
+  }
+}
+
+.combat-ko {
+  position: absolute !important;
+  left: 58%;
+  top: 22%;
+  z-index: 5 !important;
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.85rem;
+  color: #f83030;
+  letter-spacing: 0.12em;
+  text-shadow: 2px 0 #000, -2px 0 #000, 0 2px #000, 0 -2px #000;
+  animation: combat-ko-flash 0.55s steps(3) both;
+  pointer-events: none;
+}
+
+@keyframes combat-ko-flash {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.combat-scene:has(.combat-ko) .battler--face-left {
+  animation: battler-ko-fade 0.55s steps(3) both;
+}
+
+@keyframes battler-ko-fade {
+  0% {
+    filter: brightness(2);
+    opacity: 1;
+  }
+  100% {
+    filter: brightness(0.4) grayscale(0.6);
+    opacity: 0.35;
+    transform: scaleX(-1) translateY(8px);
+  }
+}
+
+@keyframes combat-dmg-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.7);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.15);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(-18px) scale(1);
+  }
+}
+
+/* NES map cursor — blinking corner brackets on hovered cell */
+.cell--hover::after {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  z-index: 4;
+  pointer-events: none;
+  box-shadow:
+    inset 2px 2px 0 #f8f8f8,
+    inset -2px -2px 0 #f8f8f8;
+  animation: map-cursor-blink 0.45s steps(2) infinite;
+}
+
+@keyframes map-cursor-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
 }
 
 .spell-fx {
@@ -1402,6 +1610,7 @@
   animation: battler-recoil-left 0.38s ease-out;
 }
 
+/* Rows 0–4 strike cycle; row 5 is hurt (set via inline Y when hitFlash). */
 @keyframes battler-strike-frames {
   from { background-position-y: 0; }
   to { background-position-y: calc(var(--battler-cell, 48px) * -5); }
@@ -1552,8 +1761,7 @@
   }
 }
 
-.battle__overlay--level,
-.battle__overlay--talk {
+.battle__overlay--level {
   background: rgba(0, 0, 0, 0.72);
 }
 

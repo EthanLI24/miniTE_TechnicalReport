@@ -1,5 +1,12 @@
 import { CHARACTERS } from "../data/characters";
-import { CLASSES, TILE_AVOID, TILE_DEF_BONUS, TILE_MOVE_COST } from "../data/classes";
+import {
+  CLASSES,
+  CLASS_MOVE_GROUP,
+  GROUP_TILE_COST,
+  TILE_AVOID,
+  TILE_DEF_BONUS,
+  TILE_MOVE_COST,
+} from "../data/classes";
 import { weaponForClass, WEAPONS } from "../data/weapons";
 import type {
   BattleLogEntry,
@@ -74,12 +81,31 @@ function spawnUnit(
   const o = u.overrides ?? {};
   const maxHp = o.maxHp ?? cls.maxHp;
   const cid = u.characterId ?? (u.team === "player" ? u.id : undefined);
-  const weaponId =
-    (cid && equipment?.[cid]) ||
-    (cid === "alm" ? "falchion" : undefined) ||
-    weaponForClass(u.classId).id;
+  // Story weapons (Falchion / Royal Sword) come only via equipment / bags — never forced.
+  let weaponId = (cid && equipment?.[cid]) || weaponForClass(u.classId).id;
+  // NES Gaiden: Emperor Rudolf wields Gradivus on Rigel Castle.
+  if (u.name === "鲁道夫" || u.characterId === "rudolf") {
+    weaponId = "gradivus";
+  }
   const wpn = WEAPONS[weaponId] ?? weaponForClass(u.classId);
   const accessoryId = cid ? accessories?.[cid] : undefined;
+  const acc = accessoryId ? WEAPONS[accessoryId] : undefined;
+  let spd = o.spd ?? cls.spd;
+  let lck = o.lck ?? cls.lck;
+  let def = o.def ?? cls.def;
+  let res = o.res ?? cls.res;
+  let move = cls.move;
+  let attackRange = wpn.range;
+  if (acc) {
+    if (acc.defBonus) def += acc.defBonus;
+    if (acc.resBonus) res += acc.resBonus;
+    if (acc.moveBonus) move += acc.moveBonus;
+    if (acc.fixSpd != null) spd = acc.fixSpd;
+    if (acc.fixLck != null) lck = acc.fixLck;
+    if (acc.magicRange && (wpn.magical || cls.magical)) {
+      attackRange = [wpn.range[0], acc.magicRange];
+    }
+  }
   return {
     id: u.id,
     name: u.name,
@@ -91,12 +117,12 @@ function spawnUnit(
     maxHp,
     atk: o.atk ?? cls.atk,
     skl: o.skl ?? cls.skl,
-    spd: o.spd ?? cls.spd,
-    lck: o.lck ?? cls.lck,
-    def: o.def ?? cls.def,
-    res: o.res ?? cls.res,
-    move: cls.move,
-    attackRange: wpn.range,
+    spd,
+    lck,
+    def,
+    res,
+    move,
+    attackRange,
     moved: false,
     alive: true,
     characterId: u.characterId,
@@ -149,15 +175,35 @@ export function spawnChapterUnits(
     if (cid && rosterStates?.[cid]) {
       const grown = applyRosterToBattleUnit(base, rosterStates[cid]);
       const wpn = equippedWeapon(grown);
-      return {
+      const withGear = {
         ...grown,
         attackRange: wpn.range,
         weaponId: wpn.id,
         accessoryId: accessories?.[cid] ?? grown.accessoryId,
       };
+      return applyAccessoryBonuses(withGear);
     }
     return base;
   });
+}
+
+/** Re-apply Gaiden ring/shield bonuses after roster stats overwrite spawn defaults. */
+export function applyAccessoryBonuses(unit: BattleUnit): BattleUnit {
+  if (!unit.accessoryId) return unit;
+  const acc = WEAPONS[unit.accessoryId];
+  if (!acc) return unit;
+  const wpn = equippedWeapon(unit);
+  const cls = CLASSES[unit.classId];
+  let { spd, lck, def, res, move, attackRange } = unit;
+  if (acc.defBonus) def += acc.defBonus;
+  if (acc.resBonus) res += acc.resBonus;
+  if (acc.moveBonus) move += acc.moveBonus;
+  if (acc.fixSpd != null) spd = acc.fixSpd;
+  if (acc.fixLck != null) lck = acc.fixLck;
+  if (acc.magicRange && (wpn.magical || cls?.magical)) {
+    attackRange = [wpn.range[0], acc.magicRange];
+  }
+  return { ...unit, spd, lck, def, res, move, attackRange };
 }
 
 /** Chebyshev sight cells around living player units (fog of war). */
@@ -217,7 +263,54 @@ const FLYING = new Set([
 function moveCostFor(unit: BattleUnit, tile: string): number {
   // Gaiden fliers treat all passable terrain as 1 and can cross water/peaks.
   if (FLYING.has(unit.classId)) return 1;
+  const group = CLASS_MOVE_GROUP[unit.classId] ?? "infantry";
+  const override = GROUP_TILE_COST[group]?.[tile as keyof typeof TILE_MOVE_COST];
+  if (override != null) return override;
   return TILE_MOVE_COST[tile as keyof typeof TILE_MOVE_COST] ?? 99;
+}
+
+/** Adjacent allied living units (for Gaiden free trade). */
+export function adjacentAllies(
+  units: BattleUnit[],
+  unit: BattleUnit,
+): BattleUnit[] {
+  return units.filter((u) => {
+    if (!u.alive || u.id === unit.id || u.team !== unit.team) return false;
+    return Math.abs(u.x - unit.x) + Math.abs(u.y - unit.y) === 1;
+  });
+}
+
+/** Teleport unit standing on a warp pad if destination is free. */
+export function tryWarpPad(
+  map: MapDef,
+  units: BattleUnit[],
+  unit: BattleUnit,
+  log: BattleLogEntry[],
+  nextId: () => number,
+): boolean {
+  const warps = map.warps;
+  if (!warps) return false;
+  const destKey = warps[key(unit.x, unit.y)];
+  if (!destKey) return false;
+  const [dx, dy] = destKey.split(",").map(Number);
+  if (dx == null || dy == null || Number.isNaN(dx) || Number.isNaN(dy)) return false;
+  if (!tileAt(map, dx, dy)) return false;
+  if (unitAt(units, dx, dy)) {
+    log.push({
+      id: nextId(),
+      text: `${unit.name} 的传送阵出口被占据，无法传送`,
+    });
+    return false;
+  }
+  const ox = unit.x;
+  const oy = unit.y;
+  unit.x = dx;
+  unit.y = dy;
+  log.push({
+    id: nextId(),
+    text: `${unit.name} 踏入传送阵：(${ox + 1},${oy + 1}) → (${dx + 1},${dy + 1})`,
+  });
+  return true;
 }
 
 /** BFS move range keyed as "x,y" */
@@ -301,7 +394,15 @@ const HEAL_CLASSES = new Set(["cleric", "saint", "priestess", "princess"]);
 export function canHeal(unit: BattleUnit): boolean {
   if (HEAL_CLASSES.has(unit.classId)) return true;
   const wpn = equippedWeapon(unit);
-  return wpn.id === "heal_ring" || wpn.id === "recover" || wpn.id === "angel";
+  return (
+    wpn.id === "heal_ring" ||
+    wpn.id === "recover" ||
+    wpn.id === "physic" ||
+    wpn.id === "fortify" ||
+    wpn.id === "warp" ||
+    wpn.id === "angel" ||
+    wpn.id === "seraphim"
+  );
 }
 
 /** Gaiden: casting magic spends caster HP. */
@@ -331,25 +432,32 @@ export function computeHealCells(
   fromY = unit.y,
 ): Set<string> {
   if (!canHeal(unit)) return new Set();
-  const [minR, maxR] = unit.attackRange;
+  const wpn = equippedWeapon(unit);
+  // Gaiden Physic / Fortify: long-range white magic; Warp: adjacent ally.
+  const [minR, maxR] =
+    wpn.id === "physic" || wpn.id === "fortify" || wpn.id === "warp"
+      ? wpn.range
+      : unit.attackRange;
   const cells = new Set<string>();
   for (let y = 0; y < map.height; y++) {
     for (let x = 0; x < map.width; x++) {
       const d = Math.abs(x - fromX) + Math.abs(y - fromY);
       if (d < minR || d > maxR) continue;
       const ally = unitAt(units, x, y);
-      if (
-        ally &&
-        ally.team === unit.team &&
-        ally.alive &&
-        ally.id !== unit.id &&
-        ally.hp < ally.maxHp
-      ) {
-        cells.add(key(x, y));
-      }
+      if (!ally || ally.team !== unit.team || !ally.alive || ally.id === unit.id) continue;
+      // Warp targets any living ally; heals need wounds
+      if (wpn.id === "warp" || ally.hp < ally.maxHp) cells.add(key(x, y));
     }
   }
   return cells;
+}
+
+/** Gaiden Recover/Physic: restore (user's atk/mag) HP. */
+export function healAmount(healer: BattleUnit): number {
+  const wpn = equippedWeapon(healer);
+  if (wpn.id === "heal_ring") return Math.max(10, Math.floor(healer.atk * 0.5) + 5);
+  // Recover / Physic / Fortify: heal = caster's strength/magic
+  return Math.max(1, healer.atk);
 }
 
 export function resolveHeal(
@@ -359,15 +467,43 @@ export function resolveHeal(
   nextId: () => number,
 ): void {
   if (!payMagicCost(healer, log, nextId)) return;
-  const wpn = equippedWeapon(healer);
-  const base = wpn.id === "recover" ? 18 : 10;
-  const amount = Math.max(base, Math.floor(healer.atk * 0.8) + 5);
+  const amount = healAmount(healer);
   const before = target.hp;
   target.hp = Math.min(target.maxHp, target.hp + amount);
   log.push({
     id: nextId(),
     text: `${healer.name} 治疗 ${target.name}，恢复 ${target.hp - before}`,
   });
+}
+
+/** Gaiden Fortify: heal all wounded allies in range. */
+export function resolveFortify(
+  healer: BattleUnit,
+  units: BattleUnit[],
+  map: MapDef,
+  log: BattleLogEntry[],
+  nextId: () => number,
+): void {
+  const wpn = equippedWeapon(healer);
+  if (wpn.id !== "fortify") {
+    return;
+  }
+  if (!payMagicCost(healer, log, nextId)) return;
+  const amount = healAmount(healer);
+  const cells = computeHealCells(map, units, healer);
+  for (const k of cells) {
+    const { x, y } = parseKey(k);
+    const ally = unitAt(units, x, y);
+    if (!ally || !ally.alive) continue;
+    const before = ally.hp;
+    ally.hp = Math.min(ally.maxHp, ally.hp + amount);
+    if (ally.hp > before) {
+      log.push({
+        id: nextId(),
+        text: `${healer.name} 的群体治愈恢复了 ${ally.name} ${ally.hp - before}`,
+      });
+    }
+  }
 }
 
 export function equippedWeapon(unit: BattleUnit): ReturnType<typeof weaponForClass> {
@@ -382,33 +518,147 @@ export function hitRate(attacker: BattleUnit, defender: BattleUnit, tile: TileKi
   return Math.max(5, Math.min(100, hit - avoid));
 }
 
+const TERROR_CLASSES = new Set([
+  "necrodragon",
+  "gargoyle",
+  "deathgoyle",
+  "mogall",
+  "revenant",
+  "bonewalker",
+  "witch",
+  "cantor",
+]);
+
+/** NES Gaiden: Jedah only takes damage on player turns 4, 8, 12, … */
+export function isJedahUnit(unit: BattleUnit): boolean {
+  return (
+    !!unit.boss &&
+    (unit.name === "杰达" || unit.characterId === "jedah")
+  );
+}
+
+/** True when Jedah's barrier is active (no damage this turn). */
+export function jedahBarrierUp(unit: BattleUnit, playerTurn: number): boolean {
+  if (!isJedahUnit(unit)) return false;
+  // playerTurn <= 0: autoplay / unspecified — do not soft-lock clears.
+  if (playerTurn <= 0) return false;
+  return playerTurn % 4 !== 0;
+}
+
+/** NES Gaiden final boss. */
+export function isDumaUnit(unit: BattleUnit): boolean {
+  return !!unit.boss && (unit.name === "杜马" || unit.characterId === "duma");
+}
+
+/** Falchion / Nosferatu pierce Duma's seal when HP < 52. */
+export function piercesDumaSeal(weaponId: string): boolean {
+  return weaponId === "falchion" || weaponId === "nosferatu";
+}
+
+/**
+ * When Duma's HP is already below 52 at combat start, non-pierce attacks
+ * are sealed (deal nothing; attacker still suffers the counter).
+ */
+export function dumaAttackSealed(
+  defender: BattleUnit,
+  weaponId: string,
+): boolean {
+  if (!isDumaUnit(defender)) return false;
+  if (defender.hp >= 52) return false;
+  return !piercesDumaSeal(weaponId);
+}
+
 export function forecastDamage(
   attacker: BattleUnit,
   defender: BattleUnit,
   map: MapDef,
+  playerTurn = 0,
 ): { dmg: number; hit: number; crit: number; double: boolean; weaponName?: string } {
   const tile = tileAt(map, defender.x, defender.y) ?? "plains";
   const defBonus = TILE_DEF_BONUS[tile];
   const wpn = equippedWeapon(attacker);
   const magical = wpn.magical || !!CLASSES[attacker.classId]?.magical;
-  const mitigation = magical ? defender.res : defender.def + defBonus;
-  const eff =
-    wpn.effectiveVs?.includes(defender.classId) ||
-    (wpn.id === "falchion" && defender.boss)
-      ? wpn.mt
-      : 0;
-  const raw = Math.max(0, attacker.atk + wpn.mt + eff - mitigation);
+  const defAcc = defender.accessoryId ? WEAPONS[defender.accessoryId] : undefined;
+  let defStat = defender.def + defBonus;
+  if (defAcc?.terrorDefBonus && TERROR_CLASSES.has(attacker.classId)) {
+    defStat += defAcc.terrorDefBonus;
+  }
+  const mitigation = magical ? defender.res : defStat;
+  const falconSlayer =
+    attacker.classId === "falcon_knight" && TERROR_CLASSES.has(defender.classId);
+  const isEff =
+    !!wpn.effectiveVs?.includes(defender.classId) ||
+    (wpn.id === "falchion" && !!defender.boss) ||
+    falconSlayer;
+  // Lightning Sword: mt-only vs res. Nosferatu / Medusa handled in resolve.
+  // Gaiden effective weapons deal atk + 3×mt − def (mt counted thrice).
+  const atkStat = wpn.ignoreAtk ? 0 : attacker.atk;
+  const effMt = isEff ? wpn.mt * 3 : wpn.mt;
+  const raw = Math.max(0, atkStat + effMt - mitigation);
   const defCls = CLASSES[defender.classId];
   const taken = magical
     ? (defCls?.magTaken ?? 1)
     : (defCls?.physTaken ?? 1);
-  // Effective weapons (Falchion vs dragons) ignore monster damage reduction.
-  const mult = eff > 0 ? 1 : taken;
-  const dmg = Math.max(1, Math.floor(raw * mult));
-  const hit = hitRate(attacker, defender, tile);
-  const crit = Math.max(0, attacker.skl - defender.lck + wpn.crit);
-  const double = attacker.spd >= defender.spd + 4;
+  // Effective weapons / Falcon Knight Slayer ignore monster damage reduction.
+  const mult = isEff ? 1 : taken;
+  let dmg = Math.max(0, Math.floor(raw * mult));
+  if (wpn.setHpToOne) {
+    dmg = defender.hp <= 1 ? defender.hp : Math.max(0, defender.hp - 1);
+  } else if (dmg < 1 && !wpn.drain) {
+    dmg = 1;
+  }
+  if (wpn.drain && dmg < 1) dmg = Math.max(1, attacker.atk - defender.res);
+  // NES Gaiden Jedah: barrier blocks all damage except every 4th turn (cap 1).
+  if (jedahBarrierUp(defender, playerTurn)) {
+    dmg = 0;
+  } else if (
+    playerTurn > 0 &&
+    isJedahUnit(defender) &&
+    dmg > 0 &&
+    !wpn.setHpToOne
+  ) {
+    dmg = 1;
+  }
+  // NES Gaiden Duma: when HP < 52, only Falchion / Nosferatu deal damage.
+  if (dumaAttackSealed(defender, wpn.id)) {
+    dmg = 0;
+  }
+  let hit = hitRate(attacker, defender, tile);
+  // Hexlock Shield: enemy black magic hits at 10%
+  if (defAcc?.passive === "hexlock" && magical) {
+    hit = Math.min(hit, 10);
+  }
+  let crit = Math.max(0, attacker.skl - defender.lck + wpn.crit);
+  // Prayer Ring: 100% crit when HP ≤ 50%
+  const atkAcc = attacker.accessoryId ? WEAPONS[attacker.accessoryId] : undefined;
+  if (atkAcc?.passive === "prayer" && attacker.hp * 2 <= attacker.maxHp) {
+    crit = 100;
+  }
+  // Weapon weight lowers attack speed (Gaiden AS = spd − weight).
+  const atkAs = attacker.spd - weaponWeight(wpn);
+  const defWpn = equippedWeapon(defender);
+  const defAs = defender.spd - weaponWeight(defWpn);
+  const double = atkAs >= defAs + 4;
   return { dmg, hit, crit, double, weaponName: wpn.name };
+}
+
+/** Explicit weight, else Gaiden-ish defaults by weapon kind. */
+function weaponWeight(wpn: { weight?: number; kind: string; mt: number }): number {
+  if (wpn.weight != null) return wpn.weight;
+  switch (wpn.kind) {
+    case "axe":
+      return 3 + Math.floor(wpn.mt / 6);
+    case "lance":
+      return 2 + Math.floor(wpn.mt / 8);
+    case "bow":
+      return 1 + Math.floor(wpn.mt / 8);
+    case "sword":
+      return Math.floor(wpn.mt / 10);
+    case "magic":
+      return 0;
+    default:
+      return 0;
+  }
 }
 
 /**
@@ -426,16 +676,73 @@ export function killExpAmount(attacker: BattleUnit, defender: BattleUnit): numbe
   return Math.max(8, Math.min(52, amount));
 }
 
+/**
+ * Gaiden combat participation EXP when the foe survives.
+ * Roughly ~⅓ of a kill, scaled by damage dealt vs foe max HP.
+ */
+export function combatExpAmount(
+  attacker: BattleUnit,
+  defender: BattleUnit,
+  damageDealt: number,
+): number {
+  if (damageDealt <= 0) return 0;
+  const kill = killExpAmount(attacker, defender);
+  const portion = Math.min(1, damageDealt / Math.max(1, defender.maxHp));
+  return Math.max(1, Math.min(18, Math.floor(kill * 0.28 * (0.5 + portion))));
+}
+
+const WHITEWINGS = new Set(["palla", "catria", "est"]);
+
+/** Gaiden Triangle Attack: all three Whitewings adjacent to the same foe → guaranteed crit. */
+export function triangleAttackReady(
+  units: BattleUnit[],
+  attacker: BattleUnit,
+  defender: BattleUnit,
+): boolean {
+  const atkId = attacker.characterId ?? attacker.id;
+  if (!WHITEWINGS.has(atkId) || attacker.team !== "player") return false;
+  const sisters = units.filter((u) => {
+    if (!u.alive || u.team !== "player") return false;
+    const cid = u.characterId ?? u.id;
+    return WHITEWINGS.has(cid);
+  });
+  if (sisters.length < 3) return false;
+  return sisters.every((u) => {
+    const dist = Math.abs(u.x - defender.x) + Math.abs(u.y - defender.y);
+    return dist === 1;
+  });
+}
+
+/** Outcome of the attacker's first strike (for NES damage / MISS / CRT popups). */
+export type StrikeResult = {
+  miss: boolean;
+  crit: boolean;
+  dmg: number;
+  sealed?: boolean;
+};
+
 export function resolveAttack(
   attacker: BattleUnit,
   defender: BattleUnit,
   map: MapDef,
   log: BattleLogEntry[],
   nextId: () => number,
-): void {
+  allUnits?: BattleUnit[],
+  playerTurn = 0,
+): StrikeResult {
   const paid = new Set<string>();
-  const strike = (a: BattleUnit, d: BattleUnit) => {
+  const roster = allUnits ?? [attacker, defender];
+  const triangle = triangleAttackReady(roster, attacker, defender);
+  if (triangle) {
+    log.push({ id: nextId(), text: "白骑士的三角形攻击！" });
+  }
+  let primary: StrikeResult | null = null;
+  const recordPrimary = (r: StrikeResult) => {
+    if (!primary) primary = r;
+  };
+  const strike = (a: BattleUnit, d: BattleUnit, forceCrit = false) => {
     if (!a.alive || !d.alive) return;
+    const isPrimary = a.id === attacker.id && d.id === defender.id && !primary;
     const wpn = equippedWeapon(a);
     if ((wpn.hpCost ?? 0) > 0 && !paid.has(a.id)) {
       if (!payMagicCost(a, log, nextId)) return;
@@ -447,34 +754,115 @@ export function resolveAttack(
         return;
       }
     }
-    const { dmg, hit, crit } = forecastDamage(a, d, map);
+    // Gaiden Expel: remove terror units from the map
+    if (wpn.expelTerrors) {
+      if (!TERROR_CLASSES.has(d.classId)) {
+        log.push({ id: nextId(), text: `${wpn.name} 对 ${d.name} 无效` });
+        if (isPrimary) recordPrimary({ miss: true, crit: false, dmg: 0 });
+        return;
+      }
+      d.hp = 0;
+      d.alive = false;
+      log.push({ id: nextId(), text: `${a.name} 以${wpn.name}驱散了 ${d.name}` });
+      if (isPrimary) recordPrimary({ miss: false, crit: false, dmg: 99 });
+      return;
+    }
+    if (jedahBarrierUp(d, playerTurn)) {
+      log.push({
+        id: nextId(),
+        text: `${d.name} 的结界挡下了攻击！（每第4回合才可伤害）`,
+      });
+      if (isPrimary) recordPrimary({ miss: true, crit: false, dmg: 0 });
+      return;
+    }
+    const { dmg, hit, crit } = forecastDamage(a, d, map, playerTurn);
     const roll = Math.random() * 100;
-    if (roll > hit) {
+    if (!forceCrit && roll > hit) {
       log.push({ id: nextId(), text: `${a.name} 未命中 ${d.name}` });
+      if (isPrimary) recordPrimary({ miss: true, crit: false, dmg: 0 });
       return;
     }
     let final = dmg;
-    if (Math.random() * 100 < crit) {
+    let didCrit = false;
+    if (!wpn.setHpToOne && (forceCrit || Math.random() * 100 < crit)) {
       final *= 2;
-      log.push({ id: nextId(), text: `${a.name} 暴击！对 ${d.name} 造成 ${final}` });
+      didCrit = true;
+      log.push({
+        id: nextId(),
+        text: forceCrit
+          ? `${a.name} 三角形攻击暴击！对 ${d.name} 造成 ${final}`
+          : `${a.name} 暴击！对 ${d.name} 造成 ${final}`,
+      });
+    } else if (wpn.setHpToOne) {
+      log.push({
+        id: nextId(),
+        text:
+          d.hp <= 1
+            ? `${a.name} 的${wpn.name}杀死了 ${d.name}`
+            : `${a.name} 的${wpn.name}将 ${d.name} 逼至濒死`,
+      });
     } else {
       log.push({ id: nextId(), text: `${a.name} 攻击 ${d.name}，造成 ${final}` });
     }
+    if (isPrimary) recordPrimary({ miss: false, crit: didCrit, dmg: final });
     d.hp = Math.max(0, d.hp - final);
+    if (wpn.drain && final > 0 && a.alive) {
+      const before = a.hp;
+      a.hp = Math.min(a.maxHp, a.hp + final);
+      if (a.hp > before) {
+        log.push({
+          id: nextId(),
+          text: `${a.name} 吸取了 ${a.hp - before} HP`,
+        });
+      }
+    }
+    if (wpn.selfHurt && a.alive) {
+      const chance = Math.max(0, 21 - (a.lck ?? 0));
+      if (Math.random() * 100 < chance) {
+        const recoil = Math.max(1, Math.floor(final / 2));
+        a.hp = Math.max(0, a.hp - recoil);
+        log.push({
+          id: nextId(),
+          text: `${a.name} 被影之剑反噬，受到 ${recoil}`,
+        });
+        if (a.hp <= 0) {
+          a.alive = false;
+          log.push({ id: nextId(), text: `${a.name} 因反噬倒下` });
+        }
+      }
+    }
     if (d.hp <= 0) {
       d.alive = false;
       log.push({ id: nextId(), text: `${d.name} 被击败` });
     }
   };
 
-  const { double } = forecastDamage(attacker, defender, map);
-  strike(attacker, defender);
+  const atkWpn = equippedWeapon(attacker);
+  const sealed = dumaAttackSealed(defender, atkWpn.id);
+  if (sealed) {
+    log.push({
+      id: nextId(),
+      text: `${attacker.name} 的攻击被封印了！（杜马 HP<52 需法尔西昂／リザイア）`,
+    });
+    // Sealed strikes deal nothing, but Duma still counters.
+    if (defender.alive && attacker.alive) {
+      const dist =
+        Math.abs(attacker.x - defender.x) + Math.abs(attacker.y - defender.y);
+      const [minR, maxR] = defender.attackRange;
+      if (dist >= minR && dist <= maxR) strike(defender, attacker);
+    }
+    return { miss: true, crit: false, dmg: 0, sealed: true };
+  }
+
+  const { double } = forecastDamage(attacker, defender, map, playerTurn);
+  strike(attacker, defender, triangle);
   if (defender.alive && attacker.alive) {
     const dist = Math.abs(attacker.x - defender.x) + Math.abs(attacker.y - defender.y);
     const [minR, maxR] = defender.attackRange;
     if (dist >= minR && dist <= maxR) strike(defender, attacker);
   }
-  if (attacker.alive && defender.alive && double) strike(attacker, defender);
+  if (attacker.alive && defender.alive && double) strike(attacker, defender, triangle);
+  return primary ?? { miss: false, crit: false, dmg: 0 };
 }
 
 export function checkPhaseEnd(
@@ -503,15 +891,29 @@ export function checkPhaseEnd(
     return phase;
   }
   if (kind === "seize" && map?.seizeKey) {
-    const [sx, sy] = map.seizeKey.split(",").map(Number);
-    const seizer = players.find((u) => u.x === sx && u.y === sy);
-    if (seizer) return "victory";
-    // Gaiden maps often allow clearing by routing remaining foes too
+    // Gaiden: standing on the throne is not enough — the lord must Seize
+    // via the 占领 command (BattleView). Routing all foes still clears.
     if (enemies.length === 0) return "victory";
     return phase;
   }
   if (enemies.length === 0) return "victory";
   return phase;
+}
+
+/** True if this living player unit is Alm or Celica. */
+export function isLordUnit(unit: BattleUnit): boolean {
+  return (
+    unit.team === "player" &&
+    unit.alive &&
+    (unit.characterId === "alm" || unit.characterId === "celica")
+  );
+}
+
+/** Gaiden Seize: lord standing on the seize throne tile. */
+export function canLordSeize(unit: BattleUnit, map: MapDef): boolean {
+  if (map.objectiveKind !== "seize" || !map.seizeKey) return false;
+  if (!isLordUnit(unit)) return false;
+  return `${unit.x},${unit.y}` === map.seizeKey;
 }
 
 export function resetMoved(units: BattleUnit[], team: "player" | "enemy"): void {
@@ -547,6 +949,30 @@ export function applyPhaseTerrainHeal(
   }
 }
 
+/** Gaiden swamp/bog: −5 HP at phase start (cannot kill — leave at 1). */
+export function applyPhaseTerrainHazard(
+  map: MapDef,
+  units: BattleUnit[],
+  team: "player" | "enemy",
+  log: BattleLogEntry[],
+  nextId: () => number,
+): void {
+  for (const u of units) {
+    if (!u.alive || u.team !== team) continue;
+    const tile = tileAt(map, u.x, u.y);
+    if (tile !== "swamp") continue;
+    if (FLYING.has(u.classId)) continue;
+    const before = u.hp;
+    u.hp = Math.max(1, u.hp - 5);
+    if (u.hp < before) {
+      log.push({
+        id: nextId(),
+        text: `${u.name} 在沼泽中受到 ${before - u.hp} 点伤害`,
+      });
+    }
+  }
+}
+
 /** All empty passable tiles (for Rewarp). */
 export function emptyPassableCells(map: MapDef, units: BattleUnit[]): Set<string> {
   const occupied = new Set(units.filter((u) => u.alive).map((u) => key(u.x, u.y)));
@@ -565,7 +991,9 @@ export function emptyPassableCells(map: MapDef, units: BattleUnit[]): Set<string
   return cells;
 }
 
-/** Angel Ring and similar accessory passives at phase start. */
+const REGEN_PASSIVES = new Set(["regen", "angel", "mage", "prayer", "speed"]);
+
+/** Rings / blessed gear / Saint aura at the start of a team's phase. */
 export function applyRingPassives(
   units: BattleUnit[],
   team: "player" | "enemy",
@@ -573,18 +1001,63 @@ export function applyRingPassives(
   nextId: () => number,
 ): void {
   for (const u of units) {
-    if (!u.alive || u.team !== team || !u.accessoryId) continue;
-    const ring = WEAPONS[u.accessoryId];
-    if (!ring?.passive) continue;
-    if (ring.passive === "regen" && u.hp < u.maxHp) {
-      const amount = ring.passiveAmount ?? 5;
+    if (!u.alive || u.team !== team) continue;
+    if (u.accessoryId) {
+      const ring = WEAPONS[u.accessoryId];
+      if (ring && (REGEN_PASSIVES.has(ring.passive ?? "") || ring.phaseRegen) && u.hp < u.maxHp) {
+        const amount = ring.passiveAmount ?? ring.phaseRegen ?? 5;
+        const before = u.hp;
+        u.hp = Math.min(u.maxHp, u.hp + amount);
+        if (u.hp > before) {
+          log.push({
+            id: nextId(),
+            text: `${u.name} 的${ring.name}恢复了 ${u.hp - before} HP`,
+          });
+        }
+      }
+    }
+    const wpn = equippedWeapon(u);
+    if (wpn.phaseRegen && u.hp < u.maxHp) {
+      const before = u.hp;
+      u.hp = Math.min(u.maxHp, u.hp + wpn.phaseRegen);
+      if (u.hp > before) {
+        log.push({
+          id: nextId(),
+          text: `${u.name} 的${wpn.name}恢复了 ${u.hp - before} HP`,
+        });
+      }
+    }
+    // NES Gaiden Duma: recovers 5 HP at phase start (40 if critically low).
+    if (isDumaUnit(u) && u.hp < u.maxHp) {
+      const amount = u.hp < 20 ? 40 : 5;
       const before = u.hp;
       u.hp = Math.min(u.maxHp, u.hp + amount);
       if (u.hp > before) {
         log.push({
           id: nextId(),
-          text: `${u.name} 的${ring.name}恢复了 ${u.hp - before} HP`,
+          text: `${u.name} 恢复了 ${u.hp - before} HP`,
         });
+      }
+    }
+    // Gaiden Saint: adjacent allies gain 5 HP at phase start
+    if (u.classId === "saint") {
+      const dirs = [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ];
+      for (const [dx, dy] of dirs) {
+        const ally = unitAt(units, u.x + dx, u.y + dy);
+        if (!ally || !ally.alive || ally.team !== team || ally.hp >= ally.maxHp) continue;
+        const before = ally.hp;
+        ally.hp = Math.min(ally.maxHp, ally.hp + 5);
+        if (ally.hp > before) {
+          log.push({
+            id: nextId(),
+            text: `${u.name} 的圣光治愈了 ${ally.name} ${ally.hp - before}`,
+          });
+        }
       }
     }
   }
@@ -622,8 +1095,9 @@ export function witchWarpCells(
 }
 
 /**
- * Cantors may summon a weak mogall onto an adjacent empty tile once per turn
+ * Cantors may summon onto an adjacent empty tile once per turn
  * when fewer than 2 summons already exist for this cantor id prefix.
+ * Gaiden Conjure progression: Revenant → Bonewalker → Gargoyle → Necrodragon.
  */
 export function cantorSummonSpot(
   map: MapDef,
@@ -652,23 +1126,53 @@ export function cantorSummonSpot(
   return null;
 }
 
+/** Pick Gaiden conjure class from map / cantor strength. */
+export function conjureClassFor(map: MapDef, cantor: BattleUnit): string {
+  const id = map.id;
+  if (cantor.boss || id.includes("final") || id.includes("duma-temple-6")) {
+    return CLASSES.necrodragon ? "necrodragon" : "gargoyle";
+  }
+  if (
+    id.includes("duma-tower") ||
+    id.includes("duma-temple") ||
+    id.includes("dragons-maw") ||
+    id.includes("nuibaba")
+  ) {
+    return CLASSES.gargoyle ? "gargoyle" : "bonewalker";
+  }
+  if (id.includes("mire") || id.includes("dolth") || id.includes("fear")) {
+    return CLASSES.bonewalker ? "bonewalker" : "revenant";
+  }
+  return CLASSES.revenant ? "revenant" : "mogall";
+}
+
 export function makeCantorSummon(
   cantor: BattleUnit,
   x: number,
   y: number,
   serial: number,
+  map?: MapDef,
 ): BattleUnit {
-  const cls = CLASSES.mogall ?? CLASSES.gargoyle!;
+  const classId = map ? conjureClassFor(map, cantor) : "revenant";
+  const cls = CLASSES[classId] ?? CLASSES.mogall ?? CLASSES.gargoyle!;
+  const names: Record<string, string> = {
+    revenant: "尸兵召唤",
+    bonewalker: "骨兵召唤",
+    gargoyle: "石像鬼召唤",
+    necrodragon: "死灵龙召唤",
+    mogall: "魔球召唤",
+  };
+  const hpScale = cantor.boss ? 0.85 : 0.7;
   return {
     id: `summon-${cantor.id}-${serial}`,
-    name: "召唤物",
+    name: names[cls.id] ?? "召唤物",
     classId: cls.id,
     team: "enemy",
     x,
     y,
-    hp: Math.min(18, cls.maxHp),
-    maxHp: Math.min(18, cls.maxHp),
-    atk: Math.max(6, cls.atk - 4),
+    hp: Math.max(10, Math.floor(cls.maxHp * hpScale)),
+    maxHp: Math.max(10, Math.floor(cls.maxHp * hpScale)),
+    atk: Math.max(5, cls.atk - (cantor.boss ? 2 : 4)),
     skl: cls.skl,
     spd: cls.spd,
     lck: 0,
@@ -681,6 +1185,21 @@ export function makeCantorSummon(
     level: 1,
     weaponId: weaponForClass(cls.id).id,
   };
+}
+
+/** Gaiden: summons vanish when their cantor falls. */
+export function dismissCantorSummons(
+  units: BattleUnit[],
+  fallenCantorId: string,
+  log: BattleLogEntry[],
+  nextId: () => number,
+): void {
+  for (const u of units) {
+    if (!u.alive || !u.id.startsWith(`summon-${fallenCantorId}-`)) continue;
+    u.alive = false;
+    u.hp = 0;
+    log.push({ id: nextId(), text: `${u.name} 随召唤者消散了` });
+  }
 }
 
 /** Enemy AI: witches warp, cantors may summon, others move/attack. */
@@ -716,7 +1235,7 @@ export function planEnemyTurn(
         const spot = cantorSummonSpot(map, live, enemy);
         if (spot) {
           summonSerial += 1;
-          const summoned = makeCantorSummon(enemy, spot.x, spot.y, summonSerial);
+          const summoned = makeCantorSummon(enemy, spot.x, spot.y, summonSerial, map);
           actions.push({
             unitId: enemy.id,
             x: enemy.x,
