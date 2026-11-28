@@ -24,8 +24,13 @@ BANK04 = ROOT / "public/art/chr/bank004.png"
 BANK05 = ROOT / "public/art/chr/bank005.png"
 BANK07 = ROOT / "public/art/chr/bank007.png"
 
-# Classes whose battle idle/strike use a 32×32 CHR meta (2×2 tiles) when listed.
-FLYING_32: set[str] = set()
+# Fliers assemble bank004 wing/body OAM parts into a 16×16 battler (Gaiden-ish).
+FLYING_32: set[str] = {
+    "pegasus_knight",
+    "falcon_knight",
+    "gargoyle",
+    "deathgoyle",
+}
 CELL = 48
 COUNT = 32
 FRAMES = 6  # idle / windup / mid / strike / recover / hurt
@@ -100,10 +105,11 @@ STRIKE_FRAMES: dict[str, StrikeSeq] = {
     "priestess": ("bank002", (5, 2), (6, 2), (4, 2), (6, 2)),
     "princess": ("bank002", (6, 2), (5, 2), (3, 2), (5, 2)),
     "villager": ("bank001", (0, 0), (0, 0), (1, 0), (0, 0)),
-    "pegasus_knight": ("bank004", (0, 0), (1, 0), (0, 1), (1, 1)),
-    "falcon_knight": ("bank004", (0, 0), (1, 0), (0, 1), (1, 1)),
-    "gargoyle": ("bank004", (0, 0), (1, 0), (0, 1), (1, 1)),
-    "deathgoyle": ("bank004", (0, 0), (1, 0), (0, 1), (1, 1)),
+    # Flier strike poses resolved via assemble_flier_frame (coords = flap phase).
+    "pegasus_knight": ("bank004", (0, 0), (1, 0), (2, 0), (1, 0)),
+    "falcon_knight": ("bank004", (0, 0), (1, 0), (2, 0), (1, 0)),
+    "gargoyle": ("bank004", (0, 1), (1, 1), (2, 1), (1, 1)),
+    "deathgoyle": ("bank004", (0, 1), (1, 1), (2, 1), (1, 1)),
     "necrodragon": ("bank001", (0, 12), (1, 12), (2, 12), (1, 12)),
     "mogall": ("bank001", (4, 12), (5, 12), (6, 12), (5, 12)),
     "beast": ("bank001", (0, 12), (2, 12), (4, 12), (2, 12)),
@@ -131,6 +137,44 @@ def meta32(im: Image.Image, mx: int, my: int) -> Image.Image:
         for subx in range(2):
             out.paste(meta16(im, mx * 2 + subx, my * 2 + suby), (subx * 16, suby * 16))
     return out
+
+
+def tile8(im: Image.Image, tx: int, ty: int) -> Image.Image:
+    return im.crop((tx * 8, ty * 8, tx * 8 + 8, ty * 8 + 8))
+
+
+def assemble_flier_frame(bank: Image.Image, phase: int, gargoyle: bool = False) -> Image.Image:
+    """Hand-placed bank004 8×8 OAM tiles → dense 16×16 flier battler.
+
+    Full ROM OAM tables are unavailable; wing row shifts by phase for flap.
+    """
+    p = phase % 4
+    canvas = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    # meta16(6,8) → 8px tiles (12–13, 16–17); flap walks rows 16/18/20
+    wing_row = [16, 18, 20, 18][p]
+    oy = 1 if p == 2 else 0
+    if gargoyle:
+        for dx, tx in enumerate((12, 13)):
+            canvas.paste(tile8(bank, tx, wing_row + oy), (dx * 8, 0))
+            canvas.paste(tile8(bank, tx, wing_row + 1 + oy), (dx * 8, 8))
+        head = tile8(bank, 14, 26)
+        canvas.paste(head, (4, 0), head)
+        jaw = tile8(bank, 15, 26)
+        canvas.paste(jaw, (4, 8), jaw)
+    else:
+        for dx, tx in enumerate((12, 13)):
+            canvas.paste(tile8(bank, tx, wing_row + oy), (dx * 8, 0))
+            canvas.paste(tile8(bank, tx, wing_row + 1 + oy), (dx * 8, 8))
+        # Rider / mount torso overlay (meta16 0–1,10 → tiles 0–1, 20–21)
+        for i, (tx, ty, px, py) in enumerate(
+            ((0, 20, 4, 6), (1, 20, 8, 6), (0, 21, 4, 2), (1, 21, 8, 2))
+        ):
+            t = tile8(bank, tx, ty)
+            canvas.paste(t, (px, py), t)
+        if p == 2:
+            tip = tile8(bank, 8, 6)
+            canvas.paste(tip, (10, 0), tip)
+    return canvas
 
 
 def colorize(sprite: Image.Image, rgb: tuple[int, int, int]) -> Image.Image:
@@ -204,15 +248,22 @@ def build(rgb: tuple[int, int, int]) -> Image.Image:
         mx, my = slot % 8, slot // 8
         idle = meta16(bank12, mx, my)
         name = SLOT_CLASS.get(slot, "fighter")
-        if name in FLYING_32:
-            big = meta32(bank12, mx // 2, my // 2)
-            idle = big.resize((16, 16), Image.NEAREST)
-        windup = strike_pose(idle, 1, 0)
-        mid = strike_pose(idle, 2, -1)
-        strike = strike_pose(idle, 3, -1)
-        recover = strike_pose(idle, 1, 0)
-        hurt = strike_pose(idle, -2, 1)
-        if name in STRIKE_FRAMES:
+        b4 = banks.get("bank004")
+        if name in FLYING_32 and b4 is not None:
+            is_garg = name in ("gargoyle", "deathgoyle")
+            idle = assemble_flier_frame(b4, 0, gargoyle=is_garg)
+            windup = assemble_flier_frame(b4, 1, gargoyle=is_garg)
+            mid = assemble_flier_frame(b4, 2, gargoyle=is_garg)
+            strike = assemble_flier_frame(b4, 2, gargoyle=is_garg)
+            recover = assemble_flier_frame(b4, 3, gargoyle=is_garg)
+            hurt = strike_pose(idle, -2, 2)
+        else:
+            windup = strike_pose(idle, 1, 0)
+            mid = strike_pose(idle, 2, -1)
+            strike = strike_pose(idle, 3, -1)
+            recover = strike_pose(idle, 1, 0)
+            hurt = strike_pose(idle, -2, 1)
+        if name in STRIKE_FRAMES and name not in FLYING_32:
             bank, w_xy, m_xy, s_xy, r_xy = STRIKE_FRAMES[name]
             for dest, xy in (
                 ("windup", w_xy),

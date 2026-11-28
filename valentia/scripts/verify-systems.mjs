@@ -1712,8 +1712,28 @@ mustInclude(
 );
 mustInclude(
   "scripts/build-battler-atlases.py",
-  ["bank006", "bank007", "meta32", "FLYING_32"],
+  [
+    "bank006",
+    "bank007",
+    "meta32",
+    "FLYING_32",
+    "assemble_flier_frame",
+    '"pegasus_knight"',
+    '"gargoyle"',
+  ],
   "battler-bank006-007",
+);
+mustInclude(
+  "scripts/build-battler-atlases.py",
+  [
+    'FLYING_32: set[str] = {',
+    '"pegasus_knight"',
+    '"falcon_knight"',
+    '"gargoyle"',
+    '"deathgoyle"',
+    "assemble_flier_frame",
+  ],
+  "flying-32-oam-assemble",
 );
 mustInclude(
   "scripts/build-battler-atlases.py",
