@@ -6,10 +6,16 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 ART = ROOT / "public" / "art"
 BANK15 = ART / "chr" / "bank015.png"
+LANDMARKS = ART / "world-landmarks.png"
+BUILDINGS = ART / "nes-buildings.png"
 
 # Gaiden battle object CHR — castle / shrine / warp map tiles (bank015 meta16_chr)
 CASTLE_CHR = (1, 10)
 SHRINE_CHR = (2, 8)
+
+# world-landmarks.png pick indices (see build-world-landmarks.py PICKS)
+LANDMARK_VILLAGE = 4
+LANDMARK_FORT = 7
 
 
 def meta16_chr(im: Image.Image, mx: int, my: int) -> Image.Image:
@@ -27,36 +33,52 @@ def tile(im: Image.Image, tx: int, ty: int) -> Image.Image:
     return im.crop((tx * 16, ty * 16, tx * 16 + 16, ty * 16 + 16))
 
 
-def compose_village(plains: Image.Image) -> Image.Image:
-    """Small pitched-roof house on plains — distinct from fort/castle."""
-    house = plains.copy()
-    px = house.load()
-    brown, white, gray = (168, 80, 0, 255), (252, 252, 252, 255), (180, 180, 180, 255)
-    dkgray, black = (100, 100, 100, 255), (0, 0, 0, 255)
-    for y in range(3, 7):
-        for x in range(4 + (6 - y), 12 - (6 - y)):
-            if 0 <= x < 16:
-                px[x, y] = brown
-    for y in range(7, 13):
-        for x in range(5, 11):
-            px[x, y] = gray if (x + y) % 2 == 0 else white
-    for y in range(9, 13):
-        for x in range(7, 9):
-            px[x, y] = black
-    px[10, 4] = dkgray
-    px[10, 5] = dkgray
-    return house
+def landmark_icon(landmarks: Image.Image, pick: int) -> Image.Image:
+    """32×16 overworld landmark pair → 16×16 battle-map icon."""
+    pair = landmarks.crop((pick * 32, 0, pick * 32 + 32, 16))
+    return pair.resize((16, 16), Image.NEAREST)
 
 
-def compose_fort(base: Image.Image) -> Image.Image:
-    """Keep NES fort silhouette but ensure battlements read as a fort."""
-    out = base.copy()
-    px = out.load()
-    for x in range(16):
-        for y in range(0, 4):
-            r, g, b, a = px[x, y]
-            if a and (r + g + b) > 200:
-                px[x, y] = (max(0, r - 40), max(0, g - 40), max(0, b - 40), 255)
+def compose_village(plains: Image.Image, landmarks: Image.Image, buildings: Image.Image) -> Image.Image:
+    """Gaiden village: overworld house landmark + nes-buildings wood grain."""
+    icon = landmark_icon(landmarks, LANDMARK_VILLAGE)
+    wood = tile(buildings, 0, 2)
+    out = plains.copy()
+    op = out.load()
+    ip = icon.load()
+    wp = wood.load()
+    for y in range(16):
+        for x in range(16):
+            r, g, b, a = ip[x, y]
+            if a < 10:
+                continue
+            # Keep plains fringe; replace landmark green with plains, structures stay
+            if g > r + 25 and g > b + 25 and g > 140:
+                continue
+            # Soft wood tint on mid grays (walls) from nes-buildings CHR
+            if abs(r - g) < 30 and abs(g - b) < 30 and 80 < r < 220:
+                wr, wg, wb, _ = wp[x, y]
+                r = (r * 2 + wr) // 3
+                g = (g * 2 + wg) // 3
+                b = (b * 2 + wb) // 3
+            op[x, y] = (r, g, b, 255)
+    return out
+
+
+def compose_fort(plains: Image.Image, landmarks: Image.Image) -> Image.Image:
+    """Gaiden fort: overworld fort landmark on plains."""
+    icon = landmark_icon(landmarks, LANDMARK_FORT)
+    out = plains.copy()
+    op = out.load()
+    ip = icon.load()
+    for y in range(16):
+        for x in range(16):
+            r, g, b, a = ip[x, y]
+            if a < 10:
+                continue
+            if g > r + 25 and g > b + 25 and g > 140:
+                continue
+            op[x, y] = (r, g, b, 255)
     return out
 
 
@@ -101,9 +123,15 @@ def compose_warp(base: Image.Image) -> Image.Image:
 def main() -> None:
     if not BANK15.exists():
         raise SystemExit(f"missing {BANK15}")
+    if not LANDMARKS.exists():
+        raise SystemExit(f"missing {LANDMARKS} — run scripts/build-world-landmarks.py first")
+    if not BUILDINGS.exists():
+        raise SystemExit(f"missing {BUILDINGS}")
     bank15 = Image.open(BANK15).convert("RGBA")
     nes = Image.open(ART / "nes-tileset.png").convert("RGBA")
     world = Image.open(ART / "nes-worldtiles.png").convert("RGBA")
+    landmarks = Image.open(LANDMARKS).convert("RGBA")
+    buildings = Image.open(BUILDINGS).convert("RGBA")
     plains = tile(nes, 0, 3)
     water = tile(nes, 1, 6)
     shrine_tile = meta16_chr(bank15, *SHRINE_CHR)
@@ -112,8 +140,8 @@ def main() -> None:
         plains,  # 0 plains
         tile(nes, 1, 3),  # 1 forest
         tile(world, 0, 10),  # 2 mountain
-        compose_fort(tile(world, 1, 8)),  # 3 fort
-        compose_village(plains),  # 4 village
+        compose_fort(plains, landmarks),  # 3 fort — landmark fort icon
+        compose_village(plains, landmarks, buildings),  # 4 village — landmark + nes-buildings
         water,  # 5 water
         tile(nes, 2, 15),  # 6 sand
         meta16_chr(bank15, *CASTLE_CHR),  # 7 castle

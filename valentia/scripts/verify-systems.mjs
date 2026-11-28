@@ -1993,8 +1993,29 @@ mustInclude(
 );
 mustInclude(
   "scripts/build-battle-terrain.py",
-  ["bank015", "meta16_chr", "CASTLE_CHR", "SHRINE_CHR"],
+  [
+    "bank015",
+    "meta16_chr",
+    "CASTLE_CHR",
+    "SHRINE_CHR",
+    "LANDMARK_VILLAGE",
+    "LANDMARK_FORT",
+    "nes-buildings",
+    "compose_village",
+    "compose_fort",
+  ],
   "battle-terrain-bank015-landmarks",
+);
+mustInclude(
+  "scripts/build-battle-terrain.py",
+  [
+    "world-landmarks.png",
+    "nes-buildings.png",
+    "landmark_icon",
+    "LANDMARK_VILLAGE = 4",
+    "LANDMARK_FORT = 7",
+  ],
+  "battle-terrain-village-fort-chr",
 );
 mustInclude(
   "src/components/BattleView.css",
