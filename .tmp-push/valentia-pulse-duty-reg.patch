@@ -1,0 +1,55 @@
+From 6a5567a59683246334f022af463f59159378d731 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 20:38:30 +0000
+Subject: [PATCH] APU pulse $4000 bits 6-7 duty register map
+
+---
+ scripts/verify-systems.mjs | 10 ++++++++++
+ src/engine/sfx.ts          | 10 ++++++++++
+ 2 files changed, 20 insertions(+)
+
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 9879597..d6b4fb8 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -1848,6 +1848,16 @@ mustInclude(
+   ],
+   "nes-2a03-pulse-envelope-sweep",
+ );
++mustInclude(
++  "src/engine/sfx.ts",
++  [
++    "nesPulseDutyFromReg",
++    "$4000 bits 6–7",
++    "0→12.5%",
++    "3→75%",
++  ],
++  "nes-2a03-pulse-duty-register",
++);
+ mustInclude(
+   "src/engine/sfx.ts",
+   [
+diff --git a/src/engine/sfx.ts b/src/engine/sfx.ts
+index ec32edc..f2ef6a5 100644
+--- a/src/engine/sfx.ts
++++ b/src/engine/sfx.ts
+@@ -30,6 +30,16 @@ let bgmStep = 0;
+ type DutyCycle = 0.125 | 0.25 | 0.5 | 0.75;
+ const dutyWaves = new Map<DutyCycle, PeriodicWave>();
+ 
++/**
++ * Map $4000 bits 6–7 (or a raw 0–3 duty select) to a DutyCycle fraction.
++ * Hardware: 0→12.5%, 1→25%, 2→50%, 3→75%. Still WEAK vs authentic NSF
++ * phrase tables — this is register parity only.
++ */
++export function nesPulseDutyFromReg(bits67: number): DutyCycle {
++  const sel = Math.max(0, Math.min(3, bits67 | 0));
++  return ([0.125, 0.25, 0.5, 0.75] as const)[sel]!;
++}
++
+ function periodicDuty(ac: AudioContext, duty: DutyCycle): PeriodicWave {
+   let wave = dutyWaves.get(duty);
+   if (wave) return wave;
+-- 
+2.43.0
+

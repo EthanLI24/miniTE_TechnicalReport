@@ -1,0 +1,24 @@
+CRITICAL for https://github.com/fy1214/Valentia branch cursor/battle-terrain-tiles-5367.
+
+Apply the EXACT patch from the mirror handoff. Then verify + push.
+Do NOT invent other work. Do NOT open miniTE PRs. Do NOT change scope.
+
+Steps:
+1. Clone or cd into Valentia. Fetch and checkout:
+   git fetch origin cursor/battle-terrain-tiles-5367
+   git checkout -B cursor/battle-terrain-tiles-5367 origin/cursor/battle-terrain-tiles-5367
+   Confirm HEAD includes the Battler quinary flier/caster/monster/cleric/archer densify commit (or tip after 9f6a4b8 that already has that commit). If tip is still only 9f6a4b8 without the battler cast densify, WAIT — do not apply until that tip lands, or rebase: pull tip then apply.
+2. Download the patch (raw from mirror):
+   curl -fsSL -o /tmp/valentia-pulse-duty-reg.patch \
+     "https://raw.githubusercontent.com/EthanLI24/miniTE_TechnicalReport/cursor/duty-landmarks-crt-5367/.tmp-push/valentia-pulse-duty-reg.patch"
+3. Apply:
+   git apply /tmp/valentia-pulse-duty-reg.patch
+4. Run:
+   node scripts/verify-systems.mjs
+   npm run build
+5. Commit:
+   git add src/engine/sfx.ts scripts/verify-systems.mjs
+   git commit -m "APU pulse \$4000 bits 6-7 duty register map"
+6. Push:
+   git push -u origin cursor/battle-terrain-tiles-5367
+7. Reply with the pushed SHA only. Do not invent other commits.
