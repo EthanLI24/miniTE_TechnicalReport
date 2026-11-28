@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CHARACTERS } from "../data/characters";
-import { CLASSES, TILE_AVOID, TILE_DEF_BONUS, type TileKind } from "../data/classes";
+import { CLASSES, TILE_AVOID, TILE_DEF_BONUS } from "../data/classes";
 import type {
   BattleLogEntry,
   BattleUnit,
   ChapterDef,
   Phase,
   RosterUnitState,
+  TileKind,
   UiMode,
 } from "../data/types";
 import {
@@ -1462,10 +1463,10 @@ export function BattleView({
             <div className="battle__hud-stats">
               {(() => {
                 const u = hoverUnit ?? selectedUnit!;
-                const exp =
-                  (u.characterId &&
-                    (rosterDelta[u.characterId] ?? roster[u.characterId])?.exp) ??
-                  0;
+                const exp: number = u.characterId
+                  ? ((rosterDelta[u.characterId] ?? roster[u.characterId])?.exp ??
+                    0)
+                  : 0;
                 return (
                   <>
                     <span className="battle__hud-stat">
