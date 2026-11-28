@@ -1,0 +1,26 @@
+CRITICAL for https://github.com/fy1214/Valentia branch cursor/battle-terrain-tiles-5367.
+
+Apply the EXACT patch from the mirror handoff. Then rebuild binaries, verify + push.
+Do NOT invent other work. Do NOT open miniTE PRs. Do NOT change scope.
+
+Steps:
+1. Clone or cd into Valentia. Fetch and checkout:
+   git fetch origin cursor/battle-terrain-tiles-5367
+   git checkout -B cursor/battle-terrain-tiles-5367 origin/cursor/battle-terrain-tiles-5367
+   Confirm HEAD includes the APU envelope start flag ($4003/$400F) commit (or tip after accef41 that already has that commit). If tip is still only accef41 without the envelope-start commit, WAIT — do not apply until that tip lands, or rebase: pull tip then apply.
+2. Download the patch (raw from mirror):
+   curl -fsSL -o /tmp/valentia-unit-atlas-quinary.patch \
+     "https://raw.githubusercontent.com/EthanLI24/miniTE_TechnicalReport/cursor/duty-landmarks-crt-5367/.tmp-push/valentia-unit-atlas-quinary.patch"
+3. Apply:
+   git apply /tmp/valentia-unit-atlas-quinary.patch
+4. Rebuild unit atlases:
+   python3 scripts/build-unit-atlases.py
+5. Run:
+   node scripts/verify-systems.mjs
+   npm run build
+6. Commit:
+   git add scripts/build-unit-atlases.py scripts/verify-systems.mjs public/art/unit-atlas-player.png public/art/unit-atlas-enemy.png
+   git commit -m "Unit-atlas quinary walk toe / wait helm densify"
+7. Push:
+   git push -u origin cursor/battle-terrain-tiles-5367
+8. Reply with the pushed SHA only. Do not invent other commits.

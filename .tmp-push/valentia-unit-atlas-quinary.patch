@@ -1,0 +1,58 @@
+From bab6e81c64c0c4cb1f3974c3b405c4f83e496c37 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 20:33:43 +0000
+Subject: [PATCH] Unit-atlas quinary walk toe / wait helm densify
+
+---
+ scripts/build-unit-atlases.py | 7 +++++++
+ scripts/verify-systems.mjs    | 2 ++
+ 2 files changed, 9 insertions(+)
+
+diff --git a/scripts/build-unit-atlases.py b/scripts/build-unit-atlases.py
+index bece91b..7865dee 100644
+--- a/scripts/build-unit-atlases.py
++++ b/scripts/build-unit-atlases.py
+@@ -77,6 +77,9 @@ def dense_walk_meta(bank: Image.Image, mx: int, my: int, bob: int) -> Image.Imag
+         # Quaternary heel spark OAM under walk bob (full ROM tables still WEAK)
+         heel = tile8(bank, mx * 2 + 1, my * 2)
+         out.paste(heel, (0, max(0, 12 + bob)), heel)
++        # Quinary leading-toe pip OAM under walk bob (full ROM tables still WEAK)
++        toe = tile8(bank, mx * 2, my * 2)
++        out.paste(toe, (12, max(0, 11 + bob)), toe)
+     return out
+ 
+ 
+@@ -106,6 +109,10 @@ def build_frame(
+                 shoulder = tile8(bank, mx * 2 + 1, my * 2)
+                 shoulder_dim = colorize(shoulder, (88, 88, 96))
+                 shadowed.paste(shoulder_dim, (10, 2), shoulder_dim)
++                # Quinary wait-helm pip OAM (full ROM wait OAM still WEAK)
++                helm = tile8(bank, mx * 2, my * 2)
++                helm_dim = colorize(helm, (80, 80, 88))
++                shadowed.paste(helm_dim, (2, 0), helm_dim)
+                 colored = shadowed
+             row.paste(colored, (i * CELL, 0))
+             i += 1
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index aacdce1..4549354 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -1208,6 +1208,7 @@ mustInclude(
+     "walk_bob",
+     "full ROM tables WEAK",
+     "Quaternary heel spark OAM under walk bob",
++    "Quinary leading-toe pip OAM under walk bob",
+   ],
+   "unit-atlas-dense-walk-oam",
+ );
+@@ -1219,6 +1220,7 @@ mustInclude(
+     "Dense wait OAM: dim ground shadow",
+     "full ROM wait OAM WEAK",
+     "Quaternary wait-shoulder pip OAM",
++    "Quinary wait-helm pip OAM",
+   ],
+   "unit-atlas-wait-shadow",
+ );
+-- 
+2.43.0
+
