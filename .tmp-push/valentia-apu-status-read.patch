@@ -1,21 +1,22 @@
-From 55445dec78e33d389faef66ada3383509b3be255 Mon Sep 17 00:00:00 2001
+From 595bf1d579c159d896b15f3d08bd6c98801df83f Mon Sep 17 00:00:00 2001
 From: Cursor Agent <cursoragent@cursor.com>
-Date: Sat, 28 Nov 2026 20:40:57 +0000
+Date: Sat, 28 Nov 2026 20:41:26 +0000
 Subject: [PATCH] APU $4015 status read: frame IRQ bit6 + DMC IRQ bit7
 
 ---
- scripts/verify-systems.mjs | 12 ++++++++++++
- src/engine/sfx.ts          | 35 +++++++++++++++++++++++++++++++----
- 2 files changed, 43 insertions(+), 4 deletions(-)
+ scripts/verify-systems.mjs | 13 +++++++++++++
+ src/engine/sfx.ts          | 34 +++++++++++++++++++++++++++++++---
+ 2 files changed, 44 insertions(+), 3 deletions(-)
 
 diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
-index 172c0a7..9a92608 100644
+index 172c0a7..49cc0ce 100644
 --- a/scripts/verify-systems.mjs
 +++ b/scripts/verify-systems.mjs
-@@ -1957,6 +1957,18 @@ mustInclude(
+@@ -1957,6 +1957,19 @@ mustInclude(
    ],
    "nes-2a03-status-enable",
  );
++
 +mustInclude(
 +  "src/engine/sfx.ts",
 +  [
@@ -32,7 +33,7 @@ index 172c0a7..9a92608 100644
    "scripts/build-battler-atlases.py",
    [
 diff --git a/src/engine/sfx.ts b/src/engine/sfx.ts
-index f2ef6a5..9b33fab 100644
+index f2ef6a5..8a0fb44 100644
 --- a/src/engine/sfx.ts
 +++ b/src/engine/sfx.ts
 @@ -338,7 +338,8 @@ export function nesLengthSeconds(index: number): number {
@@ -106,12 +107,11 @@ index f2ef6a5..9b33fab 100644
  export function nesApuChannelEnabled(ch: NesApuChannel): boolean {
    return (apuStatusEnable & NES_APU_CHANNEL_BIT[ch]) !== 0;
  }
-@@ -847,7 +873,8 @@ function dmcKick(
-         bytesLeft = sampleBytes;
+@@ -848,6 +874,8 @@ function dmcKick(
          level = 64; // DMC loop restart — reload counter mid-point
        } else if (irqSilence) {
--        // IRQ path: hold silence for the rest of the buffer
-+        // IRQ path: latch $4015 bit 7, hold silence for the rest of the buffer
+         // IRQ path: hold silence for the rest of the buffer
++        // Also latch $4015 bit 7 (DMC IRQ) for nesApuStatusRead
 +        dmcIrqFlag = true;
          data[i] = 0;
          continue;
