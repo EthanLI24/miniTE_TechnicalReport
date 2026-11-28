@@ -1,0 +1,144 @@
+From 1f156c3cb76cc9756288bdf5dc01209d4a8baf06 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 20:30:34 +0000
+Subject: [PATCH] Dungeon/battle-terrain quinary tip densify
+
+---
+ scripts/build-battle-terrain.py | 15 ++++++++++++++-
+ scripts/build-dungeon-art.py    | 11 ++++++++++-
+ scripts/verify-systems.mjs      | 10 ++++++++++
+ 3 files changed, 34 insertions(+), 2 deletions(-)
+
+diff --git a/scripts/build-battle-terrain.py b/scripts/build-battle-terrain.py
+index a14e7e7..c2a9ff0 100644
+--- a/scripts/build-battle-terrain.py
++++ b/scripts/build-battle-terrain.py
+@@ -31,6 +31,11 @@ PLAINS_QUAT = (4, 13)
+ FOREST_QUAT = (1, 17)
+ WATER_QUAT = (3, 13)
+ MOUNTAIN_QUAT = (7, 21)
++# Quinary NW tip pips (8×8 tile indices) — denser map OAM (full ROM still WEAK)
++PLAINS_QUIN = (5, 13)
++FOREST_QUIN = (0, 17)
++WATER_QUIN = (2, 13)
++MOUNTAIN_QUIN = (6, 21)
+ 
+ # world-landmarks.png pick indices (see build-world-landmarks.py PICKS)
+ LANDMARK_VILLAGE = 4
+@@ -161,12 +166,16 @@ def main() -> None:
+     plains.paste(grass, (0, 0), grass)
+     # Quaternary plains tip pip at SE
+     plains.paste(tile8(bank15, *PLAINS_QUAT), (8, 8), tile8(bank15, *PLAINS_QUAT))
++    # Quinary plains NW tip pip (full ROM map OAM still WEAK)
++    plains.paste(tile8(bank15, *PLAINS_QUIN), (0, 0), tile8(bank15, *PLAINS_QUIN))
+     water = tile(nes, 1, 6).copy()
+     # Dense water: nes water + bank015 ripple overlay
+     ripple = meta16_chr(bank15, *WATER_OVERLAY_CHR)
+     water.paste(ripple, (0, 0), ripple)
+     # Quaternary water tip pip at SE
+     water.paste(tile8(bank15, *WATER_QUAT), (8, 8), tile8(bank15, *WATER_QUAT))
++    # Quinary water NW tip pip (full ROM map OAM still WEAK)
++    water.paste(tile8(bank15, *WATER_QUIN), (0, 0), tile8(bank15, *WATER_QUIN))
+     shrine_tile = meta16_chr(bank15, *SHRINE_CHR)
+     # Dense shrine: base + glow accent
+     shrine_glow = meta16_chr(bank15, *SHRINE_GLOW_CHR)
+@@ -177,12 +186,16 @@ def main() -> None:
+     forest.paste(canopy, (0, 0), canopy)
+     # Quaternary forest tip pip at SE
+     forest.paste(tile8(bank15, *FOREST_QUAT), (8, 8), tile8(bank15, *FOREST_QUAT))
++    # Quinary forest NW tip pip (full ROM map OAM still WEAK)
++    forest.paste(tile8(bank15, *FOREST_QUIN), (0, 0), tile8(bank15, *FOREST_QUIN))
+     # Dense mountain: worldtile base + bank015 ridge overlay
+     mountain = tile(world, 0, 10).copy()
+     ridge = meta16_chr(bank15, *MOUNTAIN_OVERLAY_CHR)
+     mountain.paste(ridge, (0, 0), ridge)
+     # Quaternary mountain tip pip at SE
+     mountain.paste(tile8(bank15, *MOUNTAIN_QUAT), (8, 8), tile8(bank15, *MOUNTAIN_QUAT))
++    # Quinary mountain NW tip pip (full ROM map OAM still WEAK)
++    mountain.paste(tile8(bank15, *MOUNTAIN_QUIN), (0, 0), tile8(bank15, *MOUNTAIN_QUIN))
+     # Dense castle: bank015 castle + parapet overlay
+     castle = meta16_chr(bank15, *CASTLE_CHR)
+     parapet = meta16_chr(bank15, *CASTLE_OVERLAY_CHR)
+@@ -238,7 +251,7 @@ def main() -> None:
+     atlas.save(out)
+     print(
+         f"wrote {out} ({atlas.size[0]}x{atlas.size[1]}) kinds={len(tiles)}; "
+-        f"also {terrain_dir}/*.png quaternary-tip-pip=True"
++        f"also {terrain_dir}/*.png quaternary-tip-pip=True quinary-nw-tip-pip=True"
+     )
+ 
+ 
+diff --git a/scripts/build-dungeon-art.py b/scripts/build-dungeon-art.py
+index c85ff81..07aed0c 100644
+--- a/scripts/build-dungeon-art.py
++++ b/scripts/build-dungeon-art.py
+@@ -17,6 +17,9 @@ WALL_PIP = (3, 14)
+ # Quaternary tip pips (8×8 tile indices) — denser dungeon OAM (full ROM still WEAK)
+ FLOOR_QUAT = (11, 20)
+ WALL_QUAT = (7, 27)
++# Quinary NW tip pips (8×8 tile indices) — denser dungeon OAM (full ROM still WEAK)
++FLOOR_QUIN = (10, 20)
++WALL_QUIN = (6, 27)
+ 
+ # Room-kind glyphs (order must match DungeonView DUNGEON_GLYPH_INDEX)
+ # entrance / hall / battle / treasure / spring / boss
+@@ -83,6 +86,9 @@ def main() -> None:
+     # Quaternary floor tip pip at SE
+     floor_quat = tile8(bank, *FLOOR_QUAT)
+     floor_base.paste(floor_quat, (8, 8), floor_quat)
++    # Quinary floor NW tip pip (full ROM dungeon OAM still WEAK)
++    floor_quin = tile8(bank, *FLOOR_QUIN)
++    floor_base.paste(floor_quin, (0, 0), floor_quin)
+     floor = colorize(floor_base, (72, 68, 152))
+     wall_base = meta16_chr(bank, *WALL_CHR)
+     # Dense tertiary wall torch pip
+@@ -91,6 +97,9 @@ def main() -> None:
+     # Quaternary wall tip pip at SE
+     wall_quat = tile8(bank, *WALL_QUAT)
+     wall_base.paste(wall_quat, (8, 8), wall_quat)
++    # Quinary wall NW tip pip (full ROM dungeon OAM still WEAK)
++    wall_quin = tile8(bank, *WALL_QUIN)
++    wall_base.paste(wall_quin, (0, 0), wall_quin)
+     wall = colorize(wall_base, (104, 96, 200))
+     floor_path = ART / "dungeon-floor.png"
+     wall_path = ART / "dungeon-wall.png"
+@@ -105,7 +114,7 @@ def main() -> None:
+     print(
+         f"wrote {floor_path} {floor.size}; wrote {wall_path} {wall.size}; "
+         f"wrote {glyphs_path} {glyphs.size} kinds={len(GLYPH_CHR)} "
+-        "tertiary-pip=True quaternary-tip-pip=True"
++        "tertiary-pip=True quaternary-tip-pip=True quinary-nw-tip-pip=True"
+     )
+ 
+ 
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 86d30c2..9b73189 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -2434,6 +2434,12 @@ mustInclude(
+     "MOUNTAIN_QUAT",
+     "Quaternary plains tip pip at SE",
+     "quaternary-tip-pip=True",
++    "PLAINS_QUIN",
++    "FOREST_QUIN",
++    "WATER_QUIN",
++    "MOUNTAIN_QUIN",
++    "Quinary plains NW tip pip",
++    "quinary-nw-tip-pip=True",
+   ],
+   "battle-terrain-quaternary-tip",
+ );
+@@ -2728,6 +2734,10 @@ mustInclude(
+     "WALL_QUAT",
+     "Quaternary floor tip pip at SE",
+     "quaternary-tip-pip=True",
++    "FLOOR_QUIN",
++    "WALL_QUIN",
++    "Quinary floor NW tip pip",
++    "quinary-nw-tip-pip=True",
+   ],
+   "dungeon-art-tertiary-pip",
+ );
+-- 
+2.43.0
+
