@@ -1,0 +1,99 @@
+From bb0c485692cdcb1187e3c38711f1862eb5ee46fc Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 20:16:13 +0000
+Subject: [PATCH] APU pulse sweep $4001 enable/reload fidelity
+
+---
+ scripts/verify-systems.mjs |  3 +++
+ src/engine/sfx.ts          | 39 +++++++++++++++++++++++++-------------
+ 2 files changed, 29 insertions(+), 13 deletions(-)
+
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 1309cdd..cddd2b9 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -1909,6 +1909,9 @@ mustInclude(
+     "NesSweep",
+     "NES_CPU_NTSC_HZ",
+     "0x7ff",
++    "$4001 bit 7",
++    "$4001 write reloads the sweep divider",
++    "shift 0 → zero change",
+   ],
+   "nes-2a03-hardware-sweep",
+ );
+diff --git a/src/engine/sfx.ts b/src/engine/sfx.ts
+index 5fdc22d..f4350fd 100644
+--- a/src/engine/sfx.ts
++++ b/src/engine/sfx.ts
+@@ -192,11 +192,19 @@ export const NES_CPU_NTSC_HZ = 1_789_773;
+  * Hardware pulse sweep unit ($4001/$4005):
+  * period = divider reload 0–7, shift = 0–7, negate = decrease pitch.
+  * pulse1 uses ones'-complement negate; pulse2 uses two's-complement.
++ *
++ * `$4001 bit 7` — sweep enable. When clear, the unit does not rewrite the
++ * timer (divider still clocks). Writing $4001 reloads the divider. Still WEAK
++ * vs authentic NSF sweep tables.
+  */
+ export type NesSweep = {
++  /** $4001/$4005 bit 7 — sweep enable */
+   enabled?: boolean;
++  /** $4001 bits 4–6 — divider reload (0–7 → period+1 half-frames) */
+   period?: number;
++  /** $4001 bits 0–2 — shift amount; 0 yields a zero change */
+   shift?: number;
++  /** $4001 bit 3 — negate (pulse1 ones'-complement) */
+   negate?: boolean;
+   /** true = pulse channel 1 (ones' complement negate). */
+   pulse1?: boolean;
+@@ -351,29 +359,34 @@ function pulse(
+       : nesLengthSeconds(opts.lengthIndex);
+   let gate = Math.max(0.02, Math.min(dur, lenCut));
+   const hw = opts.sweep;
+-  if (hw?.enabled !== false && (hw?.shift || hw?.period)) {
++  // $4001 bit 7 enable — when false, skip timer rewrites (divider unused)
++  if (hw?.enabled !== false && (hw?.shift || hw?.period || hw?.enabled)) {
+     // Clock sweep on half-frames (~120 Hz) like the APU sweep unit
+     const half = 1 / 120;
+     const divReload = Math.max(0, Math.min(7, hw.period ?? 0));
+     let timer = nesPulseTimerFromHz(freq);
++    // $4001 write reloads the sweep divider (start at reload count)
+     let div = divReload;
+     let t = t0;
+     while (t - t0 < gate) {
+       t += half;
+       if (div <= 0) {
+-        const next = nesSweepStep(
+-          timer,
+-          hw.shift ?? 0,
+-          !!hw.negate,
+-          hw.pulse1 !== false,
+-        );
+-        if (next == null) {
+-          // Sweep overflow mutes channel (hardware behavior)
+-          gate = Math.max(0.02, t - t0);
+-          break;
++        // shift 0 → zero change; still reload divider like hardware
++        if ((hw.shift ?? 0) !== 0) {
++          const next = nesSweepStep(
++            timer,
++            hw.shift ?? 0,
++            !!hw.negate,
++            hw.pulse1 !== false,
++          );
++          if (next == null) {
++            // Sweep overflow mutes channel (hardware behavior)
++            gate = Math.max(0.02, t - t0);
++            break;
++          }
++          timer = next;
++          osc.frequency.setValueAtTime(nesPulseHzFromTimer(timer), t);
+         }
+-        timer = next;
+-        osc.frequency.setValueAtTime(nesPulseHzFromTimer(timer), t);
+         div = divReload;
+       } else {
+         div -= 1;
+-- 
+2.43.0
+
