@@ -1,24 +1,21 @@
-From 09ccc0663ba975cba113a726859d54e3a55158aa Mon Sep 17 00:00:00 2001
+From 16cb2dcda987d3310b0a5947a782e0e0a89ab770 Mon Sep 17 00:00:00 2001
 From: Cursor Agent <cursoragent@cursor.com>
-Date: Sat, 28 Nov 2026 23:20:15 +0000
+Date: Sat, 28 Nov 2026 23:20:46 +0000
 Subject: [PATCH] APU lowpass filter (nesApuLowpassInit/Step/Alpha)
 
 ---
- scripts/verify-systems.mjs |  6 ++++
- src/engine/sfx.ts          | 66 ++++++++++++++++++++++++++++++++++++++
- 2 files changed, 72 insertions(+)
+ scripts/verify-systems.mjs |  3 +++
+ src/engine/sfx.ts          | 32 ++++++++++++++++++++++++++++++++
+ 2 files changed, 35 insertions(+)
 
 diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
-index f4f26dc..5923a8b 100644
+index e2b56ac..5923a8b 100644
 --- a/scripts/verify-systems.mjs
 +++ b/scripts/verify-systems.mjs
-@@ -1971,6 +1971,12 @@ mustInclude(
-     "nesApuMixPulse",
-     "nesApuMixTnd",
-     "nesApuMixSample",
-+    "nesApuHighpassInit",
-+    "nesApuHighpassStep",
-+    "nesApuHighpassAlpha",
+@@ -1974,6 +1974,9 @@ mustInclude(
+     "nesApuHighpassInit",
+     "nesApuHighpassStep",
+     "nesApuHighpassAlpha",
 +    "nesApuLowpassInit",
 +    "nesApuLowpassStep",
 +    "nesApuLowpassAlpha",
@@ -26,47 +23,13 @@ index f4f26dc..5923a8b 100644
      "enabled",
    ],
 diff --git a/src/engine/sfx.ts b/src/engine/sfx.ts
-index 74e04b1..9492404 100644
+index 376cc2c..9492404 100644
 --- a/src/engine/sfx.ts
 +++ b/src/engine/sfx.ts
-@@ -1515,6 +1515,72 @@ export function nesApuMixSample(
-   return nesApuMixPulse(pulse1, pulse2) + nesApuMixTnd(triangle, noise, dmc);
+@@ -1549,6 +1549,38 @@ export function nesApuHighpassAlpha(cutoffHz: number, sampleRate: number): numbe
+   return Math.exp((-2 * Math.PI * fc) / sr);
  }
  
-+/** First-order high-pass filter state (NESdev ~90 Hz / ~440 Hz stages). */
-+export type NesApuHighpassState = { prevIn: number; prevOut: number };
-+
-+export function nesApuHighpassInit(): NesApuHighpassState {
-+  return { prevIn: 0, prevOut: 0 };
-+}
-+
-+/**
-+ * One-pole high-pass step: y[n] = α·(y[n-1] + x[n] − x[n-1]).
-+ * α ≈ exp(-2π·fc/fs); use nesApuHighpassAlpha. Still WEAK vs authentic NSF —
-+ * no ROM-matched filter chain / cartridge path.
-+ */
-+export function nesApuHighpassStep(
-+  sample: number,
-+  state: NesApuHighpassState,
-+  alpha: number,
-+): number {
-+  const x = sample;
-+  const y = alpha * (state.prevOut + x - state.prevIn);
-+  state.prevIn = x;
-+  state.prevOut = y;
-+  return y;
-+}
-+
-+/**
-+ * High-pass coefficient for cutoff Hz at sampleRate. NTSC APU path uses ~90 Hz
-+ * then ~440 Hz stages (Blargg). Still WEAK vs authentic NSF.
-+ */
-+export function nesApuHighpassAlpha(cutoffHz: number, sampleRate: number): number {
-+  const fc = Math.max(1, cutoffHz);
-+  const sr = Math.max(1, sampleRate);
-+  return Math.exp((-2 * Math.PI * fc) / sr);
-+}
-+
 +/** First-order low-pass filter state (NESdev ~14 kHz reconstruction stage). */
 +export type NesApuLowpassState = { prevOut: number };
 +
