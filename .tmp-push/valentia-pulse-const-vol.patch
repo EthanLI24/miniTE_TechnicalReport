@@ -1,0 +1,140 @@
+From 55de89389314d708c29d1bdc5490b00751499a42 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 19:42:51 +0000
+Subject: [PATCH] Pulse $4000 constant-volume mode
+
+Wire constantVolume + volume nibble; UI select and map lead use
+fixed amp. Still WEAK vs authentic NSF dumps.
+---
+ scripts/verify-systems.mjs | 10 ++++++++
+ src/engine/sfx.ts          | 50 ++++++++++++++++++++++++++++++--------
+ 2 files changed, 50 insertions(+), 10 deletions(-)
+
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 8866914..e3a741a 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -1817,6 +1817,16 @@ mustInclude(
+   ],
+   "nes-2a03-pulse-length-halt",
+ );
++mustInclude(
++  "src/engine/sfx.ts",
++  [
++    "constantVolume",
++    "$4000 bit 4",
++    "Constant volume — no envelope decay",
++    "volNibble",
++  ],
++  "nes-2a03-pulse-constant-volume",
++);
+ mustInclude(
+   "src/engine/sfx.ts",
+   [
+diff --git a/src/engine/sfx.ts b/src/engine/sfx.ts
+index d46e91d..4fa580a 100644
+--- a/src/engine/sfx.ts
++++ b/src/engine/sfx.ts
+@@ -240,6 +240,13 @@ type PulseOpts = {
+    * When set, length does not clock down and the envelope reloads instead of dying.
+    */
+   lengthHalt?: boolean;
++  /**
++   * $4000 bit 4 — constant volume mode. When set, `volume` (bits 0–3, 0–15)
++   * is a fixed duty amp instead of an envelope period; still WEAK vs NSF.
++   */
++  constantVolume?: boolean;
++  /** $4000 bits 0–3 — volume / envelope period (0–15). */
++  volume?: number;
+ };
+ 
+ /**
+@@ -361,28 +368,38 @@ function pulse(
+     }
+   }
+   const env = opts.envelope ?? "decay";
+-  if (env === "sustain") {
++  // $4000 bit 4 constant volume: scale gain by bits 0–3 (0–15 → 0–1)
++  const volNibble =
++    opts.volume != null ? Math.max(0, Math.min(15, opts.volume | 0)) / 15 : 1;
++  const amp = gain * (opts.constantVolume ? volNibble : 1);
++  if (opts.constantVolume) {
++    // Constant volume — no envelope decay; hold amp for the gate window
++    g.gain.setValueAtTime(0.0001, t0);
++    g.gain.exponentialRampToValueAtTime(Math.max(0.0001, amp), t0 + 0.004);
++    g.gain.setValueAtTime(amp, t0 + Math.max(0.01, gate - 0.02));
++    g.gain.exponentialRampToValueAtTime(0.0001, t0 + gate);
++  } else if (env === "sustain") {
+     g.gain.setValueAtTime(0.0001, t0);
+-    g.gain.exponentialRampToValueAtTime(gain, t0 + 0.006);
+-    g.gain.setValueAtTime(gain, t0 + Math.max(0.01, gate - 0.02));
++    g.gain.exponentialRampToValueAtTime(amp, t0 + 0.006);
++    g.gain.setValueAtTime(amp, t0 + Math.max(0.01, gate - 0.02));
+     g.gain.exponentialRampToValueAtTime(0.0001, t0 + gate);
+   } else {
+     // Decay stepped on frame-sequencer envelope clocks (~240 Hz quarter-frames)
+     const qf = 1 / NES_FRAME_SEQUENCER_HZ;
+     const maxSteps = Math.max(1, Math.floor(gate / qf));
+-    let level = gain;
++    let level = amp;
+     let t = t0;
+     g.gain.setValueAtTime(0.0001, t0);
+-    g.gain.exponentialRampToValueAtTime(gain, t0 + 0.004);
++    g.gain.exponentialRampToValueAtTime(amp, t0 + 0.004);
+     for (let i = 0; i < maxSteps && level > 0.0001; i++) {
+       const clocks = frameSequencerClocks();
+       t += qf;
+       if (clocks.envelope) {
+         if (opts.lengthHalt) {
+           // Envelope loop: reload to start volume instead of decaying out
+-          level = gain;
++          level = amp;
+         } else {
+-          level = Math.max(0.0001, level - gain / 8);
++          level = Math.max(0.0001, level - amp / 8);
+         }
+         g.gain.setValueAtTime(level, t);
+       }
+@@ -616,7 +633,13 @@ function dmcKick(
+ }
+ 
+ const PLAY: Record<SfxKind, () => void> = {
+-  select: () => pulse(520, 0.05, 0.038, 0.125, { envelope: "sustain" }),
++  select: () =>
++    pulse(520, 0.05, 0.038, 0.125, {
++      // UI blip: $4000 bit 4 constant volume nibble
++      constantVolume: true,
++      volume: 12,
++      lengthIndex: 4,
++    }),
+   move: () => tone(280, 0.04, "triangle", 0.035),
+   hit: () => {
+     dmcKick(0.07, 0.032, 12);
+@@ -651,7 +674,7 @@ const PLAY: Record<SfxKind, () => void> = {
+       noiseBurst(0.08, 0.02, 2000);
+     }, 540);
+   },
+-  ok: () => pulse(600, 0.07, 0.038),
++  ok: () => pulse(600, 0.07, 0.038, 0.25, { envelope: "sustain" }),
+   cancel: () => tone(220, 0.06, "triangle", 0.035, 140),
+   fanfare: () => {
+     [523, 659, 784, 1046].forEach((f, i) => {
+@@ -840,7 +863,14 @@ function tickBgm() {
+               lengthIndex: 24,
+               lengthHalt: true,
+             }
+-          : { envelope: "decay", lengthIndex: leadLen };
++          : bgmKind === "map"
++            ? {
++                // Overworld lead: constant-volume nibble for steady march
++                constantVolume: true,
++                volume: 10,
++                lengthIndex: leadLen,
++              }
++            : { envelope: "decay", lengthIndex: leadLen };
+     pulse(freq, dur, gain, leadDuty, leadOpts);
+   }
+   // Second pulse channel — harmony uses the complementary duty.
+-- 
+2.43.0
+
