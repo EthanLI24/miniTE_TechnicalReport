@@ -1,0 +1,161 @@
+From 0c25e18c0e5fd4d4795f9b6a1924ce44e0ea52f3 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 19:32:27 +0000
+Subject: [PATCH] DMC $4010 loop + IRQ silence path
+
+Wire loop/IRQ bits into dmcKick; map/title one-shot IRQ, dungeon
+loop bed. Still WEAK vs authentic Gaiden NSF/ROM samples.
+---
+ scripts/verify-systems.mjs | 11 +++++++
+ src/engine/sfx.ts          | 65 +++++++++++++++++++++++++++++++-------
+ 2 files changed, 65 insertions(+), 11 deletions(-)
+
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 37999c0..9b78937 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -2025,6 +2025,17 @@ mustInclude(
+   ["NES_DMC_RATES_NTSC", "dmcKick", "function dmcKick"],
+   "dmc-kick-channel",
+ );
++mustInclude(
++  "src/engine/sfx.ts",
++  [
++    "DmcOpts",
++    "irqSilence",
++    "$4010 bit 6",
++    "IRQ path: hold silence",
++    "Still WEAK vs authentic Gaiden NSF",
++  ],
++  "nes-2a03-dmc-loop-irq",
++);
+ mustInclude(
+   "src/components/BattleView.css",
+   [
+diff --git a/src/engine/sfx.ts b/src/engine/sfx.ts
+index 3ad3c64..15546b9 100644
+--- a/src/engine/sfx.ts
++++ b/src/engine/sfx.ts
+@@ -491,22 +491,43 @@ function noiseBurst(
+ 
+ /**
+  * Crude 2A03 DMC ($4010) approximation — 7-bit delta counter chasing a kick
+- * envelope at an NTSC DMC rate. Original shapes only (not ROM samples).
++ * envelope at an NTSC DMC rate. Original shapes only (not ROM samples / NSF).
+  * Rate index 15 ≈ 33143.9 Hz on NTSC.
++ *
++ * $4010 bits: rate (0–3), loop (6), IRQ enable (7). Loop restarts the sample
++ * buffer when bytes are exhausted; IRQ (when loop clear) silences after one play.
++ * Still WEAK vs authentic Gaiden NSF dumps.
+  */
+-const NES_DMC_RATES_NTSC = [
++export const NES_DMC_RATES_NTSC = [
+   4181.71, 4709.93, 5264.04, 5593.04, 6257.95, 7046.35, 7919.35, 8363.42,
+   9419.86, 11186.1, 12604.0, 13982.6, 16884.6, 21306.8, 24858.0, 33143.9,
+-];
++] as const;
++
++type DmcOpts = {
++  /** NTSC DMC rate index 0–15 ($4010 bits 0–3) */
++  rateIndex?: number;
++  /** $4010 bit 6 — restart delta stream when the buffer ends */
++  loop?: boolean;
++  /** $4010 bit 7 — when loop is clear, IRQ silences after one shot (default) */
++  irq?: boolean;
++};
+ 
+ function dmcKick(
+   dur = 0.09,
+   gain = 0.028,
+-  /** NTSC DMC rate index 0–15 */
+-  rateIndex = 13,
++  /** NTSC DMC rate index 0–15, or full DmcOpts */
++  rateIndexOrOpts: number | DmcOpts = 13,
+ ) {
+   const ac = audio();
+   if (!ac) return;
++  const opts: DmcOpts =
++    typeof rateIndexOrOpts === "number"
++      ? { rateIndex: rateIndexOrOpts }
++      : rateIndexOrOpts;
++  const rateIndex = opts.rateIndex ?? 13;
++  const loop = !!opts.loop;
++  // IRQ enable with loop clear → one-shot then silence (hardware default path)
++  const irqSilence = opts.irq !== false && !loop;
+   const t0 = ac.currentTime;
+   const len = Math.max(1, Math.floor(ac.sampleRate * dur));
+   const buf = ac.createBuffer(1, len, ac.sampleRate);
+@@ -515,7 +536,20 @@ function dmcKick(
+   const clocksPerSample = dmcHz / ac.sampleRate;
+   let level = 64; // mid 7-bit counter
+   let clockAcc = 0;
++  // Fake sample byte length (~$4013): one-shot window before loop restart
++  const sampleBytes = Math.max(1, Math.floor(dur * dmcHz / 8));
++  let bytesLeft = sampleBytes;
+   for (let i = 0; i < len; i++) {
++    if (bytesLeft <= 0) {
++      if (loop) {
++        bytesLeft = sampleBytes;
++        level = 64; // DMC loop restart — reload counter mid-point
++      } else if (irqSilence) {
++        // IRQ path: hold silence for the rest of the buffer
++        data[i] = 0;
++        continue;
++      }
++    }
+     const env = Math.exp((-i / ac.sampleRate) * 28); // kick decay target 0–1
+     const target = Math.floor(env * 120);
+     clockAcc += clocksPerSample;
+@@ -523,18 +557,26 @@ function dmcKick(
+       clockAcc -= 1;
+       if (level < target) level = Math.min(127, level + 2);
+       else if (level > target) level = Math.max(0, level - 2);
++      bytesLeft -= 1 / 8;
+     }
+     data[i] = (level / 127) * 2 - 1;
+   }
+   const src = ac.createBufferSource();
+   src.buffer = buf;
++  // Loop bit → Web Audio buffer loop (approximate continuous DMC stream)
++  src.loop = loop;
+   const g = ac.createGain();
+   g.gain.setValueAtTime(gain, t0);
+-  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
++  if (loop) {
++    g.gain.setValueAtTime(gain, t0 + dur);
++    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur + 0.04);
++  } else {
++    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
++  }
+   src.connect(g);
+   g.connect(ac.destination);
+   src.start(t0);
+-  src.stop(t0 + dur + 0.02);
++  src.stop(t0 + dur + (loop ? 0.06 : 0.02));
+ }
+ 
+ const PLAY: Record<SfxKind, () => void> = {
+@@ -787,15 +829,16 @@ function tickBgm() {
+     });
+   }
+   if (bgmKind === "map" && bgmStep % 8 === 0) {
+-    // Soft DMC footfall on world-map phrase downbeats
+-    dmcKick(0.06, 0.012, 10);
++    // Soft DMC footfall — one-shot IRQ silence (loop clear)
++    dmcKick(0.06, 0.012, { rateIndex: 10, loop: false, irq: true });
+   }
+   if (bgmKind === "title" && bgmStep % 16 === 0) {
+-    dmcKick(0.07, 0.014, 11);
++    dmcKick(0.07, 0.014, { rateIndex: 11, loop: false, irq: true });
+   }
+   if (bgmKind === "dungeon" && bgmStep % 8 === 0) {
+     noiseBurst(0.12, 0.01, 280, "long", { nesPeriod: 8 });
+-    dmcKick(0.1, 0.016, 9);
++    // Dungeon rumble uses loop bit for a short sustained DMC bed
++    dmcKick(0.1, 0.016, { rateIndex: 9, loop: true, irq: false });
+   }
+   if (bgmKind === "ending" && bgmStep % 16 === 8) {
+     noiseBurst(0.05, 0.008, 1800, "long", { nesPeriod: 6 });
+-- 
+2.43.0
+
