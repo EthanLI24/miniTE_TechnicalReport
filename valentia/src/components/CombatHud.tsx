@@ -79,6 +79,23 @@ interface LevelUpPanelProps {
   onDismiss: () => void;
 }
 
+interface ExpGainToastProps {
+  name: string;
+  amount: number;
+}
+
+/** NES Gaiden post-strike EXP flash — bank000 EXP glyph + digits. */
+export function ExpGainToast({ name, amount }: ExpGainToastProps) {
+  return (
+    <div className="exp-toast" role="status" aria-live="polite">
+      <NesLabel kind="exp" scale={2} />
+      <span className="exp-toast__name">{name}</span>
+      <span className="exp-toast__plus">+</span>
+      <NesDigits value={amount} scale={2} pad={2} />
+    </div>
+  );
+}
+
 /** NES Gaiden level-up flash — EXP label, caret gains, bank000 digits. */
 export function LevelUpPanel({ name, level, gains, onDismiss }: LevelUpPanelProps) {
   const rows = GAIN_ORDER.filter((k) => (gains[k] ?? 0) > 0);

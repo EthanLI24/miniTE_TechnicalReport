@@ -1596,16 +1596,64 @@
 .combat-scene__arrow {
   position: absolute;
   left: 22%;
-  bottom: 1.55rem;
-  width: 24px;
-  height: 4px;
-  background: #f8d030;
-  box-shadow: 2px 0 0 #f8f8f8;
-  clip-path: polygon(0 25%, 72% 25%, 72% 0, 100% 50%, 72% 100%, 72% 75%, 0 75%);
+  bottom: 1.85rem;
+  width: 48px;
+  height: 16px;
+  background: url("/art/arrow-fx.png") center / contain no-repeat;
+  box-shadow: none;
+  clip-path: none;
   animation: combat-arrow 0.48s steps(6) forwards;
   pointer-events: none;
   z-index: 2;
   image-rendering: pixelated;
+}
+
+.exp-toast {
+  position: fixed;
+  left: 50%;
+  bottom: clamp(5rem, 18vh, 8rem);
+  transform: translateX(-50%);
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.4rem 0.65rem;
+  border: 2px solid #f8f8f8;
+  background: #000068;
+  box-shadow: inset 0 0 0 1px #000040, 2px 2px 0 #000;
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.4rem;
+  color: #f8f8f8;
+  animation: exp-toast-pop 1.1s steps(2) both;
+  pointer-events: none;
+}
+
+.exp-toast__name {
+  color: #c8c8f8;
+  max-width: 10ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.exp-toast__plus {
+  color: #f8d030;
+}
+
+@keyframes exp-toast-pop {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(8px);
+  }
+  12%,
+  78% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-4px);
+  }
 }
 
 .combat-scene__bolt {

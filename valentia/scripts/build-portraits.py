@@ -2,9 +2,9 @@
 """Rebuild public/art/portrait-atlas.png from NES CHR portraits.
 
 Slot map (must match src/data/portraits.ts):
-  0 Celica  — bank010 (0,0)
+  0 Celica  — bank003 talk face (0,12) 3×3 metas → 32²
   1 Saber   — bank010 (2,0)
-  2 Alm     — bank010 (4,0)
+  2 Alm     — bank003 talk face (3,12) 3×3 metas → 32²
   3 Lukas   — bank010 (6,0)
   4+        — remaining bank010/009 faces in scan order
 """
@@ -18,6 +18,11 @@ CELICA_SLOT = 0
 SABER_SLOT = 1
 ALM_SLOT = 2
 LUKAS_SLOT = 3
+
+# Gaiden bank003 lower half — cinematic talk portraits (meta16 grid).
+CELICA_BANK003 = (0, 12)
+ALM_BANK003 = (3, 12)
+HERO_FACE_WH = (3, 3)  # 48×48 metas, then nearest downscale to 32×32
 
 
 def meta16(im: Image.Image, mx: int, my: int) -> Image.Image:
@@ -39,6 +44,17 @@ def portrait32(im: Image.Image, mx: int, my: int) -> Image.Image:
         for dx in range(2):
             out.paste(meta16(im, mx + dx, my + dy), (dx * 16, dy * 16))
     return out
+
+
+def assemble_face(
+    im: Image.Image, mx0: int, my0: int, mw: int, mh: int
+) -> Image.Image:
+    """Assemble contiguous meta16 tiles into a larger talk portrait, then fit 32×32."""
+    big = Image.new("RGBA", (mw * 16, mh * 16), (0, 0, 0, 0))
+    for my in range(mh):
+        for mx in range(mw):
+            big.paste(meta16(im, mx0 + mx, my0 + my), (mx * 16, my * 16))
+    return big.resize((32, 32), Image.NEAREST)
 
 
 def colorize(sprite: Image.Image) -> Image.Image:
@@ -75,12 +91,14 @@ def colorize(sprite: Image.Image) -> Image.Image:
 def main() -> None:
     b10 = Image.open(ART / "bank010.png").convert("RGBA")
     b09 = Image.open(ART / "bank009.png").convert("RGBA")
+    b03 = Image.open(ART / "bank003.png").convert("RGBA")
 
+    mw, mh = HERO_FACE_WH
     # Hero row first so indices 0–3 stay stable for portraits.ts
     ordered: list[Image.Image] = [
-        colorize(portrait32(b10, 0, 0)),  # Celica
+        colorize(assemble_face(b03, *CELICA_BANK003, mw, mh)),  # Celica
         colorize(portrait32(b10, 2, 0)),  # Saber
-        colorize(portrait32(b10, 4, 0)),  # Alm
+        colorize(assemble_face(b03, *ALM_BANK003, mw, mh)),  # Alm
         colorize(portrait32(b10, 6, 0)),  # Lukas-like knight
     ]
 

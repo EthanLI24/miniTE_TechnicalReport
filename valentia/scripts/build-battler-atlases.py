@@ -18,6 +18,8 @@ BANK12 = ROOT / "public/art/chr/bank012.png"
 BANK01 = ROOT / "public/art/chr/bank001.png"
 BANK02 = ROOT / "public/art/chr/bank002.png"
 BANK00 = ROOT / "public/art/chr/bank000.png"
+BANK03 = ROOT / "public/art/chr/bank003.png"
+BANK05 = ROOT / "public/art/chr/bank005.png"
 BANK06 = ROOT / "public/art/chr/bank006.png"
 BANK07 = ROOT / "public/art/chr/bank007.png"
 
@@ -80,9 +82,10 @@ STRIKE_FRAMES: dict[str, StrikeSeq] = {
     "myrmidon": ("bank001", (4, 0), (5, 0), (6, 0), (7, 0)),
     "hero": ("bank001", (4, 2), (5, 2), (6, 2), (5, 2)),
     "dread_fighter": ("bank002", (0, 8), (1, 8), (2, 8), (1, 8)),
-    "cavalier": ("bank001", (0, 4), (1, 4), (2, 4), (1, 4)),
-    "paladin": ("bank001", (0, 4), (2, 4), (4, 4), (2, 4)),
-    "gold_knight": ("bank001", (4, 4), (5, 4), (6, 4), (5, 4)),
+    # bank003 mount / cavalry battle-anim metas (dense lower bank)
+    "cavalier": ("bank003", (4, 12), (5, 12), (4, 13), (5, 12)),
+    "paladin": ("bank003", (4, 12), (5, 13), (6, 13), (5, 12)),
+    "gold_knight": ("bank003", (5, 12), (6, 12), (4, 13), (5, 13)),
     "archer": ("bank006", (0, 6), (1, 6), (2, 6), (1, 6)),
     "sniper": ("bank006", (2, 6), (3, 6), (4, 6), (3, 6)),
     "bow_knight": ("bank001", (4, 6), (5, 6), (6, 6), (5, 6)),
@@ -104,8 +107,9 @@ STRIKE_FRAMES: dict[str, StrikeSeq] = {
     "mogall": ("bank001", (4, 12), (5, 12), (6, 12), (5, 12)),
     "beast": ("bank001", (0, 12), (2, 12), (4, 12), (2, 12)),
     "boss": ("bank001", (0, 14), (1, 14), (2, 14), (1, 14)),
-    "revenant": ("bank001", (5, 14), (6, 14), (5, 14), (6, 14)),
-    "bonewalker": ("bank001", (5, 14), (6, 14), (4, 0), (5, 14)),
+    # bank005 terror / skeleton battle-anim metas
+    "revenant": ("bank005", (3, 14), (1, 14), (2, 14), (1, 14)),
+    "bonewalker": ("bank005", (1, 14), (3, 14), (2, 15), (3, 14)),
 }
 
 
@@ -188,6 +192,8 @@ def build(rgb: tuple[int, int, int]) -> Image.Image:
         "bank000": Image.open(BANK00).convert("RGBA") if BANK00.exists() else None,
         "bank001": Image.open(BANK01).convert("RGBA") if BANK01.exists() else None,
         "bank002": Image.open(BANK02).convert("RGBA") if BANK02.exists() else None,
+        "bank003": Image.open(BANK03).convert("RGBA") if BANK03.exists() else None,
+        "bank005": Image.open(BANK05).convert("RGBA") if BANK05.exists() else None,
         "bank006": Image.open(BANK06).convert("RGBA") if BANK06.exists() else None,
         "bank007": Image.open(BANK07).convert("RGBA") if BANK07.exists() else None,
     }
