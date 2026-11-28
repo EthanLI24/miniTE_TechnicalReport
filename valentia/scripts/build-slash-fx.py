@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Build public/art/slash-fx.png — NES CHR melee slash / bow dart / hit spark.
+"""Build public/art/slash-fx.png — NES CHR melee slash / bow dart / hit spark frames.
 
 Layout: 3 rows × 4 frames × 16×16
-  Row 0 melee slash — bank002 diagonal slash metas
-  Row 1 bow dart   — bank001 / bank011 projectile-ish metas
-  Row 2 hit spark  — bank007 battle-anim sparkle / impact tiles
+  Row 0 MELEE — bank002 diagonal slash metas
+  Row 1 BOW    — bank001 / bank011 projectile-ish metas
+  Row 2 SPARK  — bank007 row-3 impact spark metas
 """
 from pathlib import Path
 from PIL import Image
@@ -28,7 +28,6 @@ BOW = [
     ("bank001", 2, 6),
     ("bank011", 6, 2),
 ]
-# bank007 sparkle / dust tiles (battle-anim impact crumbs)
 SPARK = [
     ("bank007", 0, 3),
     ("bank007", 1, 3),
@@ -39,7 +38,7 @@ SPARK = [
 COLORS = {
     "melee": ((40, 40, 48), (200, 200, 216), (248, 248, 248)),
     "bow": ((48, 32, 16), (200, 140, 64), (248, 216, 120)),
-    "spark": ((48, 16, 16), (248, 180, 64), (248, 248, 200)),
+    "spark": ((48, 24, 8), (248, 184, 48), (255, 248, 200)),
 }
 
 
@@ -96,7 +95,10 @@ def main() -> None:
             atlas.paste(fr, (col * CELL, row * CELL))
     OUT.parent.mkdir(parents=True, exist_ok=True)
     atlas.save(OUT)
-    print(f"wrote {OUT} {atlas.size[0]}x{atlas.size[1]} melee+bow+spark")
+    print(
+        f"wrote {OUT} {atlas.size[0]}x{atlas.size[1]} melee+bow+spark "
+        "bank002/001/011/007"
+    )
 
 
 if __name__ == "__main__":

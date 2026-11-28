@@ -1575,7 +1575,7 @@ for (const art of [
 console.log("OK art-atlases", 15);
 mustInclude(
   "scripts/build-slash-fx.py",
-  ["bank002", "MELEE", "BOW", "SPARK", "bank007", "FRAMES = 4", "ROWS = 3"],
+  ["bank002", "MELEE", "BOW", "SPARK", "bank007", "ROWS = 3", "FRAMES = 4"],
   "slash-fx-chr-build",
 );
 mustInclude(
@@ -1585,18 +1585,28 @@ mustInclude(
 );
 mustInclude(
   "src/engine/sfx.ts",
-  ["lfsrNoise", '"long"', '"short"', "0x7fff", "timerPeriod"],
-  "sfx-2a03-lfsr-noise",
+  ["lfsrNoise", "noiseLfsrLong", "0x7fff", "0x7f"],
+  "nes-lfsr-noise",
 );
 mustInclude(
   "scripts/build-battler-atlases.py",
-  ["bank007", "bank006", "FLYING_32", "meta32", "archer"],
-  "battler-bank006-bow-metas",
+  ["bank006", "bank007", "meta32", "FLYING_32"],
+  "battler-bank006-007",
+);
+mustInclude(
+  "scripts/build-battler-atlases.py",
+  ['"archer": ("bank006"', '"sniper": ("bank006"'],
+  "archer-sniper-bank006",
 );
 mustInclude(
   "src/components/BattleView.tsx",
-  ['kind="spark"', "combat-scene__hit-spark"],
+  ["combat-scene__hit-spark", 'kind="spark"'],
   "combat-hit-spark",
+);
+mustInclude(
+  "src/components/BattleView.css",
+  ["combat-scene__hit-spark", "hit-spark-burst"],
+  "combat-hit-spark-css",
 );
 mustInclude(
   "src/components/BattleView.tsx",

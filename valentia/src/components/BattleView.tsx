@@ -1677,7 +1677,7 @@ export function BattleView({
                 className="combat-scene__slash-fx"
               />
             )}
-            {!combatFx.popup?.miss ? (
+            {combatFx.popup && !combatFx.popup.miss ? (
               <SlashFx
                 key={`spark-${combatFx.swing ?? 1}`}
                 kind="spark"
