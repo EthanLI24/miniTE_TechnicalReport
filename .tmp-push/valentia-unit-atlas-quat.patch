@@ -1,0 +1,58 @@
+From f8a39980f0ea946d748118abecd98907da65c1fd Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 20:21:15 +0000
+Subject: [PATCH] Unit-atlas quaternary walk heel / wait shoulder densify
+
+---
+ scripts/build-unit-atlases.py | 7 +++++++
+ scripts/verify-systems.mjs    | 2 ++
+ 2 files changed, 9 insertions(+)
+
+diff --git a/scripts/build-unit-atlases.py b/scripts/build-unit-atlases.py
+index 4689d5f..bece91b 100644
+--- a/scripts/build-unit-atlases.py
++++ b/scripts/build-unit-atlases.py
+@@ -74,6 +74,9 @@ def dense_walk_meta(bank: Image.Image, mx: int, my: int, bob: int) -> Image.Imag
+     if bob != 0:
+         foot = tile8(bank, mx * 2 + 1, my * 2 + 1)
+         out.paste(foot, (8, max(0, 10 + bob)), foot)
++        # Quaternary heel spark OAM under walk bob (full ROM tables still WEAK)
++        heel = tile8(bank, mx * 2 + 1, my * 2)
++        out.paste(heel, (0, max(0, 12 + bob)), heel)
+     return out
+ 
+ 
+@@ -99,6 +102,10 @@ def build_frame(
+                 shadowed = colored.copy()
+                 dim = colorize(shadow, (96, 96, 104))
+                 shadowed.paste(dim, (4, 12), dim)
++                # Quaternary wait-shoulder pip OAM (full ROM wait OAM still WEAK)
++                shoulder = tile8(bank, mx * 2 + 1, my * 2)
++                shoulder_dim = colorize(shoulder, (88, 88, 96))
++                shadowed.paste(shoulder_dim, (10, 2), shoulder_dim)
+                 colored = shadowed
+             row.paste(colored, (i * CELL, 0))
+             i += 1
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index ce882cf..7be4292 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -1207,6 +1207,7 @@ mustInclude(
+     "Dense walk OAM: shadow pip",
+     "walk_bob",
+     "full ROM tables WEAK",
++    "Quaternary heel spark OAM under walk bob",
+   ],
+   "unit-atlas-dense-walk-oam",
+ );
+@@ -1217,6 +1218,7 @@ mustInclude(
+     "wait-shadow=True",
+     "Dense wait OAM: dim ground shadow",
+     "full ROM wait OAM WEAK",
++    "Quaternary wait-shoulder pip OAM",
+   ],
+   "unit-atlas-wait-shadow",
+ );
+-- 
+2.43.0
+
