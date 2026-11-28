@@ -1,10 +1,8 @@
-From a149597a398baa0002c8e1674f9c57a216709c6c Mon Sep 17 00:00:00 2001
+From 9fcb49af63176425e4bf63cca5848279a92b78b5 Mon Sep 17 00:00:00 2001
 From: Cursor Agent <cursoragent@cursor.com>
-Date: Sat, 28 Nov 2026 20:00:02 +0000
+Date: Sat, 28 Nov 2026 20:00:37 +0000
 Subject: [PATCH] Spell-FX quaternary SE tip pip densify
 
-Each spell frame gets an SE tip pip under tertiary core chrome;
-full ROM spell OAM tables remain WEAK.
 ---
  scripts/build-spell-fx.py  | 22 +++++++++++++++++++++-
  scripts/verify-systems.mjs |  3 +++
@@ -69,10 +67,10 @@ index ec5690e..fa79fa4 100644
  
  
 diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
-index b24e0f8..38e1635 100644
+index ed06ff4..0f266f9 100644
 --- a/scripts/verify-systems.mjs
 +++ b/scripts/verify-systems.mjs
-@@ -2235,6 +2235,9 @@ mustInclude(
+@@ -2243,6 +2243,9 @@ mustInclude(
      "FRAME_PIP",
      "tertiary-pip=True",
      "Dense tertiary spell core pip",

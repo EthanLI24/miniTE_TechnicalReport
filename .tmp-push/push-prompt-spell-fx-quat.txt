@@ -7,7 +7,7 @@ Steps:
 1. Clone or cd into Valentia. Fetch and checkout:
    git fetch origin cursor/battle-terrain-tiles-5367
    git checkout -B cursor/battle-terrain-tiles-5367 origin/cursor/battle-terrain-tiles-5367
-   Confirm HEAD already includes "APU noise mode-1 short LFSR tap" (or tip newer). If noise mode-1 is missing, STOP and report — do not apply on older tip.
+   Confirm HEAD starts at 4e55da1 (APU noise mode-1 short LFSR tap) or newer tip that already includes noise mode-1.
 2. Download the patch (raw from mirror):
    curl -fsSL -o /tmp/valentia-spell-fx-quat.patch \
      "https://raw.githubusercontent.com/EthanLI24/miniTE_TechnicalReport/cursor/duty-landmarks-crt-5367/.tmp-push/valentia-spell-fx-quat.patch"
