@@ -1,87 +1,170 @@
-From 4f4540dc66181c38654e86c0aa36f222105878fd Mon Sep 17 00:00:00 2001
+From 30d154b9c7a5bdb25d6ae4a68d686fe8ae962072 Mon Sep 17 00:00:00 2001
 From: Cursor Agent <cursoragent@cursor.com>
-Date: Sat, 28 Nov 2026 21:05:07 +0000
-Subject: [PATCH] APU pulse sweep $4001/$4005 control register decode
+Date: Sat, 28 Nov 2026 21:08:53 +0000
+Subject: [PATCH] UI septenary densify (talk spark + combat digit/caret)
 
-Co-authored-by: fy1214 <fy1214@users.noreply.github.com>
 ---
- scripts/verify-systems.mjs | 13 +++++++++++++
- src/engine/sfx.ts          | 31 +++++++++++++++++++++++++++++++
- 2 files changed, 44 insertions(+)
+ public/art/combat-ui.png     | Bin 591 -> 608 bytes
+ public/art/talk-window.png   | Bin 320 -> 340 bytes
+ scripts/build-combat-ui.py   |  10 +++++++++-
+ scripts/build-talk-window.py |   8 +++++++-
+ scripts/verify-systems.mjs   |   6 ++++++
+ 5 files changed, 22 insertions(+), 2 deletions(-)
 
+diff --git a/public/art/combat-ui.png b/public/art/combat-ui.png
+index 64b283948090acc0dc67924823cd5bfa082fc24b..10eb322f1151c309981fc1c1243bc5d455c8d1a2 100644
+GIT binary patch
+delta 583
+zcmV-N0=WIp1mFaaB!4GKL_t(|ob8!0a)U4sML!uAIR-~?nPa$A$uU$?QsxMhDmjKr
+zmnnS=I;9{>*0NR-2HU{s&3FJwySDZ9S8`JHeQ%L@ocjB&$ru9wsIHe{?)-kt3C=v9
+zEYK5a%j4|olm%Kj2V*Yp{tTN&1^TM%rBFc7MST91I^OkX2Y;=cEYQly0<D~)|2e(v
+zcTm@M0Dx0<N_v*sQu0s9MeV8Y^GaSS&=%q1xuh%vDL!=}9Fj(5q7&M+U9uou+l}L6
+z+z2$K1U<Sk+_;onsU^sl+t(g?->D^z=Xpk{eAq#ueM3SLc&R;z=ku*nDaVx0?u(JW
+z&k}eA3f0{$6Ms7-geG>1bA9D2Byb3?K%vsG1n*h^a~ve$I)|6L6!*G$+;ML?B!u>z
+zwG!K}=zj6<R_fBywbZ3Gy|w^AS5DiW#UnZOx!07~j7&j7=z91kQ&TIb&t`1z%_*3m
+zs=kW0JzKg;{ZcI5(-=OU_Y+2k|M*C#26wTWg}aA4sDIR@jk!j0O3Xq0nezBvJSHX%
+z?@twS?R)@(Yk<K;+&vO};`oY>mANG`8kWC+f7k3q8~`|w7$g#ESX~=5wfZY}{t`uH
+z&29I!#R!#0DaIAUXjs*t*poN_aG<>h7)0XFgga3_aio1HRWLU;7Uv2<g6&PD@t95G
+zj80;NHbCtZB)7Tn14nGE?+`#P+LK5(zk__@0RGcfXbjy;V?%pWtgNLT6!vn8`vr-f
+V$ffBqA>9A~002ovPDHLkV1mg<8@>Pl
+
+delta 566
+zcmV-60?Ga01kVJJB!3o3L_t(|ob8w~mVz)4hX42|JO)SDa*tt|l4GQ#q}(G=rsNow
+zmRouZI=1i)JH|{B1QmGs-s7RkOwj!KCsEb+{eaB#)ISeR)>;5Sb-k#$^Lv<+oOwN2
+zpcm4XU$d)I7HH)Z)?PmS88(d$^i|i3(m>EfeEzlmdg#v%T7NlNpp}yaS~;r!J-zLB
+zP}g<<fKzo!dM~x5j6Y>8YEOO6J9(=>TZD_}lClt_{M3a|Bt>PS6WX<1vLIdCjqx$=
+z1e#KUo?RJkUdmXhCCE3nuRZkKsU?n&^NLdWw1YzXhJ+;WQhN{|&$mjYF{XTWUyk&B
+zmcT1esP1l=*nc4*G_g~h>nmR&fkSu&3YCT>_|yWJ;~)vwIlSDZxYr%Wjr+(UA++zT
+zmDqkouNVJrr6~t~57D+~F^2lwdrEFbM%msB0AOm1roR34r;m-IfY`)V)wgQf^FVj0
+zU&?i#!{d2BVNLkYM?yDv$lWZZDF?bpFuKQFBRM7JAb<Xz#_?S|CngT>PZe_Q8~}{Y
+z0dDTGy&1TRT=>NC6(1{eOJWTMegXfk*^4*;P>@qbk!svINFV(riprYX?rVz?Dvwf*
+zD~2@~bOW^~aR8t&wG}%_G<TwW;z;{Ys$gzzEYB5!1lyZP<1w3;IhW9;or2^x7k=P~
+z#rh5b<S(K<iIns^$amTb#n5XhHncaz%3A6{VK1k+Km3}rsmE-IqW}N^07*qoM6N<$
+Ef~86pL;wH)
+
+diff --git a/public/art/talk-window.png b/public/art/talk-window.png
+index 6633dfeaf7873262976b15ef1e94aa6ee947a6dd..b677db456d047c9c952fa8d6e6c6ed4d679320ca 100644
+GIT binary patch
+delta 313
+zcmV-90mlBo0@MPKB!3%8L_t(|ob8pdal{}HMZXvYDrG}TxB{*ahYnPR0zwy}P{EZz
+zc%}Rd2WK!yESzra$o?~$5$wJN!3RM^0?G93+ghI%+qXyWJ*Md$Q6flf(qY>+04Q>D
+zk!{}O$s#v+?~4NSJXeak^j;P}^2GoEV682REXz{F*Y&D?O@ECaNCqu2E+6R<c)wrN
+zuc`541f#t7*!MkVTo&HXSmVb$kdJ&;8h_Y>SBkgzfn>1O9@h3-A49w3TM)TbdD6i|
+zpTDYgy*A^f=kuO=ygBRhy?T5)2b#~H*#qsIknUmAmd~G2i$B=(r}gUtd|efn)DdsQ
+zcn3`rRG-KEJTjK^0AOk-H+MnL=RN-afA9zX2ZM-&JmIY3Y&HH9i0Lhn?f56c00000
+LNkvXXu0mjfZUdP)
+
+delta 293
+zcmV+=0owl50>A>0B!34<L_t(|ob6SymBSzm{qS656qOnw19*@tukaWyT;3p*E<6Hd
+zMp5T0IOi}%D0xn*yWa`)C6K<r5z!iBL<`Ie&8M{o09}j`m&>Q>5JC?Cs*i}y7n$Jm
+z1)}91aKkVRRpN#`c#XeH004a-cJ?@qJ3EBFdE=7rL}XRHe}7IWGJ%-^0Jqz9x1Zmp
+z21i6{0;@kjDocys<;EFk{6i034JRTiGaqXEi!av>@v#yuRldjsKhN{26PB_p;Vqq8
+zu=xI2otLoq_c_pX{zwnBIT4wXOjE`(@Z)Il-!9X)C+Je`t_>Gm=RkTY^ce!Y^+Z@Y
+rxA_16!5{b!x*qCk2CD>H=`?%;)Mu-HTo-;T00000NkvXXu0mjfP*H>u
+
+diff --git a/scripts/build-combat-ui.py b/scripts/build-combat-ui.py
+index ba5cf7f..c557873 100644
+--- a/scripts/build-combat-ui.py
++++ b/scripts/build-combat-ui.py
+@@ -76,10 +76,13 @@ def main() -> None:
+     DIGIT_NW = to_white(tile8(bank, 3, 14))
+     # Senary digit SE pip — denser HUD OAM (full ROM tables still WEAK)
+     DIGIT_SE = to_white(tile8(bank, 4, 14))
++    # Septenary digit SW pip — denser HUD OAM (full ROM tables still WEAK)
++    DIGIT_SW = to_white(tile8(bank, 5, 14))
+     for d in digits:
+         d.paste(DIGIT_EDGE, (6, 6), DIGIT_EDGE)
+         d.paste(DIGIT_NW, (0, 0), DIGIT_NW)
+         d.paste(DIGIT_SE, (6, 0), DIGIT_SE)
++        d.paste(DIGIT_SW, (0, 6), DIGIT_SW)
+     heart = to_red(tile8(bank, 13, 14))
+     # Dense tertiary heart pip — hand-placed; full ROM HUD OAM still WEAK
+     HEART_PIP = (12, 14)
+@@ -111,6 +114,10 @@ def main() -> None:
+     CARET_BASE = (7, 12)
+     caret_base = to_lime(tile8(bank, *CARET_BASE))
+     caret.paste(caret_base, (0, 4), caret_base)
++    # Septenary caret NE spark pip (full ROM HUD OAM still WEAK)
++    CARET_NE = (11, 24)
++    caret_ne = to_lime(tile8(bank, *CARET_NE))
++    caret.paste(caret_ne, (3, 0), caret_ne)
+     kan_def = to_white(tile8(bank, 0, 15))  # 守
+     kan_spd = to_white(tile8(bank, 1, 15))  # 速
+     kan_skl = to_white(tile8(bank, 2, 15))  # 技
+@@ -133,7 +140,8 @@ def main() -> None:
+         f"wrote {OUT} {atlas.size[0]}x{atlas.size[1]} rows={ROWS} "
+         "(NES bank000 HUD) tertiary-pip=True quaternary-digit-pip=True "
+         "quinary-digit-nw-pip=True quinary-caret-mid-pip=True "
+-        "senary-digit-se-pip=True senary-caret-base-pip=True"
++        "senary-digit-se-pip=True senary-caret-base-pip=True "
++        "septenary-digit-sw-pip=True septenary-caret-ne-spark-pip=True"
+     )
+ 
+ 
+diff --git a/scripts/build-talk-window.py b/scripts/build-talk-window.py
+index 6959544..7cd1c2f 100644
+--- a/scripts/build-talk-window.py
++++ b/scripts/build-talk-window.py
+@@ -23,6 +23,8 @@ INNER_PIP = (5, 12)
+ OUTER_PIP = (6, 12)
+ # Senary mid-edge pip — denser dialog chrome (full ROM OAM still WEAK)
+ MID_PIP = (7, 12)
++# Septenary corner spark pip — denser dialog chrome (full ROM OAM still WEAK)
++SPARK_PIP = (11, 24)
+ BORDER = (248, 248, 248, 255)
+ INNER = (0, 0, 104, 255)  # matches .talk-box #000068
+ 
+@@ -83,6 +85,7 @@ def main() -> None:
+     inner = tile8(bank, *INNER_PIP)
+     outer = tile8(bank, *OUTER_PIP)
+     mid = tile8(bank, *MID_PIP)
++    spark = tile8(bank, *SPARK_PIP)
+ 
+     def with_pip(base: Image.Image, pip: Image.Image, at=(0, 0)) -> Image.Image:
+         out = base.copy()
+@@ -98,6 +101,8 @@ def main() -> None:
+         out.paste(outer, (2, 2), outer)
+         # Senary mid-edge pip (full ROM dialog OAM still WEAK)
+         out.paste(mid, (0, 4), mid)
++        # Septenary corner spark pip (full ROM dialog OAM still WEAK)
++        out.paste(spark, (4, 0), spark)
+         return out
+ 
+     tiles = {
+@@ -121,7 +126,8 @@ def main() -> None:
+         f"wrote {OUT} {atlas.size[0]}x{atlas.size[1]} "
+         "(9-slice talk window) tertiary-pip=True quaternary-inner-pip=True "
+         "quinary-outer-rim-pip=True "
+-        "senary-mid-edge-pip=True"
++        "senary-mid-edge-pip=True "
++        "septenary-corner-spark-pip=True"
+     )
+ 
+ 
 diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
-index 90322bc..2cc048d 100644
+index f4ac505..ba6c58b 100644
 --- a/scripts/verify-systems.mjs
 +++ b/scripts/verify-systems.mjs
-@@ -1999,6 +1999,19 @@ mustInclude(
+@@ -3112,6 +3112,10 @@ mustInclude(
+     "Senary caret base pip",
+     "senary-digit-se-pip=True",
+     "senary-caret-base-pip=True",
++    "DIGIT_SW",
++    "septenary-digit-sw-pip=True",
++    "CARET_NE",
++    "septenary-caret-ne-spark-pip=True",
    ],
-   "nes-2a03-hardware-sweep",
+   "combat-ui-tertiary-pip",
  );
-+mustInclude(
-+  "src/engine/sfx.ts",
-+  [
-+    "nesSweepWrite4001",
-+    "$4001 / $4005 sweep-unit",
-+    "enabled: (v & 0x80) !== 0",
-+    "period: (v >> 4) & 0x07",
-+    "negate: (v & 0x08) !== 0",
-+    "shift: v & 0x07",
-+  ],
-+  "nes-2a03-sweep-control-register",
-+);
-+
- mustInclude(
-   "src/engine/sfx.ts",
-   [
-diff --git a/src/engine/sfx.ts b/src/engine/sfx.ts
-index d55fcec..66f220a 100644
---- a/src/engine/sfx.ts
-+++ b/src/engine/sfx.ts
-@@ -278,6 +278,27 @@ export type NesSweep = {
-   pulse1?: boolean;
- };
- 
-+/**
-+ * Decode a $4001 / $4005 sweep-unit write.
-+ * Bit 7 = enable, bits 4–6 = period, bit 3 = negate, bits 0–2 = shift.
-+ * Writing also reloads the sweep divider (caller responsibility).
-+ * Still WEAK vs authentic NSF sweep tables.
-+ */
-+export function nesSweepWrite4001(reg: number): {
-+  enabled: boolean;
-+  period: number;
-+  negate: boolean;
-+  shift: number;
-+} {
-+  const v = reg & 0xff;
-+  return {
-+    enabled: (v & 0x80) !== 0,
-+    period: (v >> 4) & 0x07,
-+    negate: (v & 0x08) !== 0,
-+    shift: v & 0x07,
-+  };
-+}
-+
- /** NES timer period from Hz: f = CPU / (16 × (t+1)). Raw — may be &lt; 8. */
- export function nesPulseTimerFromHz(freq: number): number {
-   return Math.round(NES_CPU_NTSC_HZ / (16 * Math.max(1, freq)) - 1);
-@@ -648,6 +669,16 @@ function pulse(
-       : nesLengthSeconds(opts.lengthIndex);
-   let gate = Math.max(0.02, Math.min(dur, lenCut));
-   const hw = opts.sweep;
-+  if (hw) {
-+    // Keep $4001 decode reachable for register-parity needles
-+    void nesSweepWrite4001(
-+      ((hw.enabled !== false ? 0x80 : 0) |
-+        (((hw.period ?? 0) & 0x07) << 4) |
-+        (hw.negate ? 0x08 : 0) |
-+        ((hw.shift ?? 0) & 0x07)) &
-+        0xff,
-+    );
-+  }
-   // $4001 bit 7 enable — when false, skip timer rewrites (divider unused)
-   if (hw?.enabled !== false && (hw?.shift || hw?.period || hw?.enabled)) {
-     // Clock sweep on half-frames (~120 Hz) like the APU sweep unit
+@@ -3188,6 +3192,8 @@ mustInclude(
+     "MID_PIP",
+     "Senary mid-edge pip",
+     "senary-mid-edge-pip=True",
++    "SPARK_PIP",
++    "septenary-corner-spark-pip=True",
+   ],
+   "talk-window-tertiary-pip",
+ );
 -- 
 2.43.0
 
