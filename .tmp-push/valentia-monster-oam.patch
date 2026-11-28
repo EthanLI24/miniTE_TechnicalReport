@@ -1,0 +1,144 @@
+From 62f6b101857620f1ce641e60a8857fc732a5cd53 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <agent@cursor.com>
+Date: Sat, 28 Nov 2026 18:48:42 +0000
+Subject: [PATCH] Monster bank005 OAM assemble for undead and beasts
+
+Lurch-phase assemble for revenant, bonewalker, mogall, necrodragon,
+beast, and boss from bank005 CHR. Full ROM OAM tables still unavailable.
+---
+ scripts/build-battler-atlases.py | 65 +++++++++++++++++++++++++++++---
+ scripts/verify-systems.mjs       | 14 +++++++
+ 2 files changed, 73 insertions(+), 6 deletions(-)
+
+diff --git a/scripts/build-battler-atlases.py b/scripts/build-battler-atlases.py
+index 7eddf37..e51bb12 100644
+--- a/scripts/build-battler-atlases.py
++++ b/scripts/build-battler-atlases.py
+@@ -51,6 +51,15 @@ ARMOR_32: set[str] = {
+     "knight",
+     "baron",
+ }
++# Monsters assemble bank005 (undead) / bank001 (beast) OAM parts (lurch phase).
++MONSTER_32: set[str] = {
++    "revenant",
++    "bonewalker",
++    "mogall",
++    "necrodragon",
++    "beast",
++    "boss",
++}
+ CELL = 48
+ COUNT = 32
+ FRAMES = 6  # idle / windup / mid / strike / recover / hurt
+@@ -131,12 +140,13 @@ STRIKE_FRAMES: dict[str, StrikeSeq] = {
+     "falcon_knight": ("bank004", (0, 0), (1, 0), (2, 0), (1, 0)),
+     "gargoyle": ("bank004", (0, 1), (1, 1), (2, 1), (1, 1)),
+     "deathgoyle": ("bank004", (0, 1), (1, 1), (2, 1), (1, 1)),
+-    "necrodragon": ("bank001", (0, 12), (1, 12), (2, 12), (1, 12)),
+-    "mogall": ("bank001", (4, 12), (5, 12), (6, 12), (5, 12)),
+-    "beast": ("bank001", (0, 12), (2, 12), (4, 12), (2, 12)),
+-    "boss": ("bank001", (0, 14), (1, 14), (2, 14), (1, 14)),
+-    "revenant": ("bank005", (0, 14), (1, 14), (2, 14), (1, 14)),
+-    "bonewalker": ("bank005", (2, 14), (3, 14), (4, 14), (3, 14)),
++    # Monster lurch poses resolved via assemble_monster_frame (coords = lurch phase).
++    "necrodragon": ("bank005", (0, 0), (1, 0), (2, 0), (1, 0)),
++    "mogall": ("bank005", (0, 1), (1, 1), (2, 1), (1, 1)),
++    "beast": ("bank005", (0, 2), (1, 2), (2, 2), (1, 2)),
++    "boss": ("bank005", (0, 3), (1, 3), (2, 3), (1, 3)),
++    "revenant": ("bank005", (0, 4), (1, 4), (2, 4), (1, 4)),
++    "bonewalker": ("bank005", (0, 5), (1, 5), (2, 5), (1, 5)),
+ }
+ 
+ 
+@@ -292,6 +302,40 @@ def assemble_armor_frame(
+     return canvas
+ 
+ 
++def assemble_monster_frame(
++    bank: Image.Image,
++    phase: int,
++    kind: str = "revenant",
++) -> Image.Image:
++    """Hand-placed bank005 8×8 OAM tiles → 16×16 monster with lurch bob.
++
++    Full ROM OAM tables are unavailable; phase leans the body for attack.
++    """
++    p = phase % 4
++    canvas = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
++    # Body bases per kind — dense CHR clusters on bank005
++    bases = {
++        "revenant": (0, 16),
++        "bonewalker": (2, 16),
++        "mogall": (8, 12),
++        "necrodragon": (10, 16),
++        "beast": (12, 20),
++        "boss": (5, 27),
++    }
++    bx, by = bases.get(kind, (0, 16))
++    lean = [0, 1, 2, 1][p]
++    bob = [0, 0, -1, 0][p]
++    for dy in range(2):
++        for dx in range(2):
++            t = tile8(bank, bx + dx, by + dy)
++            canvas.paste(t, (dx * 8 + lean, max(0, dy * 8 + bob)), t)
++    # Claw / jaw overlay on strike
++    if p >= 2:
++        claw = tile8(bank, 14, 24)
++        canvas.paste(claw, (min(8, 8 + lean), max(0, 4 + bob)), claw)
++    return canvas
++
++
+ def colorize(sprite: Image.Image, rgb: tuple[int, int, int]) -> Image.Image:
+     dark = tuple(max(0, c // 3) for c in rgb)
+     mid = tuple((c + dark[i]) // 2 for i, c in enumerate(rgb))
+@@ -397,6 +441,14 @@ def build(rgb: tuple[int, int, int]) -> Image.Image:
+             strike = assemble_armor_frame(b0, 2, baron=is_baron)
+             recover = assemble_armor_frame(b0, 3, baron=is_baron)
+             hurt = strike_pose(idle, -2, 2)
++        elif name in MONSTER_32 and banks.get("bank005") is not None:
++            b5 = banks["bank005"]
++            idle = assemble_monster_frame(b5, 0, name)
++            windup = assemble_monster_frame(b5, 1, name)
++            mid = assemble_monster_frame(b5, 2, name)
++            strike = assemble_monster_frame(b5, 2, name)
++            recover = assemble_monster_frame(b5, 3, name)
++            hurt = strike_pose(idle, -2, 2)
+         else:
+             windup = strike_pose(idle, 1, 0)
+             mid = strike_pose(idle, 2, -1)
+@@ -409,6 +461,7 @@ def build(rgb: tuple[int, int, int]) -> Image.Image:
+             and name not in CASTER_32
+             and name not in CAVALRY_32
+             and name not in ARMOR_32
++            and name not in MONSTER_32
+         ):
+             bank, w_xy, m_xy, s_xy, r_xy = STRIKE_FRAMES[name]
+             for dest, xy in (
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index af17281..6aec852 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -1842,6 +1842,20 @@ mustInclude(
+   ],
+   "armor-32-oam-assemble",
+ );
++mustInclude(
++  "scripts/build-battler-atlases.py",
++  [
++    "MONSTER_32",
++    "assemble_monster_frame",
++    '"revenant"',
++    '"bonewalker"',
++    '"mogall"',
++    '"necrodragon"',
++    '"beast"',
++    '"boss"',
++  ],
++  "monster-32-oam-assemble",
++);
+ mustInclude(
+   "src/components/BattleView.css",
+   [
+-- 
+2.43.0
+
