@@ -1199,6 +1199,31 @@ export const CHAPTERS: Record<string, ChapterDef> = {
     ],
   ),
 
+  "celica-arena": ch(
+    "celica-arena",
+    "竞技场",
+    "试炼之斗",
+    "celica",
+    "castle",
+    "竞技场",
+    [
+      ...celicaParty([
+        [2, 7],
+        [3, 7],
+        [4, 7],
+        [1, 6],
+        [5, 6],
+      ]),
+      ...foes([
+        ["e1", "挑战者", "mercenary", 10, 2],
+        ["e2", "挑战者", "archer", 11, 3],
+        ["e3", "挑战者", "fighter", 9, 2],
+        ["e4", "挑战者", "cavalier", 12, 4],
+        ["boss", "竞技场主", "myrmidon", 7, 1],
+      ]),
+    ],
+  ),
+
   "final-duma": ch(
     "final-duma",
     "终章",

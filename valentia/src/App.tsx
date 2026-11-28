@@ -7,12 +7,14 @@ import { getChapter } from "./data/chapters";
 import type { CampaignProgress, ChapterDef } from "./data/types";
 import { chapterPlayerCharacterIds } from "./engine/battle";
 import {
+  applyCasualties,
   clearProgress,
   isEndingReached,
   loadProgress,
   markCleared,
   mergeChapterRecruits,
   newGame,
+  recruitCharacter,
   saveProgress,
 } from "./engine/progress";
 
@@ -75,13 +77,26 @@ export default function App() {
           chapter={battle.chapter}
           onTitle={() => setScreen("title")}
           roster={progress.units}
+          army={progress.roster}
           equipment={progress.equipment}
-          onVictory={(updatedRoster) => {
+          accessories={progress.accessories}
+          onVictory={(updatedRoster, fallenIds) => {
             const joins = chapterPlayerCharacterIds(battle.chapter);
-            const withRoster = mergeChapterRecruits(
+            let withRoster = mergeChapterRecruits(
               { ...progress, units: { ...progress.units, ...updatedRoster } },
               joins,
             );
+            withRoster = applyCasualties(withRoster, fallenIds);
+            // Arena is a side skirmish: gold reward only, no campaign advance
+            if (battle.nodeId === "celica-arena") {
+              persist({
+                ...withRoster,
+                gold: (withRoster.gold ?? 0) + 120,
+              });
+              setBattle(null);
+              setScreen("map");
+              return;
+            }
             const next = markCleared(
               { ...withRoster, gold: (withRoster.gold ?? 0) + 80 },
               battle.nodeId,
@@ -97,6 +112,15 @@ export default function App() {
           onRetreat={() => {
             setBattle(null);
             setScreen("map");
+          }}
+          onVillageReward={({ gold, recruit }) => {
+            setProgress((p) => {
+              let next = p;
+              if (gold) next = { ...next, gold: (next.gold ?? 0) + gold };
+              if (recruit) next = recruitCharacter(next, recruit);
+              saveProgress(next);
+              return next;
+            });
           }}
         />
       )}

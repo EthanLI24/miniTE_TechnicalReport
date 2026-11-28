@@ -113,11 +113,16 @@ export function BattleView({
   const [mode, setMode] = useState<UiMode>({ kind: "idle" });
   const [hover, setHover] = useState<{ x: number; y: number } | null>(null);
   const [explored, setExplored] = useState<Set<string>>(() => new Set());
+  const [combatFx, setCombatFx] = useState<{
+    atkId: string;
+    defId: string;
+  } | null>(null);
   const [log, setLog] = useState<BattleLogEntry[]>([
     { id: 0, text: `${chapter.title} · ${chapter.subtitle}——${map.objective}` },
   ]);
   const logId = useRef(1);
   const enemyBusy = useRef(false);
+  const playerBusy = useRef(false);
   const unitsRef = useRef(units);
   useEffect(() => {
     unitsRef.current = units;
@@ -359,6 +364,12 @@ export function BattleView({
           const atk = next.find((u) => u.id === act.unitId)!;
           const def = next.find((u) => u.id === act.attackId);
           if (!def || !def.alive) continue;
+          setCombatFx({ atkId: atk.id, defId: def.id });
+          await wait(360);
+          if (cancelled) {
+            setCombatFx(null);
+            return;
+          }
           const before = [atk, def].map((u) => ({ ...u }));
           const entries: BattleLogEntry[] = [];
           let nid = logId.current;
@@ -372,6 +383,7 @@ export function BattleView({
             return u;
           });
           setUnits(next.map((u) => ({ ...u })));
+          setCombatFx(null);
         }
       }
 
@@ -529,22 +541,37 @@ export function BattleView({
         return;
       }
       if (mode.attackCells.includes(key(x, y)) && clicked) {
-        const next = units.map((u) => ({ ...u }));
-        const atk = next.find((u) => u.id === unit.id)!;
-        const def = next.find((u) => u.id === clicked.id)!;
-        const before = [atk, def].map((u) => ({ ...u }));
-        const entries: BattleLogEntry[] = [];
-        let nid = logId.current;
-        const wasAlive = def.alive;
-        resolveAttack(atk, def, map, entries, () => nid++);
-        logId.current = nid;
-        for (const e of entries) pushLog(e.text);
-        appendDeathQuotes(before, [atk, def], pushLog);
-        if (wasAlive && !def.alive && atk.team === "player") {
-          creditKill(atk, def, pushLog);
-        }
-        atk.moved = true;
-        finishUnitAction(next);
+        if (playerBusy.current) return;
+        playerBusy.current = true;
+        const atkId = unit.id;
+        const defId = clicked.id;
+        void (async () => {
+          setCombatFx({ atkId, defId });
+          await wait(360);
+          const next = unitsRef.current.map((u) => ({ ...u }));
+          const atk = next.find((u) => u.id === atkId);
+          const def = next.find((u) => u.id === defId);
+          if (!atk || !def) {
+            setCombatFx(null);
+            playerBusy.current = false;
+            return;
+          }
+          const before = [atk, def].map((u) => ({ ...u }));
+          const entries: BattleLogEntry[] = [];
+          let nid = logId.current;
+          const wasAlive = def.alive;
+          resolveAttack(atk, def, map, entries, () => nid++);
+          logId.current = nid;
+          for (const e of entries) pushLog(e.text);
+          appendDeathQuotes(before, [atk, def], pushLog);
+          if (wasAlive && !def.alive && atk.team === "player") {
+            creditKill(atk, def, pushLog);
+          }
+          atk.moved = true;
+          setCombatFx(null);
+          playerBusy.current = false;
+          finishUnitAction(next);
+        })();
         return;
       }
       const healed = applyVillageHeal(unit);
@@ -699,6 +726,8 @@ export function BattleView({
                     moved={u.moved}
                     selected={selectedUnit?.id === u.id}
                     boss={u.boss}
+                    striking={combatFx?.atkId === u.id}
+                    hitFlash={combatFx?.defId === u.id}
                     hp={u.hp}
                     maxHp={u.maxHp}
                   />
