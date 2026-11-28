@@ -29,9 +29,21 @@ export function makeMap(
   name: string,
   rows: string[],
   objective = "击败全部敌人",
+  extras?: Pick<MapDef, "objectiveKind" | "seizeKey" | "fog" | "sightRange">,
 ): MapDef {
   const { width, height, tiles } = rowsToTiles(rows);
-  return { id, name, width, height, tiles, objective };
+  return { id, name, width, height, tiles, objective, ...extras };
+}
+
+/** Gaiden dungeon / temple interiors use fog of war. */
+export function mapWantsFog(chapterId: string): boolean {
+  return (
+    chapterId.includes("duma-temple") ||
+    chapterId.includes("duma-tower") ||
+    chapterId.includes("mouth") ||
+    chapterId.includes("white-door") ||
+    chapterId.includes("dragons-maw")
+  );
 }
 
 export function unitFromCharacter(
@@ -70,8 +82,9 @@ export function enemy(
   x: number,
   y: number,
   overrides?: UnitDef["overrides"],
+  boss = false,
 ): UnitDef {
-  return { id, name, classId, team: "enemy", x, y, overrides };
+  return { id, name, classId, team: "enemy", x, y, overrides, boss };
 }
 
 export function makeChapter(opts: {

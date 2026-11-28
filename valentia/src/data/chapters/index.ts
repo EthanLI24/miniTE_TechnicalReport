@@ -1,9 +1,11 @@
 import type { ChapterDef } from "../types";
 import { CHAPTER_1 } from "../chapter1";
+import { MAPS, type MapId } from "../maps";
 import {
   enemy,
   makeChapter,
   makeMap,
+  mapWantsFog,
   TEMPLATES,
   unitFromCharacter,
 } from "../mapFactory";
@@ -26,8 +28,39 @@ function celicaParty(spots: [number, number][]) {
 
 function foes(list: [string, string, string, number, number][]) {
   return list.map(([id, name, classId, x, y], i) =>
-    enemy(id || `e${i}`, name, classId, x, y),
+    enemy(id || `e${i}`, name, classId, x, y, undefined, id === "boss"),
   );
+}
+
+function clampUnits(
+  units: ChapterDef["units"],
+  width: number,
+  height: number,
+  tiles?: string[],
+): ChapterDef["units"] {
+  const used = new Set<string>();
+  return units.map((u) => {
+    let x = Math.max(0, Math.min(width - 1, u.x));
+    let y = Math.max(0, Math.min(height - 1, u.y));
+    const passable = (tx: number, ty: number) => {
+      if (!tiles) return true;
+      const t = tiles[ty * width + tx];
+      return t !== "water";
+    };
+    if (!passable(x, y) || used.has(`${x},${y}`)) {
+      outer: for (let yy = height - 1; yy >= 0; yy--) {
+        for (let xx = 0; xx < width; xx++) {
+          if (passable(xx, yy) && !used.has(`${xx},${yy}`)) {
+            x = xx;
+            y = yy;
+            break outer;
+          }
+        }
+      }
+    }
+    used.add(`${x},${y}`);
+    return { ...u, x, y };
+  });
 }
 
 const ch = (
@@ -38,15 +71,43 @@ const ch = (
   template: keyof typeof TEMPLATES,
   mapName: string,
   units: ChapterDef["units"],
-): ChapterDef =>
-  makeChapter({
+): ChapterDef => {
+  const rows =
+    id in MAPS
+      ? [...MAPS[id as MapId]]
+      : [...TEMPLATES[template]];
+  const hasBoss = units.some((u) => u.boss);
+  const fortIdx = rows
+    .join("")
+    .split("")
+    .findIndex((c) => c === "F" || c === "S");
+  const wantSeize =
+    fortIdx >= 0 &&
+    (id.includes("castle") || id.includes("mila") || id.includes("desaix"));
+  const seize =
+    wantSeize
+      ? {
+          objectiveKind: "seize" as const,
+          seizeKey: `${fortIdx % rows[0]!.length},${Math.floor(fortIdx / rows[0]!.length)}`,
+          objective: id.includes("mila") ? "进入神殿深处" : "占领据点",
+        }
+      : hasBoss
+        ? { objectiveKind: "boss" as const, objective: "击败首领" }
+        : { objectiveKind: "rout" as const, objective: "击败全部敌人" };
+  const map = makeMap(id, mapName, rows, seize.objective, {
+    objectiveKind: seize.objectiveKind,
+    seizeKey: "seizeKey" in seize ? seize.seizeKey : undefined,
+    ...(mapWantsFog(id) ? { fog: true, sightRange: 3 } : {}),
+  });
+  return makeChapter({
     id,
     title,
     subtitle,
     route,
-    map: makeMap(id, mapName, [...TEMPLATES[template]]),
-    units,
+    map,
+    units: clampUnits(units, map.width, map.height, map.tiles),
   });
+};
 
 /** All campaign battles. ch1 keeps the hand-authored Ram Woods layout. */
 export const CHAPTERS: Record<string, ChapterDef> = {
@@ -129,6 +190,83 @@ export const CHAPTERS: Record<string, ChapterDef> = {
     ],
   ),
 
+  "alm-northern-gate": ch(
+    "alm-northern-gate",
+    "第一章",
+    "索菲亚北门",
+    "alm",
+    "castle",
+    "索菲亚北门",
+    [
+      ...almParty([
+        [2, 7],
+        [3, 7],
+        [4, 7],
+        [1, 6],
+        [5, 6],
+      ]),
+      unitFromCharacter("clive", "player", 6, 7),
+      ...foes([
+        ["e1", "守门兵", "soldier", 10, 2],
+        ["e2", "弓兵", "archer", 11, 3],
+        ["e3", "骑士", "cavalier", 9, 2],
+        ["e4", "重装", "knight", 12, 4],
+        ["boss", "门将", "baron", 7, 1],
+      ]),
+    ],
+  ),
+
+  "alm-sofia-port": ch(
+    "alm-sofia-port",
+    "第二章",
+    "索菲亚港湾",
+    "alm",
+    "plains",
+    "索菲亚港",
+    [
+      ...almParty([
+        [2, 7],
+        [3, 7],
+        [4, 7],
+        [1, 6],
+        [5, 6],
+      ]),
+      unitFromCharacter("mathilda", "player", 6, 7),
+      unitFromCharacter("silque", "player", 0, 7),
+      ...foes([
+        ["e1", "海盗", "mercenary", 10, 2],
+        ["e2", "海盗", "archer", 11, 3],
+        ["e3", "海盗", "soldier", 9, 2],
+        ["e4", "海盗头目", "hero", 12, 4],
+      ]),
+    ],
+  ),
+
+  "alm-sluice": ch(
+    "alm-sluice",
+    "第二章",
+    "水门之战",
+    "alm",
+    "coast",
+    "水门",
+    [
+      ...almParty([
+        [2, 7],
+        [3, 7],
+        [4, 7],
+        [1, 6],
+        [5, 6],
+      ]),
+      unitFromCharacter("python", "player", 6, 7),
+      ...foes([
+        ["e1", "帝国兵", "soldier", 10, 2],
+        ["e2", "弓兵", "archer", 11, 3],
+        ["e3", "法师", "mage_m", 9, 2],
+        ["e4", "骑兵", "cavalier", 12, 4],
+      ]),
+    ],
+  ),
+
   "alm-rigel-forest": ch(
     "alm-rigel-forest",
     "第三章",
@@ -145,11 +283,36 @@ export const CHAPTERS: Record<string, ChapterDef> = {
         [5, 7],
       ]),
       unitFromCharacter("python", "player", 6, 7),
+      unitFromCharacter("luthier", "player", 1, 7),
       ...foes([
         ["e1", "利格尔兵", "soldier", 10, 2],
         ["e2", "女巫", "mage_f", 11, 3],
         ["e3", "重装", "knight", 9, 3],
         ["e4", "弓兵", "archer", 12, 2],
+      ]),
+    ],
+  ),
+
+  "alm-rigel-falls": ch(
+    "alm-rigel-falls",
+    "第三章",
+    "利格尔瀑布",
+    "alm",
+    "mountain",
+    "利格尔瀑布",
+    [
+      ...almParty([
+        [2, 7],
+        [3, 7],
+        [4, 7],
+        [1, 6],
+        [5, 6],
+      ]),
+      ...foes([
+        ["e1", "利格尔兵", "soldier", 10, 2],
+        ["e2", "弓兵", "archer", 11, 3],
+        ["e3", "骑士", "cavalier", 9, 2],
+        ["e4", "法师", "mage_m", 12, 4],
       ]),
     ],
   ),
@@ -170,11 +333,63 @@ export const CHAPTERS: Record<string, ChapterDef> = {
         [5, 8],
       ]),
       ...foes([
-        ["e1", "魔物", "mercenary", 9, 2],
-        ["e2", "魔物", "mage_f", 10, 3],
+        ["e1", "魔物", "gargoyle", 9, 2],
+        ["e2", "魔女", "witch", 10, 3],
         ["e3", "魔物", "knight", 8, 2],
         ["e4", "魔物", "archer", 11, 4],
-        ["boss", "奴伊芭芭", "sage", 7, 1],
+        ["boss", "奴伊芭芭", "cantor", 7, 1],
+      ]),
+    ],
+  ),
+
+  "alm-fear-shrine": ch(
+    "alm-fear-shrine",
+    "第三章",
+    "恐惧山神殿",
+    "alm",
+    "shrine",
+    "恐惧山神殿",
+    [
+      ...almParty([
+        [2, 7],
+        [3, 7],
+        [4, 7],
+        [1, 6],
+        [5, 6],
+      ]),
+      ...foes([
+        ["e1", "魔女", "witch", 10, 2],
+        ["e2", "石像鬼", "gargoyle", 11, 3],
+        ["e3", "巫师", "cantor", 9, 2],
+        ["e4", "魔物", "dread_fighter", 12, 4],
+      ]),
+    ],
+  ),
+
+  "alm-nuibaba": ch(
+    "alm-nuibaba",
+    "第三章",
+    "奴伊芭芭巢穴",
+    "alm",
+    "shrine",
+    "魔女居城",
+    [
+      ...almParty([
+        [2, 7],
+        [3, 7],
+        [4, 7],
+        [1, 6],
+        [5, 6],
+      ]),
+      unitFromCharacter("tatiana", "player", 6, 7),
+      unitFromCharacter("delthea", "enemy", 10, 3),
+      unitFromCharacter("zeke", "enemy", 0, 7),
+      ...foes([
+        ["e1", "石像鬼", "gargoyle", 11, 2],
+        ["e2", "魔女", "witch", 12, 3],
+        ["e3", "魔物", "knight", 9, 2],
+        ["e4", "巫师", "cantor", 12, 4],
+        ["boss", "奴伊芭芭亲卫", "cantor", 7, 1],
       ]),
     ],
   ),
@@ -200,7 +415,7 @@ export const CHAPTERS: Record<string, ChapterDef> = {
         ["e2", "禁卫", "sniper", 9, 3],
         ["e3", "禁卫", "baron", 5, 2],
         ["e4", "法师", "sage", 6, 3],
-        ["boss", "鲁道夫亲卫", "hero", 7, 1],
+        ["boss", "鲁道夫", "baron", 7, 1],
       ]),
     ],
   ),
@@ -279,6 +494,32 @@ export const CHAPTERS: Record<string, ChapterDef> = {
     ],
   ),
 
+  "celica-pirate-throne": ch(
+    "celica-pirate-throne",
+    "第二章",
+    "海盗王座",
+    "celica",
+    "coast",
+    "海盗王座",
+    [
+      ...celicaParty([
+        [2, 7],
+        [3, 7],
+        [4, 7],
+        [1, 6],
+        [5, 6],
+      ]),
+      unitFromCharacter("saber", "player", 6, 7),
+      ...foes([
+        ["e1", "海盗", "mercenary", 10, 2],
+        ["e2", "海盗", "fighter", 11, 3],
+        ["e3", "海盗弓", "archer", 9, 2],
+        ["e4", "海盗", "soldier", 12, 4],
+        ["boss", "海盗王", "hero", 7, 1],
+      ]),
+    ],
+  ),
+
   "celica-desert": ch(
     "celica-desert",
     "第二章",
@@ -305,6 +546,58 @@ export const CHAPTERS: Record<string, ChapterDef> = {
     ],
   ),
 
+  "celica-desert-keep": ch(
+    "celica-desert-keep",
+    "第二章",
+    "沙漠要塞",
+    "celica",
+    "desert",
+    "沙漠要塞",
+    [
+      ...celicaParty([
+        [2, 7],
+        [3, 7],
+        [4, 7],
+        [1, 6],
+        [5, 6],
+      ]),
+      ...foes([
+        ["e1", "沙漠兵", "mercenary", 10, 2],
+        ["e2", "弓兵", "archer", 11, 3],
+        ["e3", "重装", "knight", 9, 2],
+        ["e4", "女巫", "mage_f", 12, 4],
+        ["boss", "要塞队长", "baron", 7, 1],
+      ]),
+    ],
+  ),
+
+  "celica-valley": ch(
+    "celica-valley",
+    "第二章",
+    "峡谷伏击",
+    "celica",
+    "mountain",
+    "峡谷",
+    [
+      ...celicaParty([
+        [2, 7],
+        [3, 7],
+        [4, 7],
+        [1, 6],
+        [5, 6],
+      ]),
+      unitFromCharacter("jesse", "enemy", 10, 2),
+      unitFromCharacter("sonya", "enemy", 0, 2),
+      ...foes([
+        ["e1", "山贼", "mercenary", 11, 3],
+        ["e2", "山贼", "fighter", 12, 3],
+        ["e3", "女巫", "mage_f", 9, 2],
+        ["e4", "弓兵", "archer", 12, 4],
+        ["e5", "重装", "knight", 8, 3],
+      ]),
+    ],
+  ),
+
   "celica-grieth": ch(
     "celica-grieth",
     "第二章",
@@ -320,13 +613,39 @@ export const CHAPTERS: Record<string, ChapterDef> = {
         [1, 7],
         [5, 7],
       ]),
-      unitFromCharacter("jesse", "player", 6, 8),
+      unitFromCharacter("deen", "enemy", 9, 2),
       ...foes([
         ["e1", "格里斯兵", "knight", 7, 2],
         ["e2", "剑士", "myrmidon", 8, 3],
         ["e3", "法师", "mage_m", 6, 3],
-        ["e4", "弓兵", "sniper", 9, 2],
+        ["e4", "弓兵", "sniper", 10, 2],
         ["boss", "格里斯", "hero", 7, 1],
+      ]),
+    ],
+  ),
+
+  "celica-dolth": ch(
+    "celica-dolth",
+    "第二章",
+    "多尔斯砦",
+    "celica",
+    "mountain",
+    "多尔斯砦",
+    [
+      ...celicaParty([
+        [2, 7],
+        [3, 7],
+        [4, 7],
+        [1, 6],
+        [5, 6],
+      ]),
+      unitFromCharacter("catria", "player", 6, 7),
+      ...foes([
+        ["e1", "魔物", "mercenary", 10, 2],
+        ["e2", "魔物", "mage_f", 11, 3],
+        ["e3", "魔物", "knight", 9, 2],
+        ["e4", "魔物", "archer", 12, 4],
+        ["boss", "多尔斯", "dread_fighter", 7, 1],
       ]),
     ],
   ),
@@ -348,10 +667,60 @@ export const CHAPTERS: Record<string, ChapterDef> = {
       ]),
       unitFromCharacter("nomah", "player", 6, 7),
       ...foes([
-        ["e1", "魔物", "mage_f", 9, 2],
-        ["e2", "魔物", "knight", 10, 3],
+        ["e1", "魔女", "witch", 9, 2],
+        ["e2", "石像鬼", "gargoyle", 10, 3],
         ["e3", "魔物", "mercenary", 8, 2],
-        ["e4", "魔物", "archer", 11, 4],
+        ["e4", "巫师", "cantor", 11, 4],
+      ]),
+    ],
+  ),
+
+  "celica-mila-statue": ch(
+    "celica-mila-statue",
+    "第二章",
+    "米拉雕像",
+    "celica",
+    "shrine",
+    "米拉雕像",
+    [
+      ...celicaParty([
+        [2, 7],
+        [3, 7],
+        [4, 7],
+        [1, 6],
+        [5, 6],
+      ]),
+      unitFromCharacter("palla", "player", 6, 7),
+      ...foes([
+        ["e1", "教团", "soldier", 10, 2],
+        ["e2", "魔女", "witch", 11, 3],
+        ["e3", "石像鬼", "gargoyle", 9, 2],
+        ["e4", "巫师", "cantor", 12, 4],
+      ]),
+    ],
+  ),
+
+  "celica-duma-tower-1": ch(
+    "celica-duma-tower-1",
+    "第四章",
+    "杜马之塔·一",
+    "celica",
+    "tower",
+    "杜马之塔下层",
+    [
+      ...celicaParty([
+        [2, 8],
+        [3, 8],
+        [4, 8],
+        [2, 7],
+        [5, 8],
+      ]),
+      unitFromCharacter("est", "player", 6, 8),
+      ...foes([
+        ["e1", "教团", "knight", 7, 2],
+        ["e2", "教团", "mage_m", 8, 3],
+        ["e3", "教团", "archer", 6, 3],
+        ["e4", "教团", "mercenary", 9, 2],
       ]),
     ],
   ),
@@ -359,7 +728,7 @@ export const CHAPTERS: Record<string, ChapterDef> = {
   "celica-duma-tower": ch(
     "celica-duma-tower",
     "第四章",
-    "杜马之塔",
+    "杜马之塔·二",
     "celica",
     "tower",
     "杜马之塔",
@@ -378,7 +747,454 @@ export const CHAPTERS: Record<string, ChapterDef> = {
         ["e2", "教团", "dread_fighter", 8, 3],
         ["e3", "教团", "baron", 6, 3],
         ["e4", "教团", "falcon_knight", 9, 2],
-        ["boss", "杰达", "sage", 7, 1],
+        ["boss", "杰达", "cantor", 7, 1],
+      ]),
+    ],
+  ),
+
+  "celica-duma-tower-3": ch(
+    "celica-duma-tower-3",
+    "第四章",
+    "杜马之塔·三",
+    "celica",
+    "tower",
+    "杜马之塔顶层",
+    [
+      ...celicaParty([
+        [2, 8],
+        [3, 8],
+        [4, 8],
+        [2, 7],
+        [5, 8],
+      ]),
+      unitFromCharacter("catria", "player", 6, 8),
+      ...foes([
+        ["e1", "教团", "dread_fighter", 7, 2],
+        ["e2", "魔女", "witch", 8, 3],
+        ["e3", "巫师", "cantor", 6, 3],
+        ["e4", "石像鬼", "gargoyle", 9, 2],
+        ["boss", "教团长老", "sage", 7, 1],
+      ]),
+    ],
+  ),
+
+  "duma-temple-1": ch(
+    "duma-temple-1",
+    "终章",
+    "杜马神殿·一",
+    "shared",
+    "tower",
+    "神殿入口",
+    [
+      unitFromCharacter("alm", "player", 3, 8),
+      unitFromCharacter("celica", "player", 4, 8),
+      unitFromCharacter("lukas", "player", 2, 8),
+      unitFromCharacter("saber", "player", 5, 8),
+      unitFromCharacter("clair", "player", 1, 7),
+      unitFromCharacter("mae", "player", 6, 7),
+      ...foes([
+        ["e1", "杜马使徒", "knight", 9, 2],
+        ["e2", "杜马使徒", "mage_f", 10, 3],
+        ["e3", "杜马使徒", "mercenary", 8, 2],
+        ["e4", "杜马使徒", "archer", 11, 4],
+      ]),
+    ],
+  ),
+
+  "duma-temple-2": ch(
+    "duma-temple-2",
+    "终章",
+    "杜马神殿·二",
+    "shared",
+    "tower",
+    "祭坛层",
+    [
+      unitFromCharacter("alm", "player", 3, 8),
+      unitFromCharacter("celica", "player", 4, 8),
+      unitFromCharacter("mycen", "player", 2, 8),
+      unitFromCharacter("nomah", "player", 5, 8),
+      unitFromCharacter("palla", "player", 1, 7),
+      unitFromCharacter("est", "player", 6, 7),
+      ...foes([
+        ["e1", "杜马使徒", "baron", 9, 2],
+        ["e2", "杜马使徒", "sage", 10, 3],
+        ["e3", "杜马使徒", "dread_fighter", 8, 2],
+        ["e4", "杜马使徒", "sniper", 11, 4],
+        ["boss", "高阶祭司", "sage", 7, 1],
+      ]),
+    ],
+  ),
+
+  "duma-temple-3": ch(
+    "duma-temple-3",
+    "终章",
+    "杜马神殿·三",
+    "shared",
+    "tower",
+    "邪神回廊",
+    [
+      unitFromCharacter("alm", "player", 3, 8),
+      unitFromCharacter("celica", "player", 4, 8),
+      unitFromCharacter("zeke", "player", 2, 8),
+      unitFromCharacter("mathilda", "player", 5, 8),
+      unitFromCharacter("silque", "player", 1, 7),
+      unitFromCharacter("genny", "player", 6, 7),
+      ...foes([
+        ["e1", "杜马使徒", "gold_knight", 9, 2],
+        ["e2", "杜马使徒", "falcon_knight", 10, 3],
+        ["e3", "杜马使徒", "baron", 8, 2],
+        ["e4", "杜马使徒", "sage", 11, 4],
+        ["boss", "杜马卫士", "hero", 7, 1],
+      ]),
+    ],
+  ),
+
+  "duma-temple-4": ch(
+    "duma-temple-4",
+    "终章",
+    "杜马神殿·四",
+    "shared",
+    "tower",
+    "石像鬼层",
+    [
+      unitFromCharacter("alm", "player", 3, 8),
+      unitFromCharacter("celica", "player", 4, 8),
+      unitFromCharacter("clair", "player", 2, 8),
+      unitFromCharacter("palla", "player", 5, 8),
+      unitFromCharacter("est", "player", 1, 7),
+      unitFromCharacter("catria", "player", 6, 7),
+      ...foes([
+        ["e1", "石像鬼", "gargoyle", 9, 2],
+        ["e2", "石像鬼", "gargoyle", 10, 3],
+        ["e3", "魔女", "witch", 8, 2],
+        ["e4", "巫师", "cantor", 11, 4],
+        ["boss", "石像鬼王", "gargoyle", 7, 1],
+      ]),
+    ],
+  ),
+
+  "duma-temple-5": ch(
+    "duma-temple-5",
+    "终章",
+    "杜马神殿·五",
+    "shared",
+    "tower",
+    "死灵龙巢",
+    [
+      unitFromCharacter("alm", "player", 3, 8),
+      unitFromCharacter("celica", "player", 4, 8),
+      unitFromCharacter("mycen", "player", 2, 8),
+      unitFromCharacter("nomah", "player", 5, 8),
+      unitFromCharacter("saber", "player", 1, 7),
+      unitFromCharacter("zeke", "player", 6, 7),
+      ...foes([
+        ["e1", "死灵龙", "necrodragon", 9, 2],
+        ["e2", "石像鬼", "gargoyle", 10, 3],
+        ["e3", "巫师", "cantor", 8, 2],
+        ["e4", "魔女", "witch", 11, 4],
+        ["boss", "古龙", "necrodragon", 7, 1],
+      ]),
+    ],
+  ),
+
+  "duma-temple-6": ch(
+    "duma-temple-6",
+    "终章",
+    "杜马神殿·六",
+    "shared",
+    "tower",
+    "邪神前厅",
+    [
+      unitFromCharacter("alm", "player", 3, 8),
+      unitFromCharacter("celica", "player", 4, 8),
+      unitFromCharacter("lukas", "player", 2, 8),
+      unitFromCharacter("mae", "player", 5, 8),
+      unitFromCharacter("boey", "player", 1, 7),
+      unitFromCharacter("genny", "player", 6, 7),
+      ...foes([
+        ["e1", "杜马使徒", "baron", 9, 2],
+        ["e2", "杜马使徒", "cantor", 10, 3],
+        ["e3", "死灵龙", "necrodragon", 8, 2],
+        ["e4", "石像鬼", "gargoyle", 11, 4],
+        ["boss", "杜马亲卫", "dread_fighter", 7, 1],
+      ]),
+    ],
+  ),
+
+
+  "alm-zofia-forest": ch(
+    "alm-zofia-forest",
+    "第二章",
+    "索菲亚森林",
+    "alm",
+    "woods",
+    "索菲亚森林",
+    [
+      ...almParty([[2, 7], [3, 7], [4, 7], [1, 6], [5, 6]]),
+      ...foes([
+        ["e1", "山贼", "mercenary", 10, 2],
+        ["e2", "弓兵", "archer", 11, 3],
+        ["e3", "枪兵", "soldier", 9, 2],
+        ["e4", "法师", "mage_m", 12, 4],
+      ]),
+    ],
+  ),
+
+
+  "alm-fleecer": ch(
+    "alm-fleecer",
+    "第二章",
+    "剪羊毛者之林",
+    "alm",
+    "woods",
+    "剪羊毛者之林",
+    [
+      ...almParty([[2, 7], [3, 7], [4, 7], [1, 6], [5, 6]]),
+      unitFromCharacter("gray", "player", 6, 7),
+      ...foes([
+        ["e1", "盗贼", "mercenary", 10, 2],
+        ["e2", "盗贼", "archer", 11, 3],
+        ["e3", "盗贼", "fighter", 9, 2],
+        ["e4", "盗贼头目", "hero", 12, 4],
+      ]),
+    ],
+  ),
+
+
+  "alm-last-bastion": ch(
+    "alm-last-bastion",
+    "第三章",
+    "最后堡垒",
+    "alm",
+    "castle",
+    "最后堡垒",
+    [
+      ...almParty([[2, 8], [3, 8], [4, 8], [1, 7], [5, 7]]),
+      unitFromCharacter("mycen", "player", 6, 8),
+      ...foes([
+        ["e1", "帝国残兵", "knight", 7, 2],
+        ["e2", "帝国残兵", "sniper", 8, 3],
+        ["e3", "帝国残兵", "sage", 6, 3],
+        ["e4", "帝国残兵", "gold_knight", 9, 2],
+        ["boss", "堡垒司令", "baron", 7, 1],
+      ]),
+    ],
+  ),
+
+
+  "celica-pirate-2": ch(
+    "celica-pirate-2",
+    "第二章",
+    "海盗再袭",
+    "celica",
+    "coast",
+    "海盗海岸",
+    [
+      ...celicaParty([[2, 7], [3, 7], [4, 7], [1, 6], [5, 6]]),
+      unitFromCharacter("kamui", "player", 6, 7),
+      ...foes([
+        ["e1", "海盗", "mercenary", 10, 2],
+        ["e2", "海盗弓", "archer", 11, 3],
+        ["e3", "海盗", "soldier", 9, 2],
+        ["e4", "海盗", "fighter", 12, 4],
+      ]),
+    ],
+  ),
+
+
+  "celica-mire": ch(
+    "celica-mire",
+    "第二章",
+    "死者沼泽",
+    "celica",
+    "woods",
+    "死者沼泽",
+    [
+      ...celicaParty([[2, 7], [3, 7], [4, 7], [1, 6], [5, 6]]),
+      ...foes([
+        ["e1", "魔物", "gargoyle", 10, 2],
+        ["e2", "魔女", "witch", 11, 3],
+        ["e3", "巫师", "cantor", 9, 2],
+        ["e4", "魔物", "dread_fighter", 12, 4],
+      ]),
+    ],
+  ),
+
+
+  "celica-dragons-maw": ch(
+    "celica-dragons-maw",
+    "第四章",
+    "龙之口",
+    "celica",
+    "mountain",
+    "龙之口",
+    [
+      ...celicaParty([[2, 7], [3, 7], [4, 7], [1, 6], [5, 6]]),
+      unitFromCharacter("nomah", "player", 6, 7),
+      ...foes([
+        ["e1", "死灵龙", "necrodragon", 10, 2],
+        ["e2", "石像鬼", "gargoyle", 11, 3],
+        ["e3", "魔女", "witch", 9, 2],
+        ["e4", "巫师", "cantor", 12, 4],
+        ["boss", "古龙", "necrodragon", 7, 1],
+      ]),
+    ],
+  ),
+
+
+  "alm-zofia-castle": ch(
+    "alm-zofia-castle",
+    "第一章",
+    "索菲亚城内",
+    "alm",
+    "castle",
+    "索菲亚城",
+    [
+      ...almParty([[2, 8], [3, 8], [4, 8], [1, 7], [5, 7]]),
+      unitFromCharacter("clive", "player", 6, 8),
+      ...foes([
+        ["e1", "残兵", "soldier", 7, 2],
+        ["e2", "残兵", "archer", 8, 3],
+        ["e3", "残兵", "knight", 6, 3],
+        ["e4", "残兵", "mage_m", 9, 2],
+        ["boss", "守城队长", "baron", 7, 1],
+      ]),
+    ],
+  ),
+
+
+  "alm-forest-cross": ch(
+    "alm-forest-cross",
+    "第二章",
+    "密林十字路",
+    "alm",
+    "woods",
+    "密林十字路",
+    [
+      ...almParty([[2, 7], [3, 7], [4, 7], [1, 6], [5, 6]]),
+      ...foes([
+        ["e1", "山贼", "mercenary", 10, 2],
+        ["e2", "弓兵", "archer", 11, 3],
+        ["e3", "枪兵", "soldier", 9, 2],
+        ["e4", "骑兵", "cavalier", 12, 4],
+      ]),
+    ],
+  ),
+
+
+  "alm-forest-skirmish": ch(
+    "alm-forest-skirmish",
+    "第二章",
+    "密林遭遇",
+    "alm",
+    "woods",
+    "密林遭遇",
+    [
+      ...almParty([[2, 7], [3, 7], [4, 7], [1, 6], [5, 6]]),
+      ...foes([
+        ["e1", "帝国兵", "soldier", 10, 2],
+        ["e2", "帝国兵", "archer", 11, 3],
+        ["e3", "帝国兵", "mage_m", 9, 2],
+        ["e4", "帝国兵", "knight", 12, 4],
+      ]),
+    ],
+  ),
+
+
+  "alm-lost-treescape": ch(
+    "alm-lost-treescape",
+    "第三章",
+    "迷途密林",
+    "alm",
+    "woods",
+    "迷途密林",
+    [
+      ...almParty([[2, 7], [3, 7], [4, 7], [1, 6], [5, 6]]),
+      ...foes([
+        ["e1", "魔物", "gargoyle", 10, 2],
+        ["e2", "魔女", "witch", 11, 3],
+        ["e3", "魔球", "mogall", 9, 2],
+        ["e4", "死石像鬼", "deathgoyle", 12, 4],
+      ]),
+    ],
+  ),
+
+
+  "celica-mouth": ch(
+    "celica-mouth",
+    "第二章",
+    "真理之口",
+    "celica",
+    "mountain",
+    "真理之口",
+    [
+      ...celicaParty([[2, 7], [3, 7], [4, 7], [1, 6], [5, 6]]),
+      ...foes([
+        ["e1", "魔物", "gargoyle", 10, 2],
+        ["e2", "魔女", "witch", 11, 3],
+        ["e3", "巫师", "cantor", 9, 2],
+        ["e4", "魔球", "mogall", 12, 4],
+        ["boss", "试炼守护", "deathgoyle", 7, 1],
+      ]),
+    ],
+  ),
+
+
+  "celica-beast-hunt": ch(
+    "celica-beast-hunt",
+    "第四章",
+    "猎兽",
+    "celica",
+    "plains",
+    "猎兽荒原",
+    [
+      ...celicaParty([[2, 7], [3, 7], [4, 7], [1, 6], [5, 6]]),
+      ...foes([
+        ["e1", "魔物", "gargoyle", 10, 2],
+        ["e2", "石像鬼", "gargoyle", 11, 3],
+        ["e3", "魔球", "mogall", 9, 2],
+        ["e4", "死灵龙", "necrodragon", 12, 4],
+      ]),
+    ],
+  ),
+
+
+  "celica-fire-skirmish": ch(
+    "celica-fire-skirmish",
+    "第四章",
+    "炎之遭遇",
+    "celica",
+    "desert",
+    "炎之遭遇",
+    [
+      ...celicaParty([[2, 7], [3, 7], [4, 7], [1, 6], [5, 6]]),
+      ...foes([
+        ["e1", "教团", "mage_m", 10, 2],
+        ["e2", "教团", "witch", 11, 3],
+        ["e3", "教团", "cantor", 9, 2],
+        ["e4", "教团", "dread_fighter", 12, 4],
+        ["boss", "炎之祭司", "sage", 7, 1],
+      ]),
+    ],
+  ),
+
+
+  "celica-white-door": ch(
+    "celica-white-door",
+    "第四章",
+    "白之扉",
+    "celica",
+    "shrine",
+    "白之扉",
+    [
+      ...celicaParty([[2, 7], [3, 7], [4, 7], [1, 6], [5, 6]]),
+      unitFromCharacter("nomah", "player", 6, 7),
+      ...foes([
+        ["e1", "教团", "knight", 10, 2],
+        ["e2", "魔女", "witch", 11, 3],
+        ["e3", "巫师", "cantor", 9, 2],
+        ["e4", "死石像鬼", "deathgoyle", 12, 4],
+        ["boss", "扉之守护", "baron", 7, 1],
       ]),
     ],
   ),
@@ -402,7 +1218,8 @@ export const CHAPTERS: Record<string, ChapterDef> = {
         ["e2", "杜马使徒", "sage", 8, 2],
         ["e3", "杜马使徒", "dread_fighter", 7, 3],
         ["e4", "杜马使徒", "gold_knight", 5, 3],
-        ["boss", "杜马", "hero", 7, 1],
+        ["e5", "死灵龙", "necrodragon", 9, 3],
+        ["boss", "杜马", "necrodragon", 7, 1],
       ]),
     ],
   ),

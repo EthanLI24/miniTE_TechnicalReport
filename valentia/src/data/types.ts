@@ -27,8 +27,20 @@ export interface ClassDef {
   res: number;
   /** Class this promotes into (Gaiden shrine/promotion). */
   promotesTo?: string;
+  /**
+   * Gaiden villagers choose among several first-tier classes at a shrine.
+   * When set, takes precedence over `promotesTo` for promotion UI.
+   */
+  promoteOptions?: string[];
   /** Magical attacker uses res instead of def when striking. */
   magical?: boolean;
+  /**
+   * Gaiden monster quirk: multiplier on physical damage taken after mitigation.
+   * Default 1. e.g. 0.5 = half physical damage.
+   */
+  physTaken?: number;
+  /** Multiplier on magical damage taken after mitigation. Default 1. */
+  magTaken?: number;
 }
 
 export interface CharacterDef {
@@ -46,6 +58,8 @@ export interface CharacterDef {
   res: number;
 }
 
+export type ObjectiveKind = "rout" | "boss" | "seize";
+
 export interface UnitDef {
   id: string;
   name: string;
@@ -54,8 +68,15 @@ export interface UnitDef {
   x: number;
   y: number;
   /** Optional stat overrides on top of class defaults */
-  overrides?: Partial<Omit<ClassDef, "id" | "name" | "move" | "attackRange" | "promotesTo" | "magical">>;
+  overrides?: Partial<
+    Omit<
+      ClassDef,
+      "id" | "name" | "move" | "attackRange" | "promotesTo" | "promoteOptions" | "magical"
+    >
+  >;
   characterId?: string;
+  /** Defeat-boss objective target */
+  boss?: boolean;
 }
 
 export interface MapDef {
@@ -66,6 +87,13 @@ export interface MapDef {
   /** row-major tile kinds, length = width * height */
   tiles: TileKind[];
   objective: string;
+  objectiveKind?: ObjectiveKind;
+  /** Seize target tile key "x,y" when objectiveKind === "seize" */
+  seizeKey?: string;
+  /** Dungeon / temple fog of war (player vision + explored memory). */
+  fog?: boolean;
+  /** Chebyshev sight radius when fog is on (default 3). */
+  sightRange?: number;
 }
 
 export interface ChapterDef {
@@ -122,6 +150,12 @@ export interface CampaignProgress {
   gold: number;
   /** Equipped weapon id per character */
   equipment: Record<string, string>;
+  /** Owned weapon ids per character (inventory bag) */
+  bags: Record<string, string[]>;
+  /** Permanent deaths (Gaiden: fallen units leave the army) */
+  fallen: string[];
+  /** Equipped accessory id per character (Angel Ring, etc.) */
+  accessories: Record<string, string>;
 }
 
 export interface BattleUnit {
@@ -146,14 +180,32 @@ export interface BattleUnit {
   characterId?: string;
   level?: number;
   weaponId?: string;
+  /** Equipped accessory (Angel Ring, etc.). */
+  accessoryId?: string;
+  boss?: boolean;
 }
 
 export type Phase = "player" | "enemy" | "victory" | "defeat";
 
 export type UiMode =
   | { kind: "idle" }
-  | { kind: "selected"; unitId: string; moveCells: string[]; attackCells: string[] }
-  | { kind: "moved"; unitId: string; attackCells: string[]; fromX: number; fromY: number }
+  | {
+      kind: "selected";
+      unitId: string;
+      moveCells: string[];
+      attackCells: string[];
+      healCells: string[];
+      talkCells: string[];
+    }
+  | {
+      kind: "moved";
+      unitId: string;
+      attackCells: string[];
+      healCells: string[];
+      talkCells: string[];
+      fromX: number;
+      fromY: number;
+    }
   | { kind: "animating" };
 
 export interface BattleLogEntry {
