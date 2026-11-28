@@ -1,0 +1,111 @@
+From 050563e79b20cbfd6cdc1a9d99a40d051306bc6d Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 19:40:51 +0000
+Subject: [PATCH] Combat HUD tertiary heart/caret pip densify
+
+Hand-place bank000 tertiary pips on HP heart and level-up caret;
+full ROM HUD OAM tables still WEAK.
+---
+ public/art/combat-ui.png   | Bin 697 -> 741 bytes
+ scripts/build-combat-ui.py |  13 ++++++++++++-
+ scripts/verify-systems.mjs |  11 +++++++++++
+ 3 files changed, 23 insertions(+), 1 deletion(-)
+
+diff --git a/public/art/combat-ui.png b/public/art/combat-ui.png
+index a49f633ff775dfdb15b3af984a0e5179e04aa987..d2239b6387150d1f6fa46efa98a8ba4d452ccece 100644
+GIT binary patch
+delta 717
+zcmV;;0y6!%1?2^hB!8?)L_t(|ob6gYa<ecHee$@-F*riX9K$6g$55G)V^FH(7+>k~
+zD}4+)(nQXBqx}&Ok}!EQj6u?_7QNk-kR0%bRhVKw^Rko@0HC{F!!%8w>T7V$H^cDn
+zuBhu?LaA|X!|SPRNk^&P(v$0!$a>_hHkSR;7;TMnHh>ySpMNzYX*qu(s-yI>Ui}%`
+zfJizedD@p{zvul#yPD@!(E|V{ujfg|blpqvL<_Bx$gxPEmseJ@Z?6bgi?iLt2a8ZX
+zsN4~>0WS5$J=o(=rM_~MNb*v>2i@%&T0oUc>3Y9!+viX9n-JugzpNC&2f&j;mgx6H
+zua=@qwtgi}wSOs%!y?D>zMO)1D&ljZ$Cf>?cZw`}u-9YgBr4TQ@--{PEmm3Dz}D)g
+zb!(T|R*DPL|I2RPISwNL;L=@O&r+F3e~qqO?(Jt!>`KsY1SOBd;|P+x*AX^b#T^~i
+zfR4lHCS)AOdwUBH1l6RVrJlj%Ji5FosHD48uJv1+;(w@~uSk`PBS@P!BuE5rH3w0B
+zB`=k9)Yx8<k=|zu6baJu?r(;*NYDnhCUQ&ZOCwlAksvKKY=Q4`fHe^$fkzHacb@3w
+zdU(5UStMxl&QFCkU*-GF->r$wOn)_aHbVKYNA?dgLYm?X0P!{9*56!T*%Wy<LE2T&
+zb{nL<GJox>KSh1>F{ACV%T~-TXks(-2+G7+Q6oi)6+wJ=Te==>GRUFzULt=wP5{uq
+zwhx7AigWwan+IgTqsLomZcC(ynO?w0)EtEz;C+$MKJ_6@agIoHe$EY~6eS%8EZODN
+z(xW89$w(1%+anx_9DuCiw1_F~3`=E8k1e>YB}T`I$b=n@q?4!7+A|sN;hS_oRzlk&
+z&<pq=?MMp**LP6uKXj~r)OgO2O7KL-(MWm&gTUr8B~Qm<00000NkvXXu0mjfGazI7
+
+delta 673
+zcmV;S0$%;)1-S)~B!7TOL_t(|ob6h%vBEG6RXB=21|v{124%{Okr5apWy*{}NlE#~
+zNS9xH3_@7ab7BJIcy~F1ZAr$@l65i#eeqQEeLqZ*Ux$~bIbIc2)vkyQ4r63LmyPL&
+z^?Q0k-xyg$-W%i1|H1xd`@c57r-Hw0wozOsC?|_7o;F_7fq&}f{g$q=_ITUWexe&W
+zF_h<{)&*gO?mTUQs%lpt-opDday%0FgUV|2vuwQ+*8UI-9-(qkQ4i6)g6lx+Yqo-y
+zX!2VB-B=dZWP3?uo<VJUy1tj?_MtxuLCE<f7t>o{+3x|>k9e<?ht6C<QjYV7h-j4>
+z(j+``+}(ExL4Pt7@p)PDbHnoZKuRuhh%QM2Hykr=Wl}k^q?oOgEDFl9fJ6e-pW@kG
+zn(c+SqCf9v+nrt05fRb8+C$&9Hbj4luF#I!nG>@T^oii)Ngx|RlSel~wk&Sx@D{Xd
+zI+&2I>8|5F+!2%#g2wI)DTnAnLr_e2tlhGk8sfN~XMcps(H>--8yYl%bDcq4Uu>6Z
+zI#T8ylhJ-p4nzsE;_fHIOA@SwP4V1V__7GL5GBY84LR_t4KT%nG)T|k;STX$sYi}`
+zNs?flJMRkbybABxf7_<sz-cy82$i3R>=!zUwy%fs=irv|HH2z{R#mX74Jjr5fVQ@a
+zj{)U@vVWCZ-Ws0QXrAJEkgRTN50~-C;r%F)?~c_NAz8Q6!rL>$T3ge=AEKMrEQK5*
+zAW6_dly)63<|51rkD81mqpfKu4^%9P93n7_i&ciTwy~98DeK8eA_8GcBMAy|Q}1NZ
+z%Qx+UEQazx1%HTcq%A2yNcJEkBlG@IgWMs-fEswm(n$IP4K35Lo%x<`00000NkvXX
+Hu0mjfi`7Yw
+
+diff --git a/scripts/build-combat-ui.py b/scripts/build-combat-ui.py
+index 372d5e0..50c036d 100644
+--- a/scripts/build-combat-ui.py
++++ b/scripts/build-combat-ui.py
+@@ -71,6 +71,10 @@ def main() -> None:
+ 
+     digits = [to_white(tile8(bank, tx, 6)) for tx in range(10)]
+     heart = to_red(tile8(bank, 13, 14))
++    # Dense tertiary heart pip — hand-placed; full ROM HUD OAM still WEAK
++    HEART_PIP = (12, 14)
++    heart_pip = to_red(tile8(bank, *HEART_PIP))
++    heart.paste(heart_pip, (0, 0), heart_pip)
+     pip = to_white(tile8(bank, 0, 14))
+     pip_empty = to_white(tile8(bank, 1, 14))
+ 
+@@ -81,6 +85,10 @@ def main() -> None:
+ 
+     # Level-up: caret from row12 (stat-up markers ~tx 3-5), kanji 守速技, 兵, EX
+     caret = to_lime(tile8(bank, 3, 12))
++    # Dense tertiary caret edge pip
++    CARET_PIP = (4, 12)
++    caret_pip = to_lime(tile8(bank, *CARET_PIP))
++    caret.paste(caret_pip, (1, 0), caret_pip)
+     kan_def = to_white(tile8(bank, 0, 15))  # 守
+     kan_spd = to_white(tile8(bank, 1, 15))  # 速
+     kan_skl = to_white(tile8(bank, 2, 15))  # 技
+@@ -99,7 +107,10 @@ def main() -> None:
+ 
+     OUT.parent.mkdir(parents=True, exist_ok=True)
+     atlas.save(OUT)
+-    print(f"wrote {OUT} {atlas.size[0]}x{atlas.size[1]} rows={ROWS} (NES bank000 HUD)")
++    print(
++        f"wrote {OUT} {atlas.size[0]}x{atlas.size[1]} rows={ROWS} "
++        "(NES bank000 HUD) tertiary-pip=True"
++    )
+ 
+ 
+ if __name__ == "__main__":
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 0727f36..7d904e4 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -2635,6 +2635,17 @@ mustInclude(
+   ["bank000", "HIT", "ATC", "DEF", "ROWS = 3"],
+   "combat-ui-bank000-build",
+ );
++mustInclude(
++  "scripts/build-combat-ui.py",
++  [
++    "HEART_PIP",
++    "CARET_PIP",
++    "tertiary-pip=True",
++    "Dense tertiary heart pip",
++    "Dense tertiary caret edge pip",
++  ],
++  "combat-ui-tertiary-pip",
++);
+ mustInclude(
+   "src/components/CombatHud.tsx",
+   ["NesDigits", "NesLabel", "LevelUpPanel", "HIT"],
+-- 
+2.43.0
+
