@@ -124,12 +124,6 @@ export default function App() {
         <BattleView
           key={`${battle.nodeId}:${battle.dungeonRoomId ?? "field"}`}
           chapter={battle.chapter}
-          onTitle={() => setScreen("title")}
-          roster={progress.units}
-          army={armyForRoute(
-            progress,
-            battle.chapter.route === "shared" ? "shared" : battle.chapter.route,
-          )}
           victoryGold={
             battle.nodeId === "celica-arena"
               ? 120
@@ -137,6 +131,12 @@ export default function App() {
                 ? 60
                 : 80
           }
+          onTitle={() => setScreen("title")}
+          roster={progress.units}
+          army={armyForRoute(
+            progress,
+            battle.chapter.route === "shared" ? "shared" : battle.chapter.route,
+          )}
           equipment={progress.equipment}
           accessories={progress.accessories}
           bags={progress.bags}

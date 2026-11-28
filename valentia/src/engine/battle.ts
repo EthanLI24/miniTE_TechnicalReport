@@ -24,6 +24,19 @@ export function key(x: number, y: number): string {
   return `${x},${y}`;
 }
 
+/** Update horizontal facing after a map move (defaults: enemies face left). */
+export function mapFaceLeftAfterMove(
+  prevFace: boolean | undefined,
+  team: BattleUnit["team"],
+  fromX: number,
+  toX: number,
+): boolean {
+  const base = prevFace ?? team === "enemy";
+  if (toX < fromX) return true;
+  if (toX > fromX) return false;
+  return base;
+}
+
 export function parseKey(k: string): { x: number; y: number } {
   const [x, y] = k.split(",").map(Number);
   return { x, y };
@@ -130,7 +143,6 @@ function spawnUnit(
     weaponId: wpn.id,
     accessoryId,
     boss: u.boss,
-    // Gaiden: player sprites face right; enemies face the advancing army (left).
     faceLeft: u.team === "enemy",
   };
 }
@@ -308,6 +320,7 @@ export function tryWarpPad(
   const oy = unit.y;
   unit.x = dx;
   unit.y = dy;
+  unit.faceLeft = mapFaceLeftAfterMove(unit.faceLeft, unit.team, ox, dx);
   log.push({
     id: nextId(),
     text: `${unit.name} 踏入传送阵：(${ox + 1},${oy + 1}) → (${dx + 1},${dy + 1})`,
@@ -1186,6 +1199,7 @@ export function makeCantorSummon(
     alive: true,
     level: 1,
     weaponId: weaponForClass(cls.id).id,
+    faceLeft: true,
   };
 }
 
@@ -1306,9 +1320,11 @@ export function planEnemyTurn(
       warped,
     });
     const real = snapshot.find((u) => u.id === enemy.id)!;
+    const fromX = real.x;
     real.x = best.x;
     real.y = best.y;
     real.moved = true;
+    real.faceLeft = mapFaceLeftAfterMove(real.faceLeft, real.team, fromX, best.x);
   }
   return actions;
 }

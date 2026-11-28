@@ -1,24 +1,20 @@
 #!/usr/bin/env python3
-"""Build public/art/dungeon-{floor,wall}.png from bank014 indoor/architecture CHR.
-
-Gaiden dungeon roam uses tiled floor stone + wall molding strips.
-Floor: checkered shrine stone meta; wall: brick molding meta — both colorized
-to the deep-blue / gold Gaiden dungeon chrome.
-"""
+"""Build public/art/dungeon-floor.png and dungeon-wall.png from bank014 dungeon CHR."""
 from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 ART = ROOT / "public" / "art"
-BANK = ART / "chr" / "bank014.png"
+BANK14 = ART / "chr" / "bank014.png"
+CELL = 16
 
-# Dense architecture metas (see bank014 lower half)
-FLOOR_CHR = (5, 9)  # patterned shrine floor medallion
-WALL_CHR = (3, 13)  # jagged stone / molding
+# Gaiden dungeon object tiles on bank014 (meta 16×16)
+FLOOR_CHR = (5, 9)
+WALL_CHR = (3, 13)
 
 
 def meta16_chr(im: Image.Image, mx: int, my: int) -> Image.Image:
-    out = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    out = Image.new("RGBA", (CELL, CELL), (0, 0, 0, 0))
     for dy in range(2):
         for dx in range(2):
             tile = im.crop(
@@ -28,13 +24,10 @@ def meta16_chr(im: Image.Image, mx: int, my: int) -> Image.Image:
     return out
 
 
-def colorize(
-    sprite: Image.Image,
-    dark: tuple[int, int, int],
-    mid: tuple[int, int, int],
-    hi: tuple[int, int, int],
-    accent: tuple[int, int, int] | None = None,
-) -> Image.Image:
+def colorize(sprite: Image.Image, rgb: tuple[int, int, int]) -> Image.Image:
+    dark = tuple(max(0, c // 3) for c in rgb)
+    mid = tuple((c + dark[i]) // 2 for i, c in enumerate(rgb))
+    hi = tuple(min(255, int(c * 1.45 + 35)) for c in rgb)
     px = sprite.load()
     out = Image.new("RGBA", sprite.size)
     op = out.load()
@@ -46,40 +39,29 @@ def colorize(
                 continue
             v = (r + g + b) // 3
             if v < 18:
-                op[x, y] = (0, 0, 0, 255)
+                op[x, y] = (0, 0, 0, 0)
             elif v < 70:
                 op[x, y] = (*dark, 255)
-            elif v < 140:
+            elif v < 130:
                 op[x, y] = (*mid, 255)
-            elif v < 200:
-                op[x, y] = (*hi, 255)
+            elif v < 190:
+                op[x, y] = (*rgb, 255)
             else:
-                op[x, y] = (*(accent or hi), 255)
+                op[x, y] = (*hi, 255)
     return out
 
 
 def main() -> None:
-    if not BANK.exists():
-        raise SystemExit(f"missing {BANK}")
-    bank = Image.open(BANK).convert("RGBA")
-    floor = colorize(
-        meta16_chr(bank, *FLOOR_CHR),
-        dark=(8, 12, 48),
-        mid=(24, 32, 96),
-        hi=(56, 72, 160),
-        accent=(200, 180, 72),
-    )
-    wall = colorize(
-        meta16_chr(bank, *WALL_CHR),
-        dark=(16, 20, 40),
-        mid=(40, 48, 80),
-        hi=(88, 96, 128),
-        accent=(248, 208, 48),
-    )
-    ART.mkdir(parents=True, exist_ok=True)
-    floor.save(ART / "dungeon-floor.png")
-    wall.save(ART / "dungeon-wall.png")
-    print(f"wrote dungeon-floor.png + dungeon-wall.png from bank014 {FLOOR_CHR}/{WALL_CHR}")
+    if not BANK14.exists():
+        raise SystemExit(f"missing {BANK14}")
+    bank = Image.open(BANK14).convert("RGBA")
+    floor = colorize(meta16_chr(bank, *FLOOR_CHR), (72, 68, 152))
+    wall = colorize(meta16_chr(bank, *WALL_CHR), (104, 96, 200))
+    floor_path = ART / "dungeon-floor.png"
+    wall_path = ART / "dungeon-wall.png"
+    floor.save(floor_path)
+    wall.save(wall_path)
+    print(f"wrote {floor_path} {floor.size}; wrote {wall_path} {wall.size}")
 
 
 if __name__ == "__main__":

@@ -480,14 +480,12 @@
   z-index: 1;
 }
 
-/* Gaiden map units face the last move axis (CHR mirrored). */
-.unit--face-left .unit__atlas,
-.unit--face-left .unit__svg {
-  transform: scaleX(-1);
-}
-
 .unit--enemy .unit__atlas {
   animation-duration: 0.55s;
+}
+
+.unit--face-left .unit__atlas {
+  transform: scaleX(-1);
 }
 
 @keyframes unit-walk {
@@ -1046,39 +1044,20 @@
 .battle__loot {
   display: inline-flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.5rem;
   margin: 0;
-  padding: 0.35rem 0.55rem;
-  border: 2px solid #f8f8f8;
+  padding: 0.5rem 0.65rem;
+  border: 2px solid #f8d030;
   background: #000068;
-  box-shadow: inset 0 0 0 1px #000040, 2px 2px 0 #000;
+  color: #f8d030;
   font-family: "Press Start 2P", monospace;
   font-size: 0.42rem;
-  color: #f8f8f8;
-  animation: loot-pop 0.35s steps(2) both;
+  letter-spacing: 0.08em;
+  image-rendering: pixelated;
 }
 
 .battle__loot-label {
-  color: #c8c8f8;
-  letter-spacing: 0.06em;
-}
-
-.battle__loot-gold {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: #f8d030;
-}
-
-@keyframes loot-pop {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+  color: #f8f8f8;
 }
 
 @keyframes grid-in {

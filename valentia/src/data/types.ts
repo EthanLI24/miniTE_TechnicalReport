@@ -234,7 +234,7 @@ export interface BattleUnit {
   /** Equipped accessory (Angel Ring, etc.). */
   accessoryId?: string;
   boss?: boolean;
-  /** NES map facing — true mirrors the CHR sprite (faces left). */
+  /** Map-unit CHR faces west when true (NES Gaiden facing). */
   faceLeft?: boolean;
 }
 

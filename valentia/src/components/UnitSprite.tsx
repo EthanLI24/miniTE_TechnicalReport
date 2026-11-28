@@ -18,10 +18,9 @@ interface Props {
   boss?: boolean;
   striking?: boolean;
   hitFlash?: boolean;
-  /** Mirror atlas horizontally (Gaiden map facing). */
-  faceLeft?: boolean;
   hp: number;
   maxHp: number;
+  faceLeft?: boolean;
 }
 
 export function UnitSprite({
@@ -33,9 +32,9 @@ export function UnitSprite({
   boss,
   striking,
   hitFlash,
-  faceLeft,
   hp,
   maxHp,
+  faceLeft,
 }: Props) {
   const arch = classArchetype(classId);
   const hue = classColor(classId);
