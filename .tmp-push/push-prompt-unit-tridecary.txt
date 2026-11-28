@@ -1,0 +1,24 @@
+CRITICAL for https://github.com/fy1214/Valentia branch cursor/battle-terrain-tiles-5367.
+
+Apply the EXACT patch from the mirror handoff. Then verify + push.
+Do NOT invent other work. Do NOT open miniTE PRs. Do NOT change scope.
+
+Steps:
+1. Clone or cd into Valentia. Fetch and checkout:
+   git fetch origin cursor/battle-terrain-tiles-5367
+   git checkout -B cursor/battle-terrain-tiles-5367 origin/cursor/battle-terrain-tiles-5367
+   Tip should include Weapon/dungeon/world duodenary densify (icons + floor/wall + overworld). If tip is earlier, WAIT or pull tip after that lands.
+2. Download the patch:
+   curl -fsSL -o /tmp/valentia-unit-tridecary.patch \
+     "https://raw.githubusercontent.com/EthanLI24/miniTE_TechnicalReport/cursor/duty-landmarks-crt-5367/.tmp-push/valentia-unit-tridecary.patch"
+3. Apply:
+   git apply /tmp/valentia-unit-tridecary.patch
+4. Run:
+   node scripts/verify-systems.mjs
+   npm run build
+5. Commit:
+   git add scripts/build-unit-atlases.py scripts/verify-systems.mjs public/art/unit-atlas-player.png public/art/unit-atlas-enemy.png
+   git commit -m "Unit-atlas tridecary densify (walk-heel + wait-tasset)"
+6. Push:
+   git push -u origin cursor/battle-terrain-tiles-5367
+7. Reply with the pushed SHA only. Do not invent other commits.
