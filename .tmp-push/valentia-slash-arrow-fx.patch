@@ -1,0 +1,206 @@
+From 1d41d7e2de89e21dcfd4527c66368f9c23b78185 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <agent@cursor.com>
+Date: Sat, 28 Nov 2026 19:17:59 +0000
+Subject: [PATCH] Denser slash/arrow FX CHR overlays
+
+---
+ public/art/arrow-fx.png       | Bin 100 -> 155 bytes
+ public/art/slash-fx.png       | Bin 1172 -> 1545 bytes
+ scripts/build-arrow-fx.py     |   5 +++--
+ scripts/build-slash-fx.py     |  40 +++++++++++++++++++++++++++++-----
+ scripts/verify-systems.mjs    |  10 +++++++++
+ src/components/BattleView.css |   2 +-
+ 6 files changed, 49 insertions(+), 8 deletions(-)
+
+diff --git a/public/art/arrow-fx.png b/public/art/arrow-fx.png
+index 348c31cf4ce0c79ee9687e23946695d0f297a84c..64b1fe8ac76d925dbc9e1c7bc990c9929e5524cd 100644
+GIT binary patch
+literal 155
+zcmeAS@N?(olHy`uVBq!ia0vp^3P8-k!3HE}wEkTWq>?;c978JRBqvC`Y?vtHYp*Bq
+z=eXLr!~(|kl~P7B|MP8rHZE#oou0Ua!AVTHSzesypYrPE*&GMHNd35z00KKcK4Djm
+z<Xa$;aiZW)I!IuHYjb0&f=t5{K8?P*E=GnqClt5qrhIz@w2i^j)z4*}Q$iB}xzRSI
+
+literal 100
+zcmeAS@N?(olHy`uVBq!ia0vp^5<tws!3HEBFSJhvQrey_jv*Cuk`p9eHB1ybYp*Bq
+y=eXLr!~(`VJ!L)DCrl}aB_&=wXbyA`U|?`g=3zOdHRS<N8-u5-pUXO@geCyD^&7$f
+
+diff --git a/public/art/slash-fx.png b/public/art/slash-fx.png
+index 7763970dd71ca36e4d2bcb57478f3739525f9888..e801b952f0ceab10a314ae207b6ccb496c81e192 100644
+GIT binary patch
+delta 1528
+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
+
+delta 1152
+zcmV-`1b_R943r6wBYy;2Nkl<Zc%1E8v2xom3?+LRIC}J`Q6sZy%$QH<C*%|S3Hg+c
+z9krFCMvomcYGa2K=`#e7AZ0t(YjLNGC4<1j0|-Lrc&ErX#_XJP%aXkG{kpCh??VWp
+z-mQgjI`@v1a9QzuDH*i}uRYUbUDu44bsb{U?1m6L1#ht}5`SQk5Q2|!+5o7n+e_ZE
+zBrlPW((EvBB7^(kS2F=*cpPJ1mefT;FL};wD_~iYUzX%U2p$8Mf|u-VO1xJ78W5fV
+zX%BMp#xdrU<_n$L-sO8-^Chj3q<aexK`G5n%7Ek)ff9jK36wQ!C7@nQ)$z)^ka3K;
+z)MU^hcgok*K!1&6%sdFXudS8#vbKhvV{GJmUDy0ja-<3GvN28<&55c*YeZxtgy0B}
+zq-QzGsA}-9gq4Ial79CVXg$6V5N;Rj2MEq$gY@`cNwBBk=WYT@PNa;Yl*qGe!5$%^
+zG58p#EdjOe&xOjLg5q7>D$9~Qt+keakEs2^+5jbe$$w}m%UJ%}ca|oK&8&u(`=k4=
+zCg|L@QZQpRKy(zL4IE(bG|-wDtW|Y6J|uuJToBMw{um?<H<q<{N}vsi1QN@DRy%cy
+zpjw*`mLNHjKKI%{Or`Bvn+LSDq<b-$?WushBPzEc&HObRC=w27O8t~~cuCgf<qsL-
+zsZ3mhZhuXhnjkusWG|RjL4U2-;&906{O0W?zr5sI21o()_=v-y+HdA>Ume+};JW~7
+z-_g}%v_mvM77`@A-5Hg@v}W;Id%Bic`d-zG!y(7vATo?u#w_rRXwR=DHM?3RNEn@C
+zFGK14=7||?0XIq+<9nDt-xE|VARYrJLF!+mBY(aPhVkUB0Z7Ja&Gh_Q1luEot+Z8;
+zgj(}{KyU;YJ7x_KtwG%|o;*38o?kQBD+N{a(<<rw=4-(_C(Ho|mS>XdOwX?$jwItq
+zLURN=g?!f<;{#_XjHituZh!(R1&`8v=I#{Ce6j1hhDi{coMwzy$~^-|d_1W&5}KWG
+zp?~9Zm+>9Kk7Z2{8zX&gssOFqYe%7FyyZg>uCb2C))PxQBCBFK25Vz-t3S&Ovd32w
+z3EG@50i~_Lr%7qOb=%zI{o=oTro>~&d7X1!=YKoXe+>cg7_JKRp4peMcl|VWO%i;V
+zybqJVH3?mqHBj*wvShF)2<idN;1rQ;X@7W&Mx@f@_h{7Wfa}q{g@hg-d`;C4u_X~8
+z8P4mRtywHpjkO9aBydcoL}At~0g(=pRSM=>rA|Jj=UN;^(r|$VAnKuEz8)*-7W*7+
+z*KkPB#egi1B}RFGSQUIbm9kOG77vE|DcRXQaB0p;j-*SoUoBP8(=M&SmhgA|e|f-<
+z^LOXN`|s=N=lb!g$^(2Ho;K^Gfao*YDv4(I_uuTp<heb`w{x8YIQPydIf%!Qxr4{y
+zX%o=n@FZrK09!<}i~jREXVkme;HGu{Qd7E@NKMyrBDDVySqaX{y0zSI?e`Zavslj=
+Sx|2r$0000<MNUMnLSTa8pEd^o
+
+diff --git a/scripts/build-arrow-fx.py b/scripts/build-arrow-fx.py
+index 0fc3ce2..2012773 100644
+--- a/scripts/build-arrow-fx.py
++++ b/scripts/build-arrow-fx.py
+@@ -7,8 +7,9 @@ ROOT = Path(__file__).resolve().parents[1]
+ BANK03 = ROOT / "public/art/chr/bank003.png"
+ OUT = ROOT / "public/art/arrow-fx.png"
+ 
+-ARROW_TILES = [(11, 7), (12, 7)]
+-OUT_W, OUT_H = 24, 8
++# Dense flight strip: tip + shaft + fletching (Gaiden bow projectile feel)
++ARROW_TILES = [(11, 7), (12, 7), (13, 7)]
++OUT_W, OUT_H = 32, 8
+ GOLD = ((40, 28, 8), (180, 130, 40), (248, 208, 48))
+ 
+ 
+diff --git a/scripts/build-slash-fx.py b/scripts/build-slash-fx.py
+index 3b016ed..cebad6f 100644
+--- a/scripts/build-slash-fx.py
++++ b/scripts/build-slash-fx.py
+@@ -35,6 +35,26 @@ SPARK = [
+     ("bank007", 3, 3),
+ ]
+ 
++# Dense CHR overlays (second meta) — full ROM slash OAM tables unavailable.
++MELEE_OVERLAY = [
++    ("bank002", 3, 8),
++    ("bank002", 4, 8),
++    ("bank002", 5, 8),
++    ("bank002", 1, 12),
++]
++BOW_OVERLAY = [
++    ("bank001", 3, 6),
++    ("bank001", 4, 6),
++    ("bank001", 5, 6),
++    ("bank011", 7, 2),
++]
++SPARK_OVERLAY = [
++    ("bank007", 4, 3),
++    ("bank007", 5, 3),
++    ("bank007", 6, 3),
++    ("bank007", 7, 3),
++]
++
+ COLORS = {
+     "melee": ((40, 40, 48), (200, 200, 216), (248, 248, 248)),
+     "bow": ((48, 32, 16), (200, 140, 64), (248, 216, 120)),
+@@ -84,20 +104,30 @@ def colorize(
+ def main() -> None:
+     banks: dict[str, Image.Image] = {}
+     atlas = Image.new("RGBA", (FRAMES * CELL, ROWS * CELL), (0, 0, 0, 0))
+-    for row, (kind, srcs) in enumerate(
+-        (("melee", MELEE), ("bow", BOW), ("spark", SPARK))
+-    ):
++    rows = (
++        ("melee", MELEE, MELEE_OVERLAY),
++        ("bow", BOW, BOW_OVERLAY),
++        ("spark", SPARK, SPARK_OVERLAY),
++    )
++    for row, (kind, srcs, overlays) in enumerate(rows):
+         dark, mid, hi = COLORS[kind]
+         for col, (bank, mx, my) in enumerate(srcs):
+             if bank not in banks:
+                 banks[bank] = Image.open(ART / f"{bank}.png").convert("RGBA")
+-            fr = colorize(meta16(banks[bank], mx, my), dark, mid, hi)
++            base = meta16(banks[bank], mx, my)
++            ob, ox, oy = overlays[col]
++            if ob not in banks:
++                banks[ob] = Image.open(ART / f"{ob}.png").convert("RGBA")
++            overlay = meta16(banks[ob], ox, oy)
++            composed = base.copy()
++            composed.paste(overlay, (0, 0), overlay)
++            fr = colorize(composed, dark, mid, hi)
+             atlas.paste(fr, (col * CELL, row * CELL))
+     OUT.parent.mkdir(parents=True, exist_ok=True)
+     atlas.save(OUT)
+     print(
+         f"wrote {OUT} {atlas.size[0]}x{atlas.size[1]} melee+bow+spark "
+-        "bank002/001/011/007"
++        "dense-overlay=True bank002/001/011/007"
+     )
+ 
+ 
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 54008b5..5f20d79 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -2129,6 +2129,16 @@ mustInclude(
+   ["FRAME_OVERLAY", "dense-overlay=True"],
+   "spell-fx-dense-overlay",
+ );
++mustInclude(
++  "scripts/build-slash-fx.py",
++  ["MELEE_OVERLAY", "BOW_OVERLAY", "SPARK_OVERLAY", "dense-overlay=True"],
++  "slash-fx-dense-overlay",
++);
++mustInclude(
++  "scripts/build-arrow-fx.py",
++  ["(13, 7)", "OUT_W, OUT_H = 32, 8"],
++  "arrow-fx-dense-fletching",
++);
+ mustInclude(
+   "src/components/BattleView.tsx",
+   ["combat-scene__hit-spark", 'kind="spark"'],
+diff --git a/src/components/BattleView.css b/src/components/BattleView.css
+index b74bcf1..ae8147e 100644
+--- a/src/components/BattleView.css
++++ b/src/components/BattleView.css
+@@ -1857,7 +1857,7 @@
+   position: absolute;
+   left: 22%;
+   bottom: 1.55rem;
+-  width: 24px;
++  width: 32px;
+   height: 8px;
+   background-image: url("/art/arrow-fx.png");
+   background-repeat: no-repeat;
+-- 
+2.43.0
+
