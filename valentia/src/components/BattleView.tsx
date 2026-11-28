@@ -1677,6 +1677,14 @@ export function BattleView({
                 className="combat-scene__slash-fx"
               />
             )}
+            {!combatFx.popup?.miss ? (
+              <SlashFx
+                key={`spark-${combatFx.swing ?? 1}`}
+                kind="spark"
+                size={48}
+                className="combat-scene__hit-spark"
+              />
+            ) : null}
             <BattlerSprite
               key={`def-${combatFx.swing ?? 1}`}
               classId={combatFx.defClass}

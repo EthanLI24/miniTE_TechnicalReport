@@ -18,6 +18,8 @@ BANK12 = ROOT / "public/art/chr/bank012.png"
 BANK01 = ROOT / "public/art/chr/bank001.png"
 BANK02 = ROOT / "public/art/chr/bank002.png"
 BANK00 = ROOT / "public/art/chr/bank000.png"
+BANK06 = ROOT / "public/art/chr/bank006.png"
+BANK07 = ROOT / "public/art/chr/bank007.png"
 CELL = 48
 COUNT = 32
 FRAMES = 6  # idle / windup / mid / strike / recover / hurt
@@ -78,8 +80,9 @@ STRIKE_FRAMES: dict[str, StrikeSeq] = {
     "cavalier": ("bank001", (0, 4), (1, 4), (2, 4), (1, 4)),
     "paladin": ("bank001", (0, 4), (2, 4), (4, 4), (2, 4)),
     "gold_knight": ("bank001", (4, 4), (5, 4), (6, 4), (5, 4)),
-    "archer": ("bank001", (0, 6), (1, 6), (2, 6), (1, 6)),
-    "sniper": ("bank001", (2, 6), (3, 6), (4, 6), (3, 6)),
+    # bank006 bow ready/draw metas blended with bank001 swing
+    "archer": ("bank006", (1, 11), (2, 10), (1, 10), (2, 11)),
+    "sniper": ("bank006", (2, 11), (1, 10), (2, 10), (1, 11)),
     "bow_knight": ("bank001", (4, 6), (5, 6), (6, 6), (5, 6)),
     # Mage cast vs dread slash — no longer shared
     "mage": ("bank001", (0, 8), (1, 8), (2, 8), (1, 8)),
@@ -103,6 +106,9 @@ STRIKE_FRAMES: dict[str, StrikeSeq] = {
     "bonewalker": ("bank001", (5, 14), (6, 14), (4, 0), (5, 14)),
 }
 
+# Reserved for future OAM-assembled 32×32 bank007 battle poses (needs ROM tables).
+FLYING_32: set[str] = set()
+
 
 def meta16(im: Image.Image, mx: int, my: int) -> Image.Image:
     out = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
@@ -112,6 +118,15 @@ def meta16(im: Image.Image, mx: int, my: int) -> Image.Image:
                 (mx * 16 + dx * 8, my * 16 + dy * 8, mx * 16 + dx * 8 + 8, my * 16 + dy * 8 + 8)
             )
             out.paste(tile, (dx * 8, dy * 8))
+    return out
+
+
+def meta32(im: Image.Image, mx: int, my: int) -> Image.Image:
+    """2×2 of 16×16 metas — bank007 assembled battle-anim stance."""
+    out = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+    for dy in range(2):
+        for dx in range(2):
+            out.paste(meta16(im, mx + dx, my + dy), (dx * 16, dy * 16))
     return out
 
 
@@ -158,14 +173,25 @@ def nonempty(im: Image.Image) -> bool:
     return False
 
 
-def bank_frame(banks: dict[str, Image.Image | None], bank: str, xy: tuple[int, int]) -> Image.Image | None:
+def bank_frame(
+    banks: dict[str, Image.Image | None],
+    bank: str,
+    xy: tuple[int, int],
+    *,
+    size32: bool = False,
+) -> Image.Image | None:
     im = banks.get(bank)
     if im is None:
         return None
     sx, sy = xy
-    if not (0 <= sx < 8 and 0 <= sy < 16):
-        return None
-    cand = meta16(im, sx, sy)
+    if size32:
+        if not (0 <= sx <= 6 and 0 <= sy <= 14):
+            return None
+        cand = meta32(im, sx, sy)
+    else:
+        if not (0 <= sx < 8 and 0 <= sy < 16):
+            return None
+        cand = meta16(im, sx, sy)
     return cand if nonempty(cand) else None
 
 
@@ -174,6 +200,8 @@ def build(rgb: tuple[int, int, int]) -> Image.Image:
         "bank000": Image.open(BANK00).convert("RGBA") if BANK00.exists() else None,
         "bank001": Image.open(BANK01).convert("RGBA") if BANK01.exists() else None,
         "bank002": Image.open(BANK02).convert("RGBA") if BANK02.exists() else None,
+        "bank006": Image.open(BANK06).convert("RGBA") if BANK06.exists() else None,
+        "bank007": Image.open(BANK07).convert("RGBA") if BANK07.exists() else None,
     }
     bank12 = Image.open(BANK12).convert("RGBA")
     atlas = Image.new("RGBA", (COUNT * CELL, FRAMES * CELL), (0, 0, 0, 0))
@@ -186,6 +214,7 @@ def build(rgb: tuple[int, int, int]) -> Image.Image:
         strike = strike_pose(idle, 3, -1)
         recover = strike_pose(idle, 1, 0)
         hurt = strike_pose(idle, -2, 1)
+        use32 = name in FLYING_32
         if name in STRIKE_FRAMES:
             bank, w_xy, m_xy, s_xy, r_xy = STRIKE_FRAMES[name]
             for dest, xy in (
@@ -194,8 +223,8 @@ def build(rgb: tuple[int, int, int]) -> Image.Image:
                 ("strike", s_xy),
                 ("recover", r_xy),
             ):
-                cand = bank_frame(banks, bank, xy)
-                if cand is None and bank != "bank001":
+                cand = bank_frame(banks, bank, xy, size32=use32)
+                if cand is None and bank not in ("bank001", "bank007"):
                     cand = bank_frame(banks, "bank001", xy)
                 if cand is not None:
                     if dest == "windup":
@@ -206,14 +235,23 @@ def build(rgb: tuple[int, int, int]) -> Image.Image:
                         strike = cand
                     else:
                         recover = cand
+            # Flying: also replace idle with first 32×32 stance
+            if use32:
+                idle_cand = bank_frame(banks, bank, w_xy, size32=True)
+                if idle_cand is not None:
+                    idle = idle_cand
             # Prefer bank002 recoil / slash meta for hurt flash when available
             hurt_cand = bank_frame(banks, "bank002", (0, 10)) or bank_frame(
                 banks, "bank002", r_xy if bank == "bank002" else (1, 8)
             )
             if hurt_cand is not None:
                 hurt = hurt_cand
-            else:
+            elif strike.size[0] == 16:
                 hurt = strike_pose(strike, -3, 2)
+            else:
+                # 32×32: nudge left for recoil without resizing yet
+                hurt = Image.new("RGBA", strike.size, (0, 0, 0, 0))
+                hurt.paste(strike, (-4, 2))
         for row, frame in enumerate((idle, windup, mid, strike, recover, hurt)):
             colored = colorize(frame, rgb).resize((CELL, CELL), Image.NEAREST)
             atlas.paste(colored, (slot * CELL, row * CELL))
@@ -232,12 +270,10 @@ def main() -> None:
         "wrote battler atlases 6-frame (idle/windup/mid/strike/recover/hurt)",
         "cell",
         CELL,
-        "bank000",
-        BANK00.exists(),
-        "bank001",
-        BANK01.exists(),
-        "bank002",
-        BANK02.exists(),
+        "bank006",
+        BANK06.exists(),
+        "bank007",
+        BANK07.exists(),
     )
 
 

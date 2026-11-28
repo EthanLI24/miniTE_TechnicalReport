@@ -1575,13 +1575,28 @@ for (const art of [
 console.log("OK art-atlases", 15);
 mustInclude(
   "scripts/build-slash-fx.py",
-  ["bank002", "MELEE", "BOW", "FRAMES = 4"],
+  ["bank002", "MELEE", "BOW", "SPARK", "bank007", "FRAMES = 4", "ROWS = 3"],
   "slash-fx-chr-build",
 );
 mustInclude(
   "src/components/SlashFx.tsx",
-  ["slash-fx.png", "melee", "bow"],
+  ["slash-fx.png", "melee", "bow", "spark", "ROWS = 3"],
   "slash-fx-component",
+);
+mustInclude(
+  "src/engine/sfx.ts",
+  ["lfsrNoise", '"long"', '"short"', "0x7fff", "timerPeriod"],
+  "sfx-2a03-lfsr-noise",
+);
+mustInclude(
+  "scripts/build-battler-atlases.py",
+  ["bank007", "bank006", "FLYING_32", "meta32", "archer"],
+  "battler-bank006-bow-metas",
+);
+mustInclude(
+  "src/components/BattleView.tsx",
+  ['kind="spark"', "combat-scene__hit-spark"],
+  "combat-hit-spark",
 );
 mustInclude(
   "src/components/BattleView.tsx",

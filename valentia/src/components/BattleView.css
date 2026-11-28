@@ -1167,6 +1167,7 @@
 .combat-scene__arena > .combat-scene__bolt,
 .combat-scene__arena > .combat-scene__spell-fx,
 .combat-scene__arena > .combat-scene__slash-fx,
+.combat-scene__arena > .combat-scene__hit-spark,
 .combat-scene__arena > .spell-fx,
 .combat-scene__arena > .slash-fx,
 .combat-scene__arena > .combat-dmg {
@@ -1183,6 +1184,18 @@
   filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.45));
 }
 
+.slash-fx--spark,
+.combat-scene__hit-spark {
+  position: absolute !important;
+  right: 22%;
+  top: 34%;
+  z-index: 4 !important;
+  margin: 0 !important;
+  animation: hit-spark-burst 0.38s steps(4) both;
+  filter: drop-shadow(0 0 2px #f8d878);
+  pointer-events: none;
+}
+
 @keyframes slash-fx-fly {
   from {
     background-position-x: 0;
@@ -1192,6 +1205,19 @@
   to {
     background-position-x: calc(var(--slash-fx-size, 56px) * -4);
     transform: translateX(22px) scale(1.15);
+    opacity: 1;
+  }
+}
+
+@keyframes hit-spark-burst {
+  from {
+    background-position-x: 0;
+    transform: scale(0.5);
+    opacity: 0.2;
+  }
+  to {
+    background-position-x: calc(var(--slash-fx-size, 48px) * -4);
+    transform: scale(1.35);
     opacity: 1;
   }
 }

@@ -108,14 +108,47 @@ function pulse(
   osc.stop(t0 + dur + 0.02);
 }
 
-function noiseBurst(dur: number, gain = 0.03, cutoff = 1200) {
+/**
+ * NES 2A03 noise channel: 15-bit LFSR (long) or 7-bit mode (short/metallic).
+ * Clocked near the APU noise timer; not white Math.random noise.
+ */
+function lfsrNoise(
+  len: number,
+  mode: "long" | "short" = "long",
+  timerPeriod = 8,
+): Float32Array {
+  const data = new Float32Array(len);
+  let reg = 1; // nonzero seed
+  let clock = 0;
+  const period = Math.max(1, timerPeriod);
+  for (let i = 0; i < len; i++) {
+    if (clock-- <= 0) {
+      clock = period;
+      const bit0 = reg & 1;
+      const tap = mode === "short" ? (reg >> 6) & 1 : (reg >> 1) & 1;
+      const feedback = bit0 ^ tap;
+      reg = (reg >> 1) | (feedback << 14);
+      reg &= 0x7fff;
+    }
+    data[i] = reg & 1 ? 0.45 : -0.45;
+  }
+  return data;
+}
+
+function noiseBurst(
+  dur: number,
+  gain = 0.03,
+  cutoff = 1200,
+  mode: "long" | "short" = "long",
+  timerPeriod = 8,
+) {
   const ac = audio();
   if (!ac) return;
   const t0 = ac.currentTime;
   const len = Math.max(1, Math.floor(ac.sampleRate * dur));
   const buf = ac.createBuffer(1, len, ac.sampleRate);
-  const data = buf.getChannelData(0);
-  for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+  const noise = lfsrNoise(len, mode, timerPeriod);
+  buf.getChannelData(0).set(noise);
   const src = ac.createBufferSource();
   src.buffer = buf;
   const filter = ac.createBiquadFilter();
@@ -136,27 +169,28 @@ const PLAY: Record<SfxKind, () => void> = {
   move: () => tone(280, 0.04, "triangle", 0.035),
   hit: () => {
     tone(160, 0.08, "sawtooth", 0.05, 80);
-    noiseBurst(0.06, 0.035, 900);
+    noiseBurst(0.06, 0.035, 900, "long", 6);
   },
   crit: () => {
     pulse(440, 0.06, 0.048, 0.5);
     pulse(660, 0.1, 0.04, 0.25);
-    noiseBurst(0.09, 0.04, 1600);
+    noiseBurst(0.05, 0.038, 2200, "short", 4);
+    noiseBurst(0.09, 0.03, 1100, "long", 10);
   },
   miss: () => {
     tone(220, 0.05, "triangle", 0.03, 110);
-    noiseBurst(0.04, 0.02, 600);
+    noiseBurst(0.04, 0.02, 600, "long", 14);
   },
   combat: () => {
     pulse(330, 0.06, 0.04, 0.125);
     setTimeout(() => pulse(440, 0.07, 0.038, 0.25), 45);
-    setTimeout(() => noiseBurst(0.05, 0.02, 1400), 70);
+    setTimeout(() => noiseBurst(0.05, 0.02, 1400, "short", 5), 70);
   },
   levelup: () => {
     [262, 330, 392, 523, 659, 784].forEach((f, i) => {
       setTimeout(() => pulse(f, 0.1, 0.04 + i * 0.002), i * 75);
     });
-    setTimeout(() => noiseBurst(0.06, 0.015, 1800), 480);
+    setTimeout(() => noiseBurst(0.06, 0.015, 1800, "short", 3), 480);
   },
   promote: () => {
     [330, 392, 494, 659, 784, 988].forEach((f, i) => {
@@ -164,7 +198,7 @@ const PLAY: Record<SfxKind, () => void> = {
     });
     setTimeout(() => {
       pulse(1175, 0.18, 0.05);
-      noiseBurst(0.08, 0.02, 2000);
+      noiseBurst(0.08, 0.02, 2000, "short", 4);
     }, 540);
   },
   ok: () => pulse(600, 0.07, 0.038),
@@ -335,13 +369,13 @@ function tickBgm() {
     tone(bassFreq, dur + 0.04, "triangle", gain * 0.65);
   }
   if (bgmKind === "battle" && bgmStep % 4 === 3) {
-    noiseBurst(0.035, 0.011, 2400);
+    noiseBurst(0.035, 0.011, 2400, "short", 3);
   }
   if (bgmKind === "dungeon" && bgmStep % 8 === 0) {
-    noiseBurst(0.12, 0.01, 280);
+    noiseBurst(0.12, 0.01, 280, "long", 18);
   }
   if (bgmKind === "ending" && bgmStep % 16 === 8) {
-    noiseBurst(0.05, 0.008, 1800);
+    noiseBurst(0.05, 0.008, 1800, "short", 5);
   }
   bgmStep += 1;
 }

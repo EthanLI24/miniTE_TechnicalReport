@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Build public/art/slash-fx.png — NES CHR melee slash / bow dart frames.
+"""Build public/art/slash-fx.png — NES CHR melee slash / bow dart / hit spark.
 
-Layout: 2 rows × 4 frames × 16×16
+Layout: 3 rows × 4 frames × 16×16
   Row 0 melee slash — bank002 diagonal slash metas
   Row 1 bow dart   — bank001 / bank011 projectile-ish metas
+  Row 2 hit spark  — bank007 battle-anim sparkle / impact tiles
 """
 from pathlib import Path
 from PIL import Image
@@ -13,6 +14,7 @@ ART = ROOT / "public/art/chr"
 OUT = ROOT / "public/art/slash-fx.png"
 CELL = 16
 FRAMES = 4
+ROWS = 3
 
 MELEE = [
     ("bank002", 0, 8),
@@ -26,10 +28,18 @@ BOW = [
     ("bank001", 2, 6),
     ("bank011", 6, 2),
 ]
+# bank007 sparkle / dust tiles (battle-anim impact crumbs)
+SPARK = [
+    ("bank007", 0, 3),
+    ("bank007", 1, 3),
+    ("bank007", 2, 3),
+    ("bank007", 3, 3),
+]
 
 COLORS = {
     "melee": ((40, 40, 48), (200, 200, 216), (248, 248, 248)),
     "bow": ((48, 32, 16), (200, 140, 64), (248, 216, 120)),
+    "spark": ((48, 16, 16), (248, 180, 64), (248, 248, 200)),
 }
 
 
@@ -74,8 +84,10 @@ def colorize(
 
 def main() -> None:
     banks: dict[str, Image.Image] = {}
-    atlas = Image.new("RGBA", (FRAMES * CELL, 2 * CELL), (0, 0, 0, 0))
-    for row, (kind, srcs) in enumerate((("melee", MELEE), ("bow", BOW))):
+    atlas = Image.new("RGBA", (FRAMES * CELL, ROWS * CELL), (0, 0, 0, 0))
+    for row, (kind, srcs) in enumerate(
+        (("melee", MELEE), ("bow", BOW), ("spark", SPARK))
+    ):
         dark, mid, hi = COLORS[kind]
         for col, (bank, mx, my) in enumerate(srcs):
             if bank not in banks:
@@ -84,7 +96,7 @@ def main() -> None:
             atlas.paste(fr, (col * CELL, row * CELL))
     OUT.parent.mkdir(parents=True, exist_ok=True)
     atlas.save(OUT)
-    print(f"wrote {OUT} {atlas.size[0]}x{atlas.size[1]} melee+bow bank002/001/011")
+    print(f"wrote {OUT} {atlas.size[0]}x{atlas.size[1]} melee+bow+spark")
 
 
 if __name__ == "__main__":
