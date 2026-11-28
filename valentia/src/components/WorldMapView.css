@@ -448,6 +448,37 @@
   color: #a8a8e0;
 }
 
+.wmap__shop {
+  margin-top: 0.5rem;
+}
+
+.wmap__shop-sub {
+  margin: 0.2rem 0;
+}
+
+.wmap__shop-stock {
+  list-style: none;
+  margin: 0.25rem 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.wmap__shop-stock li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.4rem;
+  line-height: 1.6;
+}
+
+.wmap__shop-price {
+  color: #f8d878;
+}
+
 .wmap__shop-buyer {
   display: flex;
   align-items: center;

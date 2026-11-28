@@ -342,9 +342,9 @@ export function addGold(
 ): CampaignProgress {
   if (!delta) return p;
   if (armiesMerged(p) || route === "shared") {
-    // Prefer topping up Alm purse first when pooled; keep totals stable.
-    const nextAlm = Math.max(0, (p.goldAlm ?? 0) + delta);
-    return { ...p, goldAlm: nextAlm, goldCelica: p.goldCelica ?? 0 };
+    const total = (p.goldAlm ?? 0) + (p.goldCelica ?? 0);
+    const next = Math.max(0, total + delta);
+    return { ...p, goldAlm: next, goldCelica: 0 };
   }
   if (route === "celica") {
     return { ...p, goldCelica: Math.max(0, (p.goldCelica ?? 0) + delta) };

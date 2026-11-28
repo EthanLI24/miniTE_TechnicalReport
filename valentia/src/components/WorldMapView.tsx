@@ -6,6 +6,7 @@ import { isDungeonNode } from "../data/dungeons";
 import { HUB_HIRE_COST, recruitsForHub } from "../data/recruits";
 import {
   classCanUseWeapon,
+  shopStockForHub,
   WEAPONS,
   weaponForClass,
 } from "../data/weapons";
@@ -970,13 +971,10 @@ export function WorldMapView({
 }
 
 
-/**
- * NES Gaiden has no armories — hubs only equip/sell loot already found
- * (boss drops, village finds, story grants). Gold is mainly for hires.
- */
+/** Gaiden hub weapon house: buy stock, equip/sell from personal bag. */
 function ShopPanel({
   progress,
-  hubId: _hubId,
+  hubId,
   onProgress,
 }: {
   progress: CampaignProgress;
@@ -991,18 +989,53 @@ function ShopPanel({
   const accessory = progress.accessories?.[buyer];
   const gold = goldFor(progress);
   const bag = progress.bags?.[buyer] ?? [];
+  const stock = shopStockForHub(hubId);
+
+  function weaponIsAccessory(wid: string) {
+    const w = WEAPONS[wid];
+    if (!w) return false;
+    return (
+      w.kind === "shield" ||
+      !!(w.passive && w.passive !== "expel" && w.passive !== "warp") ||
+      !!w.defBonus ||
+      !!w.doubleGrowth
+    );
+  }
+
+  function buyWeapon(wid: string) {
+    const w = WEAPONS[wid];
+    if (!w || gold < w.cost) return;
+    if (!classCanUseWeapon(classId, wid, buyer)) return;
+    playSfx("ok");
+    const paid = addGold(progress, -w.cost);
+    const nextBag = [...(paid.bags?.[buyer] ?? []), wid];
+    const isAccessory = weaponIsAccessory(wid);
+    if (isAccessory) {
+      onProgress({
+        ...paid,
+        bags: { ...(paid.bags ?? {}), [buyer]: nextBag },
+        accessories: { ...(paid.accessories ?? {}), [buyer]: wid },
+      });
+    } else {
+      onProgress({
+        ...paid,
+        bags: { ...(paid.bags ?? {}), [buyer]: nextBag },
+        equipment: { ...(paid.equipment ?? {}), [buyer]: wid },
+      });
+    }
+  }
 
   return (
-    <div className="wmap__promote">
+    <div className="wmap__shop">
       <h3 className="wmap__shop-title">
-        武器整备 ·{" "}
+        武器屋 ·{" "}
         <span className="wmap__gold-row">
           G
           <NesDigits value={gold} scale={2} pad={4} />
         </span>
       </h3>
-      <p className="wmap__hint">
-        外传原版无武器店：装备来自战场缴获与据点发现。金币主要用于雇佣（如赛巴）。
+      <p className="wmap__hint wmap__shop-sub">
+        外传各据点设有武器屋，可花金币购入兵器；背包内亦可换装或折价卖出。
       </p>
       <label className="wmap__shop-buyer">
         整备对象
@@ -1019,18 +1052,38 @@ function ShopPanel({
         {accessory ? ` · 饰品：${WEAPONS[accessory]?.name ?? accessory}` : ""} ·{" "}
         {CLASSES[classId]?.name ?? classId}
       </p>
+      <h4 className="wmap__shop-sub">店内库存</h4>
+      <ul className="wmap__shop-stock">
+        {stock.map((wid) => {
+          const w = WEAPONS[wid];
+          if (!w) return null;
+          const canUse = classCanUseWeapon(classId, wid, buyer);
+          return (
+            <li key={wid}>
+              <span>
+                {w.name}
+                <span className="wmap__shop-price"> · {w.cost}G</span>
+              </span>
+              <button
+                type="button"
+                className="battle__btn"
+                disabled={!canUse || gold < w.cost}
+                onClick={() => buyWeapon(wid)}
+              >
+                购买
+              </button>
+            </li>
+          );
+        })}
+      </ul>
       {bag.length === 0 ? (
-        <p className="wmap__hint">背包空空——击败首领或探访村庄可获得武器。</p>
+        <p className="wmap__hint">背包空空——购入或击败首领、探访村庄可获得武器。</p>
       ) : (
         <ul>
           {bag.map((wid) => {
             const w = WEAPONS[wid];
             if (!w) return null;
-            const isAccessory =
-              w.kind === "shield" ||
-              !!(w.passive && w.passive !== "expel" && w.passive !== "warp") ||
-              !!w.defBonus ||
-              !!w.doubleGrowth;
+            const isAccessory = weaponIsAccessory(wid);
             const on = isAccessory ? accessory === wid : equipped === wid;
             const sell = Math.floor(w.cost / 2);
             return (

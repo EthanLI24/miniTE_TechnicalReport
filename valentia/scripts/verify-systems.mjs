@@ -300,8 +300,11 @@ mustInclude(
     "canPromote",
     "promoteTargets",
     "转职",
-    "武器整备",
-    "外传原版无武器店",
+    "武器屋",
+    "店内库存",
+    "shopStockForHub",
+    "购买",
+    "buyWeapon",
     "classCanUseWeapon",
     "出售",
     "英灵录",
@@ -531,8 +534,13 @@ mustInclude(
 );
 mustInclude(
   "src/components/WorldMapView.tsx",
-  ["武器整备", "外传原版无武器店", "背包空空"],
-  "gaiden-no-armory",
+  ["武器屋", "店内库存", "shopStockForHub", "购买", "buyWeapon"],
+  "gaiden-weapon-shop",
+);
+mustInclude(
+  "src/components/WorldMapView.css",
+  ["wmap__shop", "wmap__shop-sub", "wmap__shop-stock", "wmap__shop-price"],
+  "gaiden-weapon-shop-css",
 );
 mustInclude(
   "src/data/bossDrops.ts",
