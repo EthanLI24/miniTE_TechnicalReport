@@ -1,6 +1,6 @@
-From 4a4868164e0647b4cd35cb61929180271c8fdb14 Mon Sep 17 00:00:00 2001
+From 1dacd582f61ad434cf9e01765c290f8f3073b6ff Mon Sep 17 00:00:00 2001
 From: Cursor Agent <cursoragent@cursor.com>
-Date: Sat, 28 Nov 2026 19:29:27 +0000
+Date: Sat, 28 Nov 2026 19:29:45 +0000
 Subject: [PATCH] Triangle length+linear joint gate (2A03)
 
 Hardware triangle is silenced by whichever of the linear counter
@@ -11,7 +11,7 @@ or length counter expires first; wire triangleGateSeconds into bass.
  2 files changed, 30 insertions(+), 3 deletions(-)
 
 diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
-index 1ba9806..22e0f02 100644
+index 3a10ae1..126d3cd 100644
 --- a/scripts/verify-systems.mjs
 +++ b/scripts/verify-systems.mjs
 @@ -1817,6 +1817,15 @@ mustInclude(
