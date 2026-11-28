@@ -1,0 +1,64 @@
+From 89a43e293445e67f084d08461deec8556b96c3af Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 20:56:49 +0000
+Subject: [PATCH] APU pulse $4002/$4003 timer register assemble
+
+---
+ scripts/verify-systems.mjs | 12 ++++++++++++
+ src/engine/sfx.ts          | 17 +++++++++++++++++
+ 2 files changed, 29 insertions(+)
+
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index f3e0640..6bc989e 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -1873,6 +1873,18 @@ mustInclude(
+   ],
+   "nes-2a03-length-counter",
+ );
++mustInclude(
++  "src/engine/sfx.ts",
++  [
++    "nesPulseWrite4002",
++    "nesPulseTimerFromRegs",
++    "$4002 / $4006",
++    "11-bit pulse timer",
++    "(high3 << 8) | low",
++  ],
++  "nes-2a03-pulse-timer-register",
++);
++
+ mustInclude(
+   "src/engine/sfx.ts",
+   [
+diff --git a/src/engine/sfx.ts b/src/engine/sfx.ts
+index 90abda1..6be5935 100644
+--- a/src/engine/sfx.ts
++++ b/src/engine/sfx.ts
+@@ -293,6 +293,23 @@ export function nesPulseHzFromTimer(timer: number): number {
+   return NES_CPU_NTSC_HZ / (16 * (Math.max(0, timer) + 1));
+ }
+ 
++/**
++ * Map $4002 / $4006 write (timer low byte) to the low 8 bits of the 11-bit
++ * pulse timer. Pair with $4003/$4007 bits 0–2 via nesPulseTimerFromRegs.
++ * Still WEAK vs authentic NSF — no ROM pitch tables.
++ */
++export function nesPulseWrite4002(reg: number): number {
++  return reg & 0xff;
++}
++
++/**
++ * Assemble the 11-bit pulse timer from $4002 low + $4003 bits 0–2 high.
++ * Hardware: t = (high3 << 8) | low. Still WEAK vs NSF phrase tables.
++ */
++export function nesPulseTimerFromRegs(low: number, high3: number): number {
++  return ((high3 & 0x07) << 8) | (low & 0xff);
++}
++
+ /** NES triangle timer period from Hz: f = CPU / (32 × (t+1)). */
+ export function nesTriangleTimerFromHz(freq: number): number {
+   return Math.round(NES_CPU_NTSC_HZ / (32 * Math.max(1, freq)) - 1);
+-- 
+2.43.0
+
