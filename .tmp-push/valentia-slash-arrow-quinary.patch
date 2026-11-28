@@ -1,0 +1,146 @@
+From aa0348a4cc4fe77b916bbf254aadb83d4735c762 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 20:29:17 +0000
+Subject: [PATCH] Slash/arrow-FX quinary tip densify
+
+---
+ scripts/build-arrow-fx.py  | 11 +++++++++--
+ scripts/build-slash-fx.py  | 35 ++++++++++++++++++++++++++++++-----
+ scripts/verify-systems.mjs |  6 ++++++
+ 3 files changed, 45 insertions(+), 7 deletions(-)
+
+diff --git a/scripts/build-arrow-fx.py b/scripts/build-arrow-fx.py
+index 9eaba79..f756a14 100644
+--- a/scripts/build-arrow-fx.py
++++ b/scripts/build-arrow-fx.py
+@@ -13,6 +13,8 @@ ARROW_TILES = [(11, 7), (12, 7), (13, 7)]
+ ARROW_PIP_TILES = [(10, 7), (14, 7), (15, 7)]
+ # Quaternary shaft pips — denser flight OAM (full ROM arrow tables still WEAK)
+ ARROW_QUAT_TILES = [(8, 7), (9, 7), (8, 8)]
++# Quinary mid-flight pips — denser flight OAM (full ROM arrow tables still WEAK)
++ARROW_QUIN_TILES = [(9, 8), (10, 8), (11, 8)]
+ OUT_W, OUT_H = 32, 8
+ GOLD = ((40, 28, 8), (180, 130, 40), (248, 208, 48))
+ 
+@@ -58,13 +60,18 @@ def main() -> None:
+     for i, (tx, ty) in enumerate(ARROW_QUAT_TILES):
+         quat = tile8(b3, tx, ty)
+         strip.paste(quat, (min(i * 8, strip.size[0] - 8), 0), quat)
++    # Quinary mid-flight pips (full ROM arrow tables still WEAK)
++    for i, (tx, ty) in enumerate(ARROW_QUIN_TILES):
++        quin = tile8(b3, tx, ty)
++        strip.paste(quin, (min(i * 8, strip.size[0] - 8), 0), quin)
+     arrow = colorize(strip.resize((OUT_W, OUT_H), Image.NEAREST))
+     OUT.parent.mkdir(parents=True, exist_ok=True)
+     arrow.save(OUT)
+     print(
+         f"wrote {OUT.name} size={OUT_W}x{OUT_H} tiles={ARROW_TILES} "
+-        f"tertiary-pip=True quaternary-shaft-pip=True pips={ARROW_PIP_TILES} "
+-        f"quats={ARROW_QUAT_TILES}"
++        f"tertiary-pip=True quaternary-shaft-pip=True "
++        f"quinary-mid-flight-pip=True pips={ARROW_PIP_TILES} "
++        f"quats={ARROW_QUAT_TILES} quins={ARROW_QUIN_TILES}"
+     )
+ 
+ 
+diff --git a/scripts/build-slash-fx.py b/scripts/build-slash-fx.py
+index 4118958..e0187e5 100644
+--- a/scripts/build-slash-fx.py
++++ b/scripts/build-slash-fx.py
+@@ -92,6 +92,25 @@ SPARK_QUAT = [
+     ("bank007", 10, 9),
+     ("bank007", 11, 9),
+ ]
++# Quinary NW tip pips (8×8) — denser slash OAM (full ROM still WEAK)
++MELEE_QUIN = [
++    ("bank002", 12, 17),
++    ("bank002", 13, 17),
++    ("bank002", 12, 25),
++    ("bank002", 13, 25),
++]
++BOW_QUIN = [
++    ("bank001", 12, 13),
++    ("bank001", 13, 13),
++    ("bank001", 1, 15),
++    ("bank011", 13, 5),
++]
++SPARK_QUIN = [
++    ("bank007", 4, 9),
++    ("bank007", 5, 9),
++    ("bank007", 6, 9),
++    ("bank007", 7, 9),
++]
+ 
+ COLORS = {
+     "melee": ((40, 40, 48), (200, 200, 216), (248, 248, 248)),
+@@ -147,11 +166,11 @@ def main() -> None:
+     banks: dict[str, Image.Image] = {}
+     atlas = Image.new("RGBA", (FRAMES * CELL, ROWS * CELL), (0, 0, 0, 0))
+     rows = (
+-        ("melee", MELEE, MELEE_OVERLAY, MELEE_PIP, MELEE_QUAT),
+-        ("bow", BOW, BOW_OVERLAY, BOW_PIP, BOW_QUAT),
+-        ("spark", SPARK, SPARK_OVERLAY, SPARK_PIP, SPARK_QUAT),
++        ("melee", MELEE, MELEE_OVERLAY, MELEE_PIP, MELEE_QUAT, MELEE_QUIN),
++        ("bow", BOW, BOW_OVERLAY, BOW_PIP, BOW_QUAT, BOW_QUIN),
++        ("spark", SPARK, SPARK_OVERLAY, SPARK_PIP, SPARK_QUAT, SPARK_QUIN),
+     )
+-    for row, (kind, srcs, overlays, pips, quats) in enumerate(rows):
++    for row, (kind, srcs, overlays, pips, quats, quins) in enumerate(rows):
+         dark, mid, hi = COLORS[kind]
+         for col, (bank, mx, my) in enumerate(srcs):
+             if bank not in banks:
+@@ -169,12 +188,18 @@ def main() -> None:
+             if qb not in banks:
+                 banks[qb] = Image.open(ART / f"{qb}.png").convert("RGBA")
+             quat = tile8(banks[qb], qx, qy)
++            nb, nx, ny = quins[col]
++            if nb not in banks:
++                banks[nb] = Image.open(ART / f"{nb}.png").convert("RGBA")
++            quin = tile8(banks[nb], nx, ny)
+             composed = base.copy()
+             composed.paste(overlay, (0, 0), overlay)
+             # Dense tertiary slash pip — brightens impact arc
+             composed.paste(pip, (0, 0), pip)
+             # Quaternary tip pip at SE
+             composed.paste(quat, (8, 8), quat)
++            # Quinary NW tip pip (full ROM slash OAM still WEAK)
++            composed.paste(quin, (0, 0), quin)
+             fr = colorize(composed, dark, mid, hi)
+             atlas.paste(fr, (col * CELL, row * CELL))
+     OUT.parent.mkdir(parents=True, exist_ok=True)
+@@ -182,7 +207,7 @@ def main() -> None:
+     print(
+         f"wrote {OUT} {atlas.size[0]}x{atlas.size[1]} melee+bow+spark "
+         "dense-overlay=True tertiary-pip=True quaternary-tip-pip=True "
+-        "bank002/001/011/007"
++        "quinary-nw-tip-pip=True bank002/001/011/007"
+     )
+ 
+ 
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index d51cc09..97ec38a 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -2317,6 +2317,9 @@ mustInclude(
+     "MELEE_QUAT",
+     "Quaternary tip pip at SE",
+     "quaternary-tip-pip=True",
++    "MELEE_QUIN",
++    "Quinary NW tip pip",
++    "quinary-nw-tip-pip=True",
+   ],
+   "slash-fx-tertiary-pip",
+ );
+@@ -2334,6 +2337,9 @@ mustInclude(
+     "ARROW_QUAT_TILES",
+     "Quaternary shaft pips",
+     "quaternary-shaft-pip=True",
++    "ARROW_QUIN_TILES",
++    "Quinary mid-flight pips",
++    "quinary-mid-flight-pip=True",
+   ],
+   "arrow-fx-tertiary-pip",
+ );
+-- 
+2.43.0
+
