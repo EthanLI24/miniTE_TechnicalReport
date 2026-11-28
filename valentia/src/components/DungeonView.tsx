@@ -162,9 +162,10 @@ export function DungeonView({
               }}
               title={r.title}
             >
-              <span className="dung__glyph" aria-hidden>
-                {glyph(r.kind)}
-              </span>
+              <span
+                className={`dung__glyph dung__glyph--${r.kind}`}
+                aria-hidden
+              />
               <span className="dung__label">{r.title}</span>
             </button>
           );
@@ -243,19 +244,12 @@ export function DungeonView({
   );
 }
 
-function glyph(kind: DungeonRoom["kind"]): string {
-  switch (kind) {
-    case "entrance":
-      return "门";
-    case "treasure":
-      return "宝";
-    case "spring":
-      return "泉";
-    case "boss":
-      return "敌";
-    case "battle":
-      return "战";
-    default:
-      return "廊";
-  }
-}
+/** Atlas indices into /art/dungeon-glyphs.png (see build-dungeon-art.py). */
+export const DUNGEON_GLYPH_INDEX: Record<DungeonRoom["kind"], number> = {
+  entrance: 0,
+  hall: 1,
+  battle: 2,
+  treasure: 3,
+  spring: 4,
+  boss: 5,
+};

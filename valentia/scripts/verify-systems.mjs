@@ -1683,13 +1683,14 @@ for (const art of [
   "public/art/arrow-fx.png",
   "public/art/weapon-icons.png",
   "public/art/talk-window.png",
+  "public/art/dungeon-glyphs.png",
 ]) {
   if (!existsSync(join(root, art))) {
     console.error("FAIL missing art", art);
     process.exit(1);
   }
 }
-console.log("OK art-atlases", 21);
+console.log("OK art-atlases", 22);
 mustInclude(
   "scripts/build-weapon-icons.py",
   ["bank011", "ICONS", "weapon-icons.png", "COUNT = 8"],
@@ -1949,8 +1950,25 @@ mustInclude(
 );
 mustInclude(
   "scripts/build-dungeon-art.py",
-  ["bank014", "FLOOR_CHR", "WALL_CHR", "colorize"],
+  [
+    "bank014",
+    "FLOOR_CHR",
+    "WALL_CHR",
+    "colorize",
+    "GLYPH_CHR",
+    "dungeon-glyphs.png",
+  ],
   "dungeon-art-bank014",
+);
+mustInclude(
+  "src/components/DungeonView.tsx",
+  ["DUNGEON_GLYPH_INDEX", "dung__glyph--", "dungeon-glyphs.png"],
+  "dungeon-glyph-component",
+);
+mustInclude(
+  "src/components/DungeonView.css",
+  ['url("/art/dungeon-glyphs.png")', "dung__glyph--boss", "192px 32px"],
+  "dungeon-glyph-css",
 );
 mustInclude(
   "src/data/types.ts",

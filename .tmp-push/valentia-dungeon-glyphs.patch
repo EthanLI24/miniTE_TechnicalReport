@@ -1,0 +1,197 @@
+diff --git a/package.json b/package.json
+index 5290904..ebad6c5 100644
+--- a/package.json
++++ b/package.json
+@@ -22,7 +22,8 @@
+     "art:combat-ui": "python3 scripts/build-combat-ui.py",
+     "art:spell-fx": "python3 scripts/build-spell-fx.py",
+     "art:talk-window": "python3 scripts/build-talk-window.py",
+-    "art:all": "python3 scripts/build-battle-terrain.py && python3 scripts/build-map-cursor.py && python3 scripts/build-unit-atlases.py && python3 scripts/build-portraits.py && python3 scripts/build-battler-atlases.py && python3 scripts/build-combat-ui.py && python3 scripts/build-spell-fx.py && python3 scripts/build-talk-window.py && python3 scripts/build-world-map.py && python3 scripts/build-world-landmarks.py"
++    "art:dungeon": "python3 scripts/build-dungeon-art.py",
++    "art:all": "python3 scripts/build-battle-terrain.py && python3 scripts/build-map-cursor.py && python3 scripts/build-unit-atlases.py && python3 scripts/build-portraits.py && python3 scripts/build-battler-atlases.py && python3 scripts/build-combat-ui.py && python3 scripts/build-spell-fx.py && python3 scripts/build-talk-window.py && python3 scripts/build-dungeon-art.py && python3 scripts/build-world-map.py && python3 scripts/build-world-landmarks.py"
+   },
+   "dependencies": {
+     "react": "^19.3.1",
+diff --git a/scripts/build-dungeon-art.py b/scripts/build-dungeon-art.py
+index 3d2eb95..aec68df 100644
+--- a/scripts/build-dungeon-art.py
++++ b/scripts/build-dungeon-art.py
+@@ -1,5 +1,5 @@
+ #!/usr/bin/env python3
+-"""Build public/art/dungeon-floor.png and dungeon-wall.png from bank014 dungeon CHR."""
++"""Build dungeon floor/wall tiles + room-kind glyph atlas from bank014 CHR."""
+ from pathlib import Path
+ from PIL import Image
+ 
+@@ -12,6 +12,17 @@ CELL = 16
+ FLOOR_CHR = (5, 9)
+ WALL_CHR = (3, 13)
+ 
++# Room-kind glyphs (order must match DungeonView DUNGEON_GLYPH_INDEX)
++# entrance / hall / battle / treasure / spring / boss
++GLYPH_CHR: list[tuple[str, tuple[int, int], tuple[int, int, int]]] = [
++    ("entrance", (1, 8), (200, 180, 120)),
++    ("hall", (5, 9), (120, 110, 200)),
++    ("battle", (5, 2), (200, 120, 120)),
++    ("treasure", (5, 11), (220, 180, 80)),
++    ("spring", (5, 10), (80, 180, 200)),
++    ("boss", (0, 2), (200, 70, 70)),
++]
++
+ 
+ def meta16_chr(im: Image.Image, mx: int, my: int) -> Image.Image:
+     out = Image.new("RGBA", (CELL, CELL), (0, 0, 0, 0))
+@@ -61,7 +72,16 @@ def main() -> None:
+     wall_path = ART / "dungeon-wall.png"
+     floor.save(floor_path)
+     wall.save(wall_path)
+-    print(f"wrote {floor_path} {floor.size}; wrote {wall_path} {wall.size}")
++
++    glyphs = Image.new("RGBA", (CELL * len(GLYPH_CHR), CELL), (0, 0, 0, 0))
++    for i, (_kind, xy, rgb) in enumerate(GLYPH_CHR):
++        glyphs.paste(colorize(meta16_chr(bank, *xy), rgb), (i * CELL, 0))
++    glyphs_path = ART / "dungeon-glyphs.png"
++    glyphs.save(glyphs_path)
++    print(
++        f"wrote {floor_path} {floor.size}; wrote {wall_path} {wall.size}; "
++        f"wrote {glyphs_path} {glyphs.size} kinds={len(GLYPH_CHR)}"
++    )
+ 
+ 
+ if __name__ == "__main__":
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 509aab2..41d592d 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -1683,13 +1683,14 @@ for (const art of [
+   "public/art/arrow-fx.png",
+   "public/art/weapon-icons.png",
+   "public/art/talk-window.png",
++  "public/art/dungeon-glyphs.png",
+ ]) {
+   if (!existsSync(join(root, art))) {
+     console.error("FAIL missing art", art);
+     process.exit(1);
+   }
+ }
+-console.log("OK art-atlases", 21);
++console.log("OK art-atlases", 22);
+ mustInclude(
+   "scripts/build-weapon-icons.py",
+   ["bank011", "ICONS", "weapon-icons.png", "COUNT = 8"],
+@@ -1949,9 +1950,26 @@ mustInclude(
+ );
+ mustInclude(
+   "scripts/build-dungeon-art.py",
+-  ["bank014", "FLOOR_CHR", "WALL_CHR", "colorize"],
++  [
++    "bank014",
++    "FLOOR_CHR",
++    "WALL_CHR",
++    "colorize",
++    "GLYPH_CHR",
++    "dungeon-glyphs.png",
++  ],
+   "dungeon-art-bank014",
+ );
++mustInclude(
++  "src/components/DungeonView.tsx",
++  ["DUNGEON_GLYPH_INDEX", "dung__glyph--", "dungeon-glyphs.png"],
++  "dungeon-glyph-component",
++);
++mustInclude(
++  "src/components/DungeonView.css",
++  ['url("/art/dungeon-glyphs.png")', "dung__glyph--boss", "192px 32px"],
++  "dungeon-glyph-css",
++);
+ mustInclude(
+   "src/data/types.ts",
+   ["faceLeft?: boolean"],
+diff --git a/src/components/DungeonView.css b/src/components/DungeonView.css
+index fba7fec..771338c 100644
+--- a/src/components/DungeonView.css
++++ b/src/components/DungeonView.css
+@@ -180,9 +180,33 @@
+ }
+ 
+ .dung__glyph {
+-  font-family: inherit;
+-  font-size: 0.55rem;
+-  color: #f8d030;
++  display: block;
++  width: 32px;
++  height: 32px;
++  flex-shrink: 0;
++  background-image: url("/art/dungeon-glyphs.png");
++  background-repeat: no-repeat;
++  background-size: 192px 32px; /* 6×16 cells ×2 scale */
++  image-rendering: pixelated;
++}
++
++.dung__glyph--entrance {
++  background-position: 0 0;
++}
++.dung__glyph--hall {
++  background-position: -32px 0;
++}
++.dung__glyph--battle {
++  background-position: -64px 0;
++}
++.dung__glyph--treasure {
++  background-position: -96px 0;
++}
++.dung__glyph--spring {
++  background-position: -128px 0;
++}
++.dung__glyph--boss {
++  background-position: -160px 0;
+ }
+ 
+ .dung__label {
+diff --git a/src/components/DungeonView.tsx b/src/components/DungeonView.tsx
+index f5cd443..566a5a7 100644
+--- a/src/components/DungeonView.tsx
++++ b/src/components/DungeonView.tsx
+@@ -162,9 +162,10 @@ export function DungeonView({
+               }}
+               title={r.title}
+             >
+-              <span className="dung__glyph" aria-hidden>
+-                {glyph(r.kind)}
+-              </span>
++              <span
++                className={`dung__glyph dung__glyph--${r.kind}`}
++                aria-hidden
++              />
+               <span className="dung__label">{r.title}</span>
+             </button>
+           );
+@@ -243,19 +244,12 @@ export function DungeonView({
+   );
+ }
+ 
+-function glyph(kind: DungeonRoom["kind"]): string {
+-  switch (kind) {
+-    case "entrance":
+-      return "门";
+-    case "treasure":
+-      return "宝";
+-    case "spring":
+-      return "泉";
+-    case "boss":
+-      return "敌";
+-    case "battle":
+-      return "战";
+-    default:
+-      return "廊";
+-  }
+-}
++/** Atlas indices into /art/dungeon-glyphs.png (see build-dungeon-art.py). */
++export const DUNGEON_GLYPH_INDEX: Record<DungeonRoom["kind"], number> = {
++  entrance: 0,
++  hall: 1,
++  battle: 2,
++  treasure: 3,
++  spring: 4,
++  boss: 5,
++};

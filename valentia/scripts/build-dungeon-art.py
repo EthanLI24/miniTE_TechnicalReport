@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build public/art/dungeon-floor.png and dungeon-wall.png from bank014 dungeon CHR."""
+"""Build dungeon floor/wall tiles + room-kind glyph atlas from bank014 CHR."""
 from pathlib import Path
 from PIL import Image
 
@@ -11,6 +11,17 @@ CELL = 16
 # Gaiden dungeon object tiles on bank014 (meta 16×16)
 FLOOR_CHR = (5, 9)
 WALL_CHR = (3, 13)
+
+# Room-kind glyphs (order must match DungeonView DUNGEON_GLYPH_INDEX)
+# entrance / hall / battle / treasure / spring / boss
+GLYPH_CHR: list[tuple[str, tuple[int, int], tuple[int, int, int]]] = [
+    ("entrance", (1, 8), (200, 180, 120)),
+    ("hall", (5, 9), (120, 110, 200)),
+    ("battle", (5, 2), (200, 120, 120)),
+    ("treasure", (5, 11), (220, 180, 80)),
+    ("spring", (5, 10), (80, 180, 200)),
+    ("boss", (0, 2), (200, 70, 70)),
+]
 
 
 def meta16_chr(im: Image.Image, mx: int, my: int) -> Image.Image:
@@ -61,7 +72,16 @@ def main() -> None:
     wall_path = ART / "dungeon-wall.png"
     floor.save(floor_path)
     wall.save(wall_path)
-    print(f"wrote {floor_path} {floor.size}; wrote {wall_path} {wall.size}")
+
+    glyphs = Image.new("RGBA", (CELL * len(GLYPH_CHR), CELL), (0, 0, 0, 0))
+    for i, (_kind, xy, rgb) in enumerate(GLYPH_CHR):
+        glyphs.paste(colorize(meta16_chr(bank, *xy), rgb), (i * CELL, 0))
+    glyphs_path = ART / "dungeon-glyphs.png"
+    glyphs.save(glyphs_path)
+    print(
+        f"wrote {floor_path} {floor.size}; wrote {wall_path} {wall.size}; "
+        f"wrote {glyphs_path} {glyphs.size} kinds={len(GLYPH_CHR)}"
+    )
 
 
 if __name__ == "__main__":

@@ -180,9 +180,33 @@
 }
 
 .dung__glyph {
-  font-family: inherit;
-  font-size: 0.55rem;
-  color: #f8d030;
+  display: block;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  background-image: url("/art/dungeon-glyphs.png");
+  background-repeat: no-repeat;
+  background-size: 192px 32px; /* 6×16 cells ×2 scale */
+  image-rendering: pixelated;
+}
+
+.dung__glyph--entrance {
+  background-position: 0 0;
+}
+.dung__glyph--hall {
+  background-position: -32px 0;
+}
+.dung__glyph--battle {
+  background-position: -64px 0;
+}
+.dung__glyph--treasure {
+  background-position: -96px 0;
+}
+.dung__glyph--spring {
+  background-position: -128px 0;
+}
+.dung__glyph--boss {
+  background-position: -160px 0;
 }
 
 .dung__label {

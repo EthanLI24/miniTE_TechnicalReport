@@ -22,7 +22,8 @@
     "art:combat-ui": "python3 scripts/build-combat-ui.py",
     "art:spell-fx": "python3 scripts/build-spell-fx.py",
     "art:talk-window": "python3 scripts/build-talk-window.py",
-    "art:all": "python3 scripts/build-battle-terrain.py && python3 scripts/build-map-cursor.py && python3 scripts/build-unit-atlases.py && python3 scripts/build-portraits.py && python3 scripts/build-battler-atlases.py && python3 scripts/build-combat-ui.py && python3 scripts/build-spell-fx.py && python3 scripts/build-talk-window.py && python3 scripts/build-world-map.py && python3 scripts/build-world-landmarks.py"
+    "art:dungeon": "python3 scripts/build-dungeon-art.py",
+    "art:all": "python3 scripts/build-battle-terrain.py && python3 scripts/build-map-cursor.py && python3 scripts/build-unit-atlases.py && python3 scripts/build-portraits.py && python3 scripts/build-battler-atlases.py && python3 scripts/build-combat-ui.py && python3 scripts/build-spell-fx.py && python3 scripts/build-talk-window.py && python3 scripts/build-dungeon-art.py && python3 scripts/build-world-map.py && python3 scripts/build-world-landmarks.py"
   },
   "dependencies": {
     "react": "^19.3.1",
