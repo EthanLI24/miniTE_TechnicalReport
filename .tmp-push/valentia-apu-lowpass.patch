@@ -1,0 +1,70 @@
+From 9fd1ee2189e18b15bbd37f8f978b1d8fe8689e81 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 22:52:26 +0000
+Subject: [PATCH] APU lowpass filter (nesApuLowpassInit/Step/Alpha)
+
+---
+ scripts/verify-systems.mjs |  3 +++
+ src/engine/sfx.ts          | 32 ++++++++++++++++++++++++++++++++
+ 2 files changed, 35 insertions(+)
+
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 91d9e17..3ace895 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -1975,6 +1975,9 @@ mustInclude(
+     "nesApuHighpassInit",
+     "nesApuHighpassStep",
+     "nesApuHighpassAlpha",
++    "nesApuLowpassInit",
++    "nesApuLowpassStep",
++    "nesApuLowpassAlpha",
+     "nesDmcSampleMute",
+     "enabled",
+   ],
+diff --git a/src/engine/sfx.ts b/src/engine/sfx.ts
+index 376cc2c..9492404 100644
+--- a/src/engine/sfx.ts
++++ b/src/engine/sfx.ts
+@@ -1549,6 +1549,38 @@ export function nesApuHighpassAlpha(cutoffHz: number, sampleRate: number): numbe
+   return Math.exp((-2 * Math.PI * fc) / sr);
+ }
+ 
++/** First-order low-pass filter state (NESdev ~14 kHz reconstruction stage). */
++export type NesApuLowpassState = { prevOut: number };
++
++export function nesApuLowpassInit(): NesApuLowpassState {
++  return { prevOut: 0 };
++}
++
++/**
++ * One-pole low-pass step: y[n] = y[n-1] + α·(x[n] − y[n-1]).
++ * α = 1 − exp(-2π·fc/fs); use nesApuLowpassAlpha. Still WEAK vs authentic NSF —
++ * no ROM-matched filter chain / cartridge path.
++ */
++export function nesApuLowpassStep(
++  sample: number,
++  state: NesApuLowpassState,
++  alpha: number,
++): number {
++  const y = state.prevOut + alpha * (sample - state.prevOut);
++  state.prevOut = y;
++  return y;
++}
++
++/**
++ * Low-pass coefficient for cutoff Hz at sampleRate. NTSC APU path uses ~14 kHz
++ * after the dual high-pass stages (Blargg). Still WEAK vs authentic NSF.
++ */
++export function nesApuLowpassAlpha(cutoffHz: number, sampleRate: number): number {
++  const fc = Math.max(1, cutoffHz);
++  const sr = Math.max(1, sampleRate);
++  return 1 - Math.exp((-2 * Math.PI * fc) / sr);
++}
++
+ function dmcKick(
+   dur = 0.09,
+   gain = 0.028,
+-- 
+2.43.0
+
