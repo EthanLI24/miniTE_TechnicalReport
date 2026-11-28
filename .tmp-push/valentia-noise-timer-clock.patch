@@ -1,0 +1,61 @@
+From e8209b9c10bb86fad9fa6b6a8d71b4878977ab91 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 21:41:50 +0000
+Subject: [PATCH] APU noise timer clock step (nesNoiseTimerClockStep)
+
+---
+ scripts/verify-systems.mjs |  9 +++++++++
+ src/engine/sfx.ts          | 17 +++++++++++++++++
+ 2 files changed, 26 insertions(+)
+
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 95c8f1c..47c8569 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -1962,6 +1962,15 @@ mustInclude(
+   ],
+   "nes-2a03-triangle-timer-clock",
+ );
++mustInclude(
++  "src/engine/sfx.ts",
++  [
++    "nesNoiseTimerClockStep",
++    "clockLfsr",
++    "periodCycles",
++  ],
++  "nes-2a03-noise-timer-clock",
++);
+ mustInclude(
+   "src/engine/sfx.ts",
+   [
+diff --git a/src/engine/sfx.ts b/src/engine/sfx.ts
+index fef590f..aff2526 100644
+--- a/src/engine/sfx.ts
++++ b/src/engine/sfx.ts
+@@ -309,6 +309,23 @@ export function nesNoisePeriodFromReg(bits03: number): number {
+   return NES_NOISE_NTSC_PERIODS[i]!;
+ }
+ 
++/**
++ * One noise timer clock (2A03 CPU cycle). Decrements the noise period timer;
++ * when it underflows, reloads from `periodCycles` (NTSC table) and returns
++ * `clockLfsr: true` so the LFSR advances. Still WEAK vs authentic NSF.
++ */
++export function nesNoiseTimerClockStep(
++  timer: number,
++  periodCycles: number,
++): { timer: number; clockLfsr: boolean } {
++  const p = Math.max(1, periodCycles | 0);
++  let t = Math.max(0, timer | 0);
++  if (t > 0) {
++    return { timer: t - 1, clockLfsr: false };
++  }
++  return { timer: p - 1, clockLfsr: true };
++}
++
+ /**
+  * Map $400E bit 7 (noise mode) to LFSR tap select.
+  * Hardware: clear → long mode (bit0 ⊕ bit1); set → short mode (bit0 ⊕ bit6).
+-- 
+2.43.0
+
