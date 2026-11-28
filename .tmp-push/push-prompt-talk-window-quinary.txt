@@ -7,7 +7,7 @@ Steps:
 1. Clone or cd into Valentia. Fetch and checkout:
    git fetch origin cursor/battle-terrain-tiles-5367
    git checkout -B cursor/battle-terrain-tiles-5367 origin/cursor/battle-terrain-tiles-5367
-   Confirm HEAD includes the Map/cmd-cursor quinary tip densify commit (or tip after dc2d819 that already has that commit). If tip is still only dc2d819 without the cursor quinary, WAIT — do not apply until that tip lands, or rebase: pull tip then apply.
+   Confirm HEAD starts at 6b3441c (Map/cmd-cursor quinary tip densify) or newer tip that already includes that commit.
 2. Download the patch (raw from mirror):
    curl -fsSL -o /tmp/valentia-talk-window-quinary.patch \
      "https://raw.githubusercontent.com/EthanLI24/miniTE_TechnicalReport/cursor/duty-landmarks-crt-5367/.tmp-push/valentia-talk-window-quinary.patch"
