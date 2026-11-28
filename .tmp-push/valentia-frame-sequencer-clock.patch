@@ -1,0 +1,109 @@
+From de0ee71c81fb51593716a970bf5624686bf0af89 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 21:33:46 +0000
+Subject: [PATCH] APU frame-sequencer clock step (nesFrameSequencerClockStep)
+
+---
+ scripts/verify-systems.mjs |  9 ++++++
+ src/engine/sfx.ts          | 58 ++++++++++++++++++++++++++++++++------
+ 2 files changed, 58 insertions(+), 9 deletions(-)
+
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index b8fc0dc..108ffd2 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -1914,6 +1914,15 @@ mustInclude(
+   ],
+   "nes-2a03-dmc-delta-clock",
+ );
++mustInclude(
++  "src/engine/sfx.ts",
++  [
++    "nesFrameSequencerClockStep",
++    "nextStep",
++    "frameIrq",
++  ],
++  "nes-2a03-frame-sequencer-clock",
++);
+ mustInclude(
+   "src/engine/sfx.ts",
+   [
+diff --git a/src/engine/sfx.ts b/src/engine/sfx.ts
+index fdb1282..2c73c89 100644
+--- a/src/engine/sfx.ts
++++ b/src/engine/sfx.ts
+@@ -688,22 +688,62 @@ let frameSeqIrqInhibit = true;
+ /** Latched frame-IRQ flag (set in mode 0 at end of step 3 when inhibit clear). */
+ let frameSeqIrq = false;
+ 
+-export function frameSequencerClocks(mode: FrameSeqMode = frameSeqMode): {
++/**
++ * Pure frame-sequencer clock (2A03). Given the current step index, mode, and
++ * IRQ-inhibit latch, returns which units fire and the next step. Does not
++ * mutate module state — callers wire it into `frameSequencerClocks`. Still
++ * WEAK vs authentic NSF — no CPU IRQ line to the 6502.
++ */
++export function nesFrameSequencerClockStep(
++  step: number,
++  opts: {
++    mode?: FrameSeqMode;
++    irqInhibit?: boolean;
++  } = {},
++): {
+   envelope: boolean;
+   length: boolean;
+-  /** True when this clock would assert the frame IRQ (mode 0, inhibit clear). */
+   frameIrq: boolean;
++  nextStep: number;
+ } {
++  const mode: FrameSeqMode = opts.mode ?? 0;
++  const irqInhibit = opts.irqInhibit !== false;
+   const steps = mode === 0 ? 4 : 5;
+-  const step = frameSeqStep % steps;
+-  frameSeqStep = (frameSeqStep + 1) % steps;
++  const s = ((step | 0) % steps + steps) % steps;
++  const nextStep = (s + 1) % steps;
+   if (mode === 0) {
+-    // $4017 bit 6 clear → frame IRQ at the end of step 3
+-    const frameIrq = step === 3 && !frameSeqIrqInhibit;
+-    if (frameIrq) frameSeqIrq = true;
+-    return { envelope: true, length: step === 1 || step === 3, frameIrq };
++    return {
++      envelope: true,
++      length: s === 1 || s === 3,
++      frameIrq: s === 3 && !irqInhibit,
++      nextStep,
++    };
+   }
+-  return { envelope: step !== 4, length: step === 1 || step === 4, frameIrq: false };
++  return {
++    envelope: s !== 4,
++    length: s === 1 || s === 4,
++    frameIrq: false,
++    nextStep,
++  };
++}
++
++export function frameSequencerClocks(mode: FrameSeqMode = frameSeqMode): {
++  envelope: boolean;
++  length: boolean;
++  /** True when this clock would assert the frame IRQ (mode 0, inhibit clear). */
++  frameIrq: boolean;
++} {
++  const clocks = nesFrameSequencerClockStep(frameSeqStep, {
++    mode,
++    irqInhibit: frameSeqIrqInhibit,
++  });
++  frameSeqStep = clocks.nextStep;
++  if (clocks.frameIrq) frameSeqIrq = true;
++  return {
++    envelope: clocks.envelope,
++    length: clocks.length,
++    frameIrq: clocks.frameIrq,
++  };
+ }
+ 
+ /**
+-- 
+2.43.0
+
