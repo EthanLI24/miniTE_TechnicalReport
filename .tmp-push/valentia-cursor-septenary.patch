@@ -1,15 +1,15 @@
-From a39db3da8acaaaebdcc403cf5a3349b39752d21d Mon Sep 17 00:00:00 2001
+From 87a1502820e92ffce472ca29e90a8a07480fcf40 Mon Sep 17 00:00:00 2001
 From: Cursor Agent <cursoragent@cursor.com>
-Date: Sat, 28 Nov 2026 21:06:40 +0000
+Date: Sat, 28 Nov 2026 21:07:17 +0000
 Subject: [PATCH] Cursor septenary densify (map NE tip + cmd NE spark)
 
 ---
  public/art/cmd-cursor.png   | Bin 161 -> 164 bytes
  public/art/map-cursor.png   | Bin 412 -> 432 bytes
- scripts/build-cmd-cursor.py |   6 +++++
- scripts/build-map-cursor.py |  31 +++++++++++++++++++++----
- scripts/verify-systems.mjs  |  44 ++++++++++++++++++++++++++++++++++++
- 5 files changed, 76 insertions(+), 5 deletions(-)
+ scripts/build-cmd-cursor.py |   6 ++++++
+ scripts/build-map-cursor.py |  31 ++++++++++++++++++++++++++-----
+ scripts/verify-systems.mjs  |   5 +++++
+ 5 files changed, 37 insertions(+), 5 deletions(-)
 
 diff --git a/public/art/cmd-cursor.png b/public/art/cmd-cursor.png
 index 12dea13fb2c996b1a59535071af3981a268fad3e..5063dc176772dbfd89ced72e1a8ce9426390ec06 100644
@@ -148,84 +148,10 @@ index 69f5beb..3b0befe 100644
  
  
 diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
-index 90322bc..f4ac505 100644
+index c5ab720..f4ac505 100644
 --- a/scripts/verify-systems.mjs
 +++ b/scripts/verify-systems.mjs
-@@ -1210,6 +1210,7 @@ mustInclude(
-     "Quaternary heel spark OAM under walk bob",
-     "Quinary leading-toe pip OAM under walk bob",
-     "Senary trailing-ankle pip OAM under walk bob",
-+    "Septenary leading-knee pip OAM under walk bob",
-   ],
-   "unit-atlas-dense-walk-oam",
- );
-@@ -1223,6 +1224,7 @@ mustInclude(
-     "Quaternary wait-shoulder pip OAM",
-     "Quinary wait-helm pip OAM",
-     "Senary wait-boot pip OAM",
-+    "Septenary wait-belt pip OAM",
-   ],
-   "unit-atlas-wait-shadow",
- );
-@@ -1971,6 +1973,20 @@ mustInclude(
-   ],
-   "nes-2a03-triangle-linear-counter",
- );
-+mustInclude(
-+  "src/engine/sfx.ts",
-+  [
-+    "nesTriangleWrite4008",
-+    "nesNoiseWrite400C",
-+    "$4008 triangle linear-counter",
-+    "linearControl: (v & 0x80) !== 0",
-+    "reload: v & 0x7f",
-+    "$400C noise control",
-+    "lengthHalt: (v & 0x20) !== 0",
-+  ],
-+  "nes-2a03-triangle-noise-control-regs",
-+);
-+
- mustInclude(
-   "src/engine/sfx.ts",
-   [
-@@ -1999,6 +2015,19 @@ mustInclude(
-   ],
-   "nes-2a03-hardware-sweep",
- );
-+mustInclude(
-+  "src/engine/sfx.ts",
-+  [
-+    "nesSweepWrite4001",
-+    "$4001 / $4005 sweep-unit",
-+    "enabled: (v & 0x80) !== 0",
-+    "period: (v >> 4) & 0x07",
-+    "negate: (v & 0x08) !== 0",
-+    "shift: v & 0x07",
-+  ],
-+  "nes-2a03-sweep-control-register",
-+);
-+
- mustInclude(
-   "src/engine/sfx.ts",
-   [
-@@ -2350,6 +2379,16 @@ mustInclude(
-     "Senary bow-limb OAM on draw",
-     "Senary cuff-dust OAM under carry",
-     "Senary impact-ring OAM on hurt",
-+    "Septenary wing-root pip OAM on flap",
-+    "Septenary robe-hem pip OAM on cast",
-+    "Septenary bit-ring pip OAM on gallop",
-+    "Septenary knee-plate pip OAM on thrust",
-+    "Septenary spine-ridge pip OAM on lurch",
-+    "Septenary pommel pip OAM on swing",
-+    "Septenary stole pip OAM on raise",
-+    "Septenary quiver pip OAM on draw",
-+    "Septenary satchel pip OAM under carry",
-+    "Septenary spark-flare pip OAM on hurt",
-   ],
-   "dense-oam-cavalry-armor-monster-caster",
- );
-@@ -2522,9 +2561,12 @@ mustInclude(
+@@ -2561,9 +2561,12 @@ mustInclude(
      "Quinary NW tip pip",
      "quinary-nw-tip-pip=True",
      "FRAME_ON_SEN",
@@ -238,7 +164,7 @@ index 90322bc..f4ac505 100644
    ],
    "map-cursor-tertiary-pip",
  );
-@@ -2546,8 +2588,10 @@ mustInclude(
+@@ -2585,8 +2588,10 @@ mustInclude(
      "Quinary caret mid-shaft pip",
      "quinary-mid-shaft-pip=True",
      "CARET_SEN",
