@@ -18,9 +18,9 @@ BANK12 = ROOT / "public/art/chr/bank012.png"
 BANK01 = ROOT / "public/art/chr/bank001.png"
 BANK02 = ROOT / "public/art/chr/bank002.png"
 BANK00 = ROOT / "public/art/chr/bank000.png"
+BANK06 = ROOT / "public/art/chr/bank006.png"
 BANK03 = ROOT / "public/art/chr/bank003.png"
 BANK05 = ROOT / "public/art/chr/bank005.png"
-BANK06 = ROOT / "public/art/chr/bank006.png"
 BANK07 = ROOT / "public/art/chr/bank007.png"
 
 # Classes whose battle idle/strike use a 32×32 CHR meta (2×2 tiles) when listed.
@@ -82,10 +82,9 @@ STRIKE_FRAMES: dict[str, StrikeSeq] = {
     "myrmidon": ("bank001", (4, 0), (5, 0), (6, 0), (7, 0)),
     "hero": ("bank001", (4, 2), (5, 2), (6, 2), (5, 2)),
     "dread_fighter": ("bank002", (0, 8), (1, 8), (2, 8), (1, 8)),
-    # bank003 mount / cavalry battle-anim metas (dense lower bank)
-    "cavalier": ("bank003", (4, 12), (5, 12), (4, 13), (5, 12)),
-    "paladin": ("bank003", (4, 12), (5, 13), (6, 13), (5, 12)),
-    "gold_knight": ("bank003", (5, 12), (6, 12), (4, 13), (5, 13)),
+    "cavalier": ("bank003", (0, 4), (1, 4), (2, 4), (1, 4)),
+    "paladin": ("bank003", (2, 4), (3, 4), (4, 4), (3, 4)),
+    "gold_knight": ("bank003", (4, 4), (5, 4), (6, 4), (5, 4)),
     "archer": ("bank006", (0, 6), (1, 6), (2, 6), (1, 6)),
     "sniper": ("bank006", (2, 6), (3, 6), (4, 6), (3, 6)),
     "bow_knight": ("bank001", (4, 6), (5, 6), (6, 6), (5, 6)),
@@ -107,9 +106,8 @@ STRIKE_FRAMES: dict[str, StrikeSeq] = {
     "mogall": ("bank001", (4, 12), (5, 12), (6, 12), (5, 12)),
     "beast": ("bank001", (0, 12), (2, 12), (4, 12), (2, 12)),
     "boss": ("bank001", (0, 14), (1, 14), (2, 14), (1, 14)),
-    # bank005 terror / skeleton battle-anim metas
-    "revenant": ("bank005", (3, 14), (1, 14), (2, 14), (1, 14)),
-    "bonewalker": ("bank005", (1, 14), (3, 14), (2, 15), (3, 14)),
+    "revenant": ("bank005", (0, 14), (1, 14), (2, 14), (1, 14)),
+    "bonewalker": ("bank005", (2, 14), (3, 14), (4, 14), (3, 14)),
 }
 
 
@@ -265,6 +263,10 @@ def main() -> None:
         BANK02.exists(),
         "bank006",
         BANK06.exists(),
+        "bank003",
+        BANK03.exists(),
+        "bank005",
+        BANK05.exists(),
         "bank007",
         BANK07.exists(),
     )

@@ -1722,15 +1722,12 @@ mustInclude(
 );
 mustInclude(
   "scripts/build-portraits.py",
-  [
-    "bank003",
-    "ALM_BANK003",
-    "CELICA_BANK003",
-    "assemble_face",
-    "ALM_SLOT",
-    "CELICA_SLOT",
-    "SABER_SLOT",
-  ],
+  ["bank010", "ALM_SLOT", "CELICA_SLOT", "SABER_SLOT"],
+  "portraits-bank010-heroes",
+);
+mustInclude(
+  "scripts/build-portraits.py",
+  ["assemble_face", "ALM_BANK003", "CELICA_BANK003", "bank003", "HERO_FACE_WH"],
   "portraits-bank003-heroes",
 );
 mustInclude(
@@ -1739,18 +1736,31 @@ mustInclude(
   "arrow-fx-bank003-build",
 );
 mustInclude(
-  "src/components/BattleView.tsx",
-  ["combat-scene__arrow", "ExpGainToast", "expToast"],
-  "combat-arrow-exp-toast",
-);
-mustInclude(
   "src/components/CombatHud.tsx",
-  ["ExpGainToast", 'kind="exp"'],
+  ["ExpGainToast", "NesLabel", "NesDigits", 'kind="exp"'],
   "exp-gain-toast-component",
 );
 mustInclude(
+  "src/components/BattleView.tsx",
+  ["expToast", "ExpGainToast", "combat-scene__arrow", "1100"],
+  "combat-arrow-exp-toast",
+);
+mustInclude(
+  "src/components/BattleView.css",
+  ['url("/art/arrow-fx.png")', "exp-toast", "exp-toast-pop"],
+  "combat-arrow-exp-toast-css",
+);
+mustInclude(
   "scripts/build-battler-atlases.py",
-  ['"cavalier": ("bank003"', '"bonewalker": ("bank005"', "BANK03", "BANK05"],
+  [
+    "BANK03",
+    "BANK05",
+    '"cavalier": ("bank003"',
+    '"paladin": ("bank003"',
+    '"gold_knight": ("bank003"',
+    '"revenant": ("bank005"',
+    '"bonewalker": ("bank005"',
+  ],
   "battler-bank003-005-strikes",
 );
 mustInclude(

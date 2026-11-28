@@ -4,8 +4,8 @@ export const PORTRAIT_CELL = 32;
 export const PORTRAIT_COUNT = 32;
 
 /**
- * Character → atlas index. Slots 0–3: Celica/Alm from bank003 talk faces,
- * Saber/Lukas from bank010 (see scripts/build-portraits.py).
+ * Character → atlas index. Celica/Alm use bank003 talk faces (assemble_face);
+ * Saber/Lukas stay on bank010 — see scripts/build-portraits.py.
  */
 export const PORTRAIT_INDEX: Record<string, number> = {
   celica: 0,

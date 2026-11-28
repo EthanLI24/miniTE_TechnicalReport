@@ -171,10 +171,8 @@ export function BattleView({
     level: number;
     gains: Partial<Record<StatGainKey, number>>;
   } | null>(null);
-  const [expToast, setExpToast] = useState<{
-    name: string;
-    amount: number;
-  } | null>(null);
+  const [expToast, setExpToast] = useState<number | null>(null);
+  const expToastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [phase, setPhase] = useState<Phase>("player");
   const [mode, setMode] = useState<UiMode>({ kind: "idle" });
   const [hover, setHover] = useState<{ x: number; y: number } | null>(null);
@@ -232,12 +230,6 @@ export function BattleView({
     unitsRef.current = units;
   }, [units]);
 
-  useEffect(() => {
-    if (!expToast) return;
-    const t = window.setTimeout(() => setExpToast(null), 1100);
-    return () => window.clearTimeout(t);
-  }, [expToast]);
-
   const pushLog = useCallback((text: string) => {
     const id = logId.current++;
     setLog((prev) => [...prev.slice(-40), { id, text }]);
@@ -254,7 +246,14 @@ export function BattleView({
       });
       setRosterDelta((d) => ({ ...d, [cid]: state }));
       logFn(`${atk.name} 获得经验 ${amount}${leveled ? ` · 升至 Lv.${state.level}` : ""}`);
-      setExpToast({ name: atk.name, amount });
+      if (!leveled && amount > 0) {
+        if (expToastTimer.current) window.clearTimeout(expToastTimer.current);
+        setExpToast(amount);
+        expToastTimer.current = window.setTimeout(() => {
+          setExpToast(null);
+          expToastTimer.current = null;
+        }, 1100);
+      }
       if (leveled && gains) {
         playSfx("levelup");
         setLevelFlash({ name: atk.name, level: state.level, gains });
@@ -1753,27 +1752,18 @@ export function BattleView({
                 size={56}
                 className="combat-scene__spell-fx"
               />
-            ) : combatFx.style === "bow" ? (
+            ) : (
               <>
                 <SlashFx
                   key={`slash-${combatFx.swing ?? 1}`}
-                  kind="bow"
+                  kind={combatFx.style === "bow" ? "bow" : "melee"}
                   size={56}
                   className="combat-scene__slash-fx"
                 />
-                <span
-                  key={`arrow-${combatFx.swing ?? 1}`}
-                  className="combat-scene__arrow"
-                  aria-hidden
-                />
+                {combatFx.style === "bow" ? (
+                  <span className="combat-scene__arrow" aria-hidden />
+                ) : null}
               </>
-            ) : (
-              <SlashFx
-                key={`slash-${combatFx.swing ?? 1}`}
-                kind="melee"
-                size={56}
-                className="combat-scene__slash-fx"
-              />
             )}
             {combatFx.triangle && combatFx.popup && !combatFx.popup.miss ? (
               <>
@@ -1930,6 +1920,10 @@ export function BattleView({
         </div>
       )}
 
+      {expToast != null && !levelFlash && !talk ? (
+        <ExpGainToast amount={expToast} />
+      ) : null}
+
       {levelFlash && !talk && (
         <LevelUpPanel
           name={levelFlash.name}
@@ -1937,10 +1931,6 @@ export function BattleView({
           gains={levelFlash.gains}
           onDismiss={() => setLevelFlash(null)}
         />
-      )}
-
-      {expToast && !levelFlash && (
-        <ExpGainToast name={expToast.name} amount={expToast.amount} />
       )}
 
       {(phase === "victory" || phase === "defeat") && !levelFlash && (

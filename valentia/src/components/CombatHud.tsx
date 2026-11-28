@@ -79,19 +79,12 @@ interface LevelUpPanelProps {
   onDismiss: () => void;
 }
 
-interface ExpGainToastProps {
-  name: string;
-  amount: number;
-}
-
-/** NES Gaiden post-strike EXP flash — bank000 EXP glyph + digits. */
-export function ExpGainToast({ name, amount }: ExpGainToastProps) {
+/** Brief EXP gain pop during combat (bank000 EXP label + digits). */
+export function ExpGainToast({ amount }: { amount: number }) {
   return (
     <div className="exp-toast" role="status" aria-live="polite">
       <NesLabel kind="exp" scale={2} />
-      <span className="exp-toast__name">{name}</span>
-      <span className="exp-toast__plus">+</span>
-      <NesDigits value={amount} scale={2} pad={2} />
+      <NesDigits value={amount} scale={2} pad={3} />
     </div>
   );
 }
