@@ -1,6 +1,6 @@
-From 4ea079de6ab06eca18243da44dfd55d843d34680 Mon Sep 17 00:00:00 2001
+From 7553100b468c8db7d3619e0c811d06be1afc4441 Mon Sep 17 00:00:00 2001
 From: Cursor Agent <cursoragent@cursor.com>
-Date: Sat, 28 Nov 2026 22:23:11 +0000
+Date: Sat, 28 Nov 2026 22:23:46 +0000
 Subject: [PATCH] Map + portrait tetradecary densify (terrain SE + nose-glint)
 
 ---
@@ -870,7 +870,7 @@ index c2749e1..0f43818 100644
  
  
 diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
-index 167020e..4aaa99b 100644
+index 09af66b..ab60e46 100644
 --- a/scripts/verify-systems.mjs
 +++ b/scripts/verify-systems.mjs
 @@ -3027,6 +3027,7 @@ mustInclude(

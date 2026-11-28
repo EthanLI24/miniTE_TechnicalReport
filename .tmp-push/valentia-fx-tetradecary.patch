@@ -1,6 +1,6 @@
-From 3123d52b06c171b7915c337cacc6b5422cb39531 Mon Sep 17 00:00:00 2001
+From ccd6779c810f3a50ab2e771872576dd4b8ba0918 Mon Sep 17 00:00:00 2001
 From: Cursor Agent <cursoragent@cursor.com>
-Date: Sat, 28 Nov 2026 22:23:11 +0000
+Date: Sat, 28 Nov 2026 22:23:46 +0000
 Subject: [PATCH] FX tetradecary densify (slash/arrow/spell SE tip + tip flare)
 
 ---
@@ -391,33 +391,33 @@ index 190d82e..b856ac3 100644
      )
  
 diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
-index 246c973..167020e 100644
+index 246c973..09af66b 100644
 --- a/scripts/verify-systems.mjs
 +++ b/scripts/verify-systems.mjs
-@@ -2757,6 +2757,7 @@ mustInclude(
-     "FRAME_DUO",
+@@ -2758,6 +2758,7 @@ mustInclude(
      "duodenary-se-mid-pip=True",
      "FRAME_TRI",
-+    "tetradecary-se-tip-pip=True",
      "tridecary-sw-tip-pip=True",
++    "tetradecary-se-tip-pip=True",
      "nonary-sw-tip-pip=True",
      "denary-se-tip-pip=True",
-@@ -2806,6 +2807,7 @@ mustInclude(
-     "MELEE_TRI",
+     "octonary-ne-mid-pip=True",
+@@ -2807,6 +2808,7 @@ mustInclude(
      "BOW_TRI",
      "SPARK_TRI",
-+    "tetradecary-se-tip-pip=True",
      "tridecary-sw-tip-pip=True",
++    "tetradecary-se-tip-pip=True",
      "nonary-sw-tip-pip=True",
      "denary-se-tip-pip=True",
-@@ -2847,6 +2849,7 @@ mustInclude(
-     "ARROW_DUO_TILES",
+     "BOW_OCT",
+@@ -2848,6 +2850,7 @@ mustInclude(
      "duodenary-tip-flare-pip=True",
      "ARROW_TRI_TILES",
-+    "tetradecary-se-tip-pip=True",
      "tridecary-shaft-wake-pip=True",
++    "tetradecary-tip-flare-pip=True",
      "nonary-tip-flare-pip=True",
      "denary-shaft-flare-pip=True",
+     "octonary-tip-wake-pip=True",
 -- 
 2.43.0
 
