@@ -1,0 +1,149 @@
+From ecf1a1ff7a600f601d951d6a80a75c3e36086028 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <agent@cursor.com>
+Date: Sat, 28 Nov 2026 19:03:25 +0000
+Subject: [PATCH] Gaiden map terrain window with DEF/AVO HUD
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Hover empty cells show a talk-window terrain popup with NES digit
+DEF bonus and AVO — mirrors the Gaiden map info box.
+---
+ scripts/verify-systems.mjs    | 19 ++++++++++++++
+ src/components/BattleView.css | 47 +++++++++++++++++++++++++++++++++++
+ src/components/BattleView.tsx | 31 +++++++++++++++++++++++
+ 3 files changed, 97 insertions(+)
+
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 62e20e6..eec6152 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -1955,6 +1955,25 @@ mustInclude(
+   ],
+   "cmd-strip-talk-window",
+ );
++mustInclude(
++  "src/components/BattleView.tsx",
++  [
++    "battle__terrain-window",
++    "TILE_DEF_BONUS",
++    "TILE_AVOID",
++    "NesStatKanji",
++  ],
++  "terrain-window-hud",
++);
++mustInclude(
++  "src/components/BattleView.css",
++  [
++    ".battle__terrain-window",
++    'url("/art/talk-window.png")',
++    "battle__terrain-window-avo",
++  ],
++  "terrain-window-chrome",
++);
+ mustInclude(
+   "src/components/WorldMapView.css",
+   [
+diff --git a/src/components/BattleView.css b/src/components/BattleView.css
+index b2e46f4..d8bb6c6 100644
+--- a/src/components/BattleView.css
++++ b/src/components/BattleView.css
+@@ -224,6 +224,53 @@
+   margin-left: 0.15rem;
+ }
+ 
++/* Gaiden map terrain window — DEF/AVO on hover (empty cell) */
++.battle__terrain-window {
++  position: absolute;
++  left: 0.45rem;
++  bottom: 3.1rem;
++  z-index: 9;
++  min-width: 7.5rem;
++  padding: 0.4rem 0.45rem 0.45rem;
++  background: #000068;
++  border: 8px solid transparent;
++  border-image: url("/art/talk-window.png") 8 fill;
++  font-family: "Press Start 2P", "Schibsted Grotesk", monospace;
++  color: #f8f8f8;
++  pointer-events: none;
++}
++
++.battle__terrain-window-name {
++  margin: 0 0 0.15rem;
++  font-size: 0.48rem;
++  letter-spacing: 0.06em;
++  color: #f8d030;
++}
++
++.battle__terrain-window-pos {
++  margin: 0 0 0.25rem;
++  font-size: 0.38rem;
++  opacity: 0.75;
++}
++
++.battle__terrain-window-stats {
++  display: flex;
++  flex-direction: column;
++  gap: 0.2rem;
++}
++
++.battle__terrain-window-stat {
++  display: inline-flex;
++  align-items: center;
++  gap: 0.25rem;
++}
++
++.battle__terrain-window-avo {
++  font-size: 0.4rem;
++  letter-spacing: 0.08em;
++  color: #f8d030;
++}
++
+ .battle__cmd-strip {
+   position: absolute;
+   right: 0.45rem;
+diff --git a/src/components/BattleView.tsx b/src/components/BattleView.tsx
+index f5db198..fe7e502 100644
+--- a/src/components/BattleView.tsx
++++ b/src/components/BattleView.tsx
+@@ -1381,6 +1381,37 @@ export function BattleView({
+           })}
+         </div>
+ 
++        {hoverTile && !hoverUnit && (
++          <aside className="battle__terrain-window" aria-label="地形">
++            <p className="battle__terrain-window-name">
++              {TILE_LABEL[hoverTile] ?? hoverTile}
++            </p>
++            {hover && (
++              <p className="battle__terrain-window-pos">
++                ({hover.x + 1},{hover.y + 1})
++              </p>
++            )}
++            <div className="battle__terrain-window-stats">
++              <span className="battle__terrain-window-stat">
++                <NesStatKanji kind="def" scale={1} />
++                <NesDigits
++                  value={TILE_DEF_BONUS[hoverTile as TileKind] ?? 0}
++                  scale={1}
++                  pad={2}
++                />
++              </span>
++              <span className="battle__terrain-window-stat">
++                <span className="battle__terrain-window-avo">AVO</span>
++                <NesDigits
++                  value={TILE_AVOID[hoverTile as TileKind] ?? 0}
++                  scale={1}
++                  pad={2}
++                />
++              </span>
++            </div>
++          </aside>
++        )}
++
+         {mode.kind === "moved" && (
+           <div className="battle__cmd-strip" role="menu" aria-label="指令">
+             <p className="battle__cmd-title">指令</p>
+-- 
+2.43.0
+
