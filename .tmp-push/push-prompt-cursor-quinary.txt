@@ -7,7 +7,7 @@ Steps:
 1. Clone or cd into Valentia. Fetch and checkout:
    git fetch origin cursor/battle-terrain-tiles-5367
    git checkout -B cursor/battle-terrain-tiles-5367 origin/cursor/battle-terrain-tiles-5367
-   Confirm HEAD includes the APU DMC $4011 direct-load register commit (or tip after d7deb68 that already has that commit). If tip is still only d7deb68 without the DMC direct-load, WAIT — do not apply until that tip lands, or rebase: pull tip then apply.
+   Confirm HEAD starts at dc2d819 (APU DMC $4011 direct-load register) or newer tip that already includes that commit.
 2. Download the patch (raw from mirror):
    curl -fsSL -o /tmp/valentia-cursor-quinary.patch \
      "https://raw.githubusercontent.com/EthanLI24/miniTE_TechnicalReport/cursor/duty-landmarks-crt-5367/.tmp-push/valentia-cursor-quinary.patch"

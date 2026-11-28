@@ -1,0 +1,67 @@
+From 34090fa51f6c9126e3c86822856a539ea4aec752 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 20:24:45 +0000
+Subject: [PATCH] Talk-window quinary outer rim densify
+
+---
+ scripts/build-talk-window.py | 8 +++++++-
+ scripts/verify-systems.mjs   | 3 +++
+ 2 files changed, 10 insertions(+), 1 deletion(-)
+
+diff --git a/scripts/build-talk-window.py b/scripts/build-talk-window.py
+index 9423911..b0fe7e2 100644
+--- a/scripts/build-talk-window.py
++++ b/scripts/build-talk-window.py
+@@ -19,6 +19,8 @@ CORNER_PIP = (3, 12)
+ EDGE_PIP = (4, 12)
+ # Quaternary inner corner pip — denser dialog chrome (full ROM OAM still WEAK)
+ INNER_PIP = (5, 12)
++# Quinary outer rim pip — denser dialog chrome (full ROM OAM still WEAK)
++OUTER_PIP = (6, 12)
+ BORDER = (248, 248, 248, 255)
+ INNER = (0, 0, 104, 255)  # matches .talk-box #000068
+ 
+@@ -77,6 +79,7 @@ def main() -> None:
+     corner = tile8(bank, *CORNER_PIP)
+     edge = tile8(bank, *EDGE_PIP)
+     inner = tile8(bank, *INNER_PIP)
++    outer = tile8(bank, *OUTER_PIP)
+ 
+     def with_pip(base: Image.Image, pip: Image.Image, at=(0, 0)) -> Image.Image:
+         out = base.copy()
+@@ -88,6 +91,8 @@ def main() -> None:
+         out = with_pip(base, corner)
+         # Quaternary inner corner pip
+         out.paste(inner, (4, 4), inner)
++        # Quinary outer rim pip (full ROM dialog OAM still WEAK)
++        out.paste(outer, (2, 2), outer)
+         return out
+ 
+     tiles = {
+@@ -109,7 +114,8 @@ def main() -> None:
+     atlas.save(OUT)
+     print(
+         f"wrote {OUT} {atlas.size[0]}x{atlas.size[1]} "
+-        "(9-slice talk window) tertiary-pip=True quaternary-inner-pip=True"
++        "(9-slice talk window) tertiary-pip=True quaternary-inner-pip=True "
++        "quinary-outer-rim-pip=True"
+     )
+ 
+ 
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 386697d..e64cf07 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -2910,6 +2910,9 @@ mustInclude(
+     "INNER_PIP",
+     "Quaternary inner corner pip",
+     "quaternary-inner-pip=True",
++    "OUTER_PIP",
++    "Quinary outer rim pip",
++    "quinary-outer-rim-pip=True",
+   ],
+   "talk-window-tertiary-pip",
+ );
+-- 
+2.43.0
+
