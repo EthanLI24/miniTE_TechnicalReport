@@ -1,0 +1,60 @@
+From 08861bf0614f1b1afe16daad9079b02c86b186b3 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 20:52:29 +0000
+Subject: [PATCH] Portrait senary chin/ear densify
+
+---
+ scripts/build-portraits.py | 8 +++++++-
+ scripts/verify-systems.mjs | 3 +++
+ 2 files changed, 10 insertions(+), 1 deletion(-)
+
+diff --git a/scripts/build-portraits.py b/scripts/build-portraits.py
+index 236e6b9..94517f0 100644
+--- a/scripts/build-portraits.py
++++ b/scripts/build-portraits.py
+@@ -53,6 +53,9 @@ def assemble_face(im: Image.Image, mx: int, my: int, tw: int, th: int) -> Image.
+     # Quinary temple pip — denser talk-face OAM (full ROM tables still WEAK)
+     temple = meta16(im, mx + 2, my).crop((0, 0, 8, 8))
+     out.paste(temple, (tw * 16 - 8, 8), temple)
++    # Senary chin pip — denser talk-face OAM (full ROM tables still WEAK)
++    chin = meta16(im, mx + 1, my + 2).crop((0, 8, 8, 16))
++    out.paste(chin, (tw * 8 - 4, th * 16 - 8), chin)
+     return out
+ 
+ 
+@@ -70,6 +73,9 @@ def portrait32(im: Image.Image, mx: int, my: int) -> Image.Image:
+     # Quinary jawline pip — denser face OAM (full ROM tables still WEAK)
+     jaw = meta16(im, mx + 1, my + 1).crop((8, 8, 16, 16))
+     out.paste(jaw, (24, 24), jaw)
++    # Senary ear pip — denser face OAM (full ROM tables still WEAK)
++    ear = meta16(im, mx, my + 1).crop((0, 0, 8, 8))
++    out.paste(ear, (0, 16), ear)
+     return out
+ 
+ 
+@@ -173,7 +179,7 @@ def main() -> None:
+         f"wrote {out.name} slots=32 unique "
+         f"celica@{CELICA_SLOT} saber@{SABER_SLOT} alm@{ALM_SLOT} lukas@{LUKAS_SLOT} "
+         f"bank003+009+010 tertiary-pip=True quaternary-cheek-pip=True "
+-        f"quinary-temple-jaw-pip=True"
++        f"quinary-temple-jaw-pip=True senary-chin-ear-pip=True"
+     )
+ 
+ 
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 0dadad3..805b6ee 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -2711,6 +2711,9 @@ mustInclude(
+     "Quinary temple pip",
+     "Quinary jawline pip",
+     "quinary-temple-jaw-pip=True",
++    "Senary chin pip",
++    "Senary ear pip",
++    "senary-chin-ear-pip=True",
+   ],
+   "portraits-tertiary-pip",
+ );
+-- 
+2.43.0
+
