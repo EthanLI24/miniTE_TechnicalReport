@@ -547,6 +547,24 @@ export function applyPhaseTerrainHeal(
   }
 }
 
+/** All empty passable tiles (for Rewarp). */
+export function emptyPassableCells(map: MapDef, units: BattleUnit[]): Set<string> {
+  const occupied = new Set(units.filter((u) => u.alive).map((u) => key(u.x, u.y)));
+  const cells = new Set<string>();
+  for (let y = 0; y < map.height; y++) {
+    for (let x = 0; x < map.width; x++) {
+      const t = tileAt(map, x, y);
+      if (!t) continue;
+      const cost = TILE_MOVE_COST[t] ?? 1;
+      if (cost >= 99) continue;
+      const k = key(x, y);
+      if (occupied.has(k)) continue;
+      cells.add(k);
+    }
+  }
+  return cells;
+}
+
 /** Angel Ring and similar accessory passives at phase start. */
 export function applyRingPassives(
   units: BattleUnit[],

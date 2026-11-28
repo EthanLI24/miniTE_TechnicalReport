@@ -24,6 +24,7 @@ import {
   resetMoved,
   resolveAttack,
   resolveHeal,
+  emptyPassableCells,
   revealFog,
   spawnChapterUnits,
   spawnReinforcementUnits,
@@ -31,6 +32,7 @@ import {
   unitAt,
   visibleCells,
 } from "../engine/battle";
+import { WEAPONS } from "../data/weapons";
 import { deathQuoteFor, openingForChapter } from "../data/dialogue";
 import { joinLine } from "../data/joins";
 import { wavesForChapter } from "../data/reinforcements";
@@ -73,6 +75,7 @@ interface Props {
   ) => void;
   onRetreat: () => void;
   onVillageReward?: (reward: VillageReward) => void;
+  onAccessoryConsumed?: (characterId: string) => void;
 }
 
 export function BattleView({
@@ -85,6 +88,7 @@ export function BattleView({
   onVictory,
   onRetreat,
   onVillageReward,
+  onAccessoryConsumed,
 }: Props) {
   const map = chapter.map;
   const [deployed, setDeployed] = useState<string[] | null>(null);
@@ -116,6 +120,12 @@ export function BattleView({
   const [combatFx, setCombatFx] = useState<{
     atkId: string;
     defId: string;
+    atkName: string;
+    defName: string;
+    atkClass: string;
+    defClass: string;
+    atkTeam: "player" | "enemy";
+    defTeam: "player" | "enemy";
   } | null>(null);
   const [log, setLog] = useState<BattleLogEntry[]>([
     { id: 0, text: `${chapter.title} · ${chapter.subtitle}——${map.objective}` },
@@ -364,8 +374,17 @@ export function BattleView({
           const atk = next.find((u) => u.id === act.unitId)!;
           const def = next.find((u) => u.id === act.attackId);
           if (!def || !def.alive) continue;
-          setCombatFx({ atkId: atk.id, defId: def.id });
-          await wait(360);
+          setCombatFx({
+            atkId: atk.id,
+            defId: def.id,
+            atkName: atk.name,
+            defName: def.name,
+            atkClass: atk.classId,
+            defClass: def.classId,
+            atkTeam: atk.team,
+            defTeam: def.team,
+          });
+          await wait(520);
           if (cancelled) {
             setCombatFx(null);
             return;
@@ -425,6 +444,9 @@ export function BattleView({
     const attackCells = [...computeAttackCells(map, units, unit)];
     const healCells = [...computeHealCells(map, units, unit)];
     const talkCells = computeTalkCells(unit, unit.x, unit.y);
+    const canRewarp =
+      !!unit.accessoryId && WEAPONS[unit.accessoryId]?.passive === "rewarp";
+    const warpCells = canRewarp ? [...emptyPassableCells(map, units)] : [];
     setMode({
       kind: "selected",
       unitId: unit.id,
@@ -432,6 +454,7 @@ export function BattleView({
       attackCells,
       healCells,
       talkCells,
+      warpCells,
     });
   }
 
@@ -474,6 +497,18 @@ export function BattleView({
           fromX: unit.x,
           fromY: unit.y,
         });
+        return;
+      }
+      if (mode.warpCells?.includes(key(x, y))) {
+        const cid = unit.characterId ?? unit.id;
+        const next = units.map((u) =>
+          u.id === unit.id
+            ? { ...u, x, y, moved: true, accessoryId: undefined }
+            : u,
+        );
+        pushLog(`${unit.name} 使用再移动之环，传送至 (${x + 1},${y + 1})`);
+        onAccessoryConsumed?.(cid);
+        finishUnitAction(next);
         return;
       }
       if (mode.moveCells.includes(key(x, y))) {
@@ -546,8 +581,21 @@ export function BattleView({
         const atkId = unit.id;
         const defId = clicked.id;
         void (async () => {
-          setCombatFx({ atkId, defId });
-          await wait(360);
+          const previewAtk = unitsRef.current.find((u) => u.id === atkId);
+          const previewDef = unitsRef.current.find((u) => u.id === defId);
+          if (previewAtk && previewDef) {
+            setCombatFx({
+              atkId,
+              defId,
+              atkName: previewAtk.name,
+              defName: previewDef.name,
+              atkClass: previewAtk.classId,
+              defClass: previewDef.classId,
+              atkTeam: previewAtk.team,
+              defTeam: previewDef.team,
+            });
+          }
+          await wait(520);
           const next = unitsRef.current.map((u) => ({ ...u }));
           const atk = next.find((u) => u.id === atkId);
           const def = next.find((u) => u.id === defId);
@@ -596,6 +644,9 @@ export function BattleView({
 
   const moveSet = new Set(
     mode.kind === "selected" ? mode.moveCells : [],
+  );
+  const warpSet = new Set(
+    mode.kind === "selected" ? (mode.warpCells ?? []) : [],
   );
   const attackSet = new Set(
     mode.kind === "selected" || mode.kind === "moved" ? mode.attackCells : [],
@@ -691,6 +742,7 @@ export function BattleView({
                 u.team === "player" ||
                 (vision?.has(k) ?? true));
             const isMove = !fogHidden && moveSet.has(k);
+            const isWarp = !fogHidden && warpSet.has(k) && !moveSet.has(k);
             const isAtk = !fogHidden && attackSet.has(k);
             const isHeal = !fogHidden && healSet.has(k);
             const isTalk = !fogHidden && talkSet.has(k);
@@ -705,6 +757,7 @@ export function BattleView({
                   fogHidden ? "cell--fog" : `cell--${tile}`,
                   fogDim ? "cell--fog-dim" : "",
                   isMove ? "cell--move" : "",
+                  isWarp ? "cell--warp" : "",
                   isAtk ? "cell--attack" : "",
                   isHeal ? "cell--heal" : "",
                   isTalk ? "cell--talk" : "",
@@ -842,6 +895,38 @@ export function BattleView({
                 ? "下一句"
                 : "关闭"}
             </button>
+          </div>
+        </div>
+      )}
+
+      {combatFx && !talk && (
+        <div className="combat-scene" aria-hidden>
+          <div className="combat-scene__strip">
+            <div className={`combat-scene__side combat-scene__side--${combatFx.atkTeam}`}>
+              <Portrait
+                characterId={combatFx.atkId}
+                classId={combatFx.atkClass}
+                name={combatFx.atkName}
+                size={64}
+              />
+              <div>
+                <strong>{combatFx.atkName}</strong>
+                <span>{CLASSES[combatFx.atkClass]?.name ?? combatFx.atkClass}</span>
+              </div>
+            </div>
+            <p className="combat-scene__vs">VS</p>
+            <div className={`combat-scene__side combat-scene__side--${combatFx.defTeam}`}>
+              <div>
+                <strong>{combatFx.defName}</strong>
+                <span>{CLASSES[combatFx.defClass]?.name ?? combatFx.defClass}</span>
+              </div>
+              <Portrait
+                characterId={combatFx.defId}
+                classId={combatFx.defClass}
+                name={combatFx.defName}
+                size={64}
+              />
+            </div>
           </div>
         </div>
       )}

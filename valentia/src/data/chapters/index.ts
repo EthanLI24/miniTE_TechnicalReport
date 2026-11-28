@@ -2,6 +2,7 @@ import type { ChapterDef } from "../types";
 import { CHAPTER_1 } from "../chapter1";
 import { MAPS, type MapId } from "../maps";
 import {
+  dungeonizeTiles,
   enemy,
   makeChapter,
   makeMap,
@@ -94,11 +95,15 @@ const ch = (
       : hasBoss
         ? { objectiveKind: "boss" as const, objective: "击败首领" }
         : { objectiveKind: "rout" as const, objective: "击败全部敌人" };
-  const map = makeMap(id, mapName, rows, seize.objective, {
+  const fog = mapWantsFog(id);
+  let map = makeMap(id, mapName, rows, seize.objective, {
     objectiveKind: seize.objectiveKind,
     seizeKey: "seizeKey" in seize ? seize.seizeKey : undefined,
-    ...(mapWantsFog(id) ? { fog: true, sightRange: 3 } : {}),
+    ...(fog ? { fog: true, sightRange: 3 } : {}),
   });
+  if (fog) {
+    map = { ...map, tiles: dungeonizeTiles(map.tiles) };
+  }
   return makeChapter({
     id,
     title,

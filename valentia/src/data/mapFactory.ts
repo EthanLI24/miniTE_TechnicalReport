@@ -46,6 +46,19 @@ export function mapWantsFog(chapterId: string): boolean {
   );
 }
 
+/**
+ * FE2 indoor maps reuse outdoor GIDs (solid green floors tagged as forest).
+ * Remap dungeon floors to castle/shrine terrain for authentic interiors.
+ */
+export function dungeonizeTiles(tiles: TileKind[]): TileKind[] {
+  return tiles.map((t) => {
+    if (t === "forest") return "castle";
+    if (t === "plains") return "shrine";
+    if (t === "sand") return "castle";
+    return t;
+  });
+}
+
 export function unitFromCharacter(
   characterId: string,
   team: UnitDef["team"],
