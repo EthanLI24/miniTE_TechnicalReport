@@ -18,7 +18,7 @@ Steps:
    npm run build
 5. Commit:
    git add scripts/build-map-cursor.py scripts/build-cmd-cursor.py scripts/verify-systems.mjs public/art/map-cursor.png public/art/cmd-cursor.png
-   git commit -m "Cursor septenary densify (map SW mid + cmd tip-edge)"
+   git commit -m "Cursor septenary densify (map NE tip + cmd NE spark)"
 6. Push:
    git push -u origin cursor/battle-terrain-tiles-5367
 7. Reply with the pushed SHA only. Do not invent other commits.
