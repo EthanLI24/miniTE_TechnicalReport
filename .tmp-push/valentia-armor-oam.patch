@@ -1,0 +1,126 @@
+From a6d5146ca3e3d0778c270f16a9712899dc9bdd24 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <agent@cursor.com>
+Date: Sat, 28 Nov 2026 18:46:49 +0000
+Subject: [PATCH] Armor bank000 OAM assemble for knight and baron
+
+Plate body + shield + lance thrust phases from bank000 CHR.
+Full ROM OAM tables still unavailable.
+---
+ scripts/build-battler-atlases.py | 51 ++++++++++++++++++++++++++++++--
+ scripts/verify-systems.mjs       | 10 +++++++
+ 2 files changed, 58 insertions(+), 3 deletions(-)
+
+diff --git a/scripts/build-battler-atlases.py b/scripts/build-battler-atlases.py
+index 3696924..7eddf37 100644
+--- a/scripts/build-battler-atlases.py
++++ b/scripts/build-battler-atlases.py
+@@ -46,6 +46,11 @@ CAVALRY_32: set[str] = {
+     "gold_knight",
+     "bow_knight",
+ }
++# Armor knights assemble bank000 shield/plate OAM parts (thrust phase).
++ARMOR_32: set[str] = {
++    "knight",
++    "baron",
++}
+ CELL = 48
+ COUNT = 32
+ FRAMES = 6  # idle / windup / mid / strike / recover / hurt
+@@ -92,9 +97,9 @@ StrikeSeq = tuple[str, tuple[int, int], tuple[int, int], tuple[int, int], tuple[
+ STRIKE_FRAMES: dict[str, StrikeSeq] = {
+     # bank002 shield-soldier metas (rows 4–5)
+     "soldier": ("bank002", (0, 4), (1, 4), (5, 4), (1, 4)),
+-    # bank000 lower armor metas — denser knight/baron strike poses
+-    "knight": ("bank000", (0, 8), (1, 8), (0, 13), (1, 8)),
+-    "baron": ("bank000", (0, 8), (0, 13), (1, 13), (1, 8)),
++    # Armor thrust poses resolved via assemble_armor_frame (coords = thrust phase).
++    "knight": ("bank000", (0, 0), (1, 0), (2, 0), (1, 0)),
++    "baron": ("bank000", (0, 1), (1, 1), (2, 1), (1, 1)),
+     # Distinct infantry sequences (no more shared fighter/merc/brigand/lord)
+     "mercenary": ("bank001", (4, 0), (5, 0), (6, 0), (5, 0)),
+     "fighter": ("bank001", (0, 0), (1, 0), (2, 0), (3, 0)),
+@@ -257,6 +262,36 @@ def assemble_cavalry_frame(
+     return canvas
+ 
+ 
++def assemble_armor_frame(
++    bank: Image.Image,
++    phase: int,
++    baron: bool = False,
++) -> Image.Image:
++    """Hand-placed bank000 8×8 OAM tiles → 16×16 armored knight with lance thrust.
++
++    Full ROM OAM tables are unavailable; phase extends the lance tip.
++    """
++    p = phase % 4
++    canvas = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
++    # Plate body — dense CHR around rows 20–23 / cols 0–3 (baron shifts +4)
++    bx = 4 if baron else 0
++    by = 20
++    for dy in range(2):
++        for dx in range(2):
++            canvas.paste(tile8(bank, bx + dx, by + dy), (dx * 8, dy * 8))
++    # Shield overlay on left
++    shield = tile8(bank, 14 if baron else 10, 22)
++    canvas.paste(shield, (0, 4), shield)
++    # Lance thrust to the right
++    lance_x = [6, 8, 10, 8][p]
++    lance = tile8(bank, 14, 20)
++    canvas.paste(lance, (lance_x, 2), lance)
++    if p >= 2:
++        tip = tile8(bank, 15, 20)
++        canvas.paste(tip, (min(8, lance_x + 4), 2), tip)
++    return canvas
++
++
+ def colorize(sprite: Image.Image, rgb: tuple[int, int, int]) -> Image.Image:
+     dark = tuple(max(0, c // 3) for c in rgb)
+     mid = tuple((c + dark[i]) // 2 for i, c in enumerate(rgb))
+@@ -353,6 +388,15 @@ def build(rgb: tuple[int, int, int]) -> Image.Image:
+             strike = assemble_cavalry_frame(b3, 2, name)
+             recover = assemble_cavalry_frame(b3, 3, name)
+             hurt = strike_pose(idle, -2, 2)
++        elif name in ARMOR_32 and banks.get("bank000") is not None:
++            b0 = banks["bank000"]
++            is_baron = name == "baron"
++            idle = assemble_armor_frame(b0, 0, baron=is_baron)
++            windup = assemble_armor_frame(b0, 1, baron=is_baron)
++            mid = assemble_armor_frame(b0, 2, baron=is_baron)
++            strike = assemble_armor_frame(b0, 2, baron=is_baron)
++            recover = assemble_armor_frame(b0, 3, baron=is_baron)
++            hurt = strike_pose(idle, -2, 2)
+         else:
+             windup = strike_pose(idle, 1, 0)
+             mid = strike_pose(idle, 2, -1)
+@@ -364,6 +408,7 @@ def build(rgb: tuple[int, int, int]) -> Image.Image:
+             and name not in FLYING_32
+             and name not in CASTER_32
+             and name not in CAVALRY_32
++            and name not in ARMOR_32
+         ):
+             bank, w_xy, m_xy, s_xy, r_xy = STRIKE_FRAMES[name]
+             for dest, xy in (
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 6d60995..af17281 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -1832,6 +1832,16 @@ mustInclude(
+   ],
+   "cavalry-32-oam-assemble",
+ );
++mustInclude(
++  "scripts/build-battler-atlases.py",
++  [
++    "ARMOR_32",
++    "assemble_armor_frame",
++    '"knight"',
++    '"baron"',
++  ],
++  "armor-32-oam-assemble",
++);
+ mustInclude(
+   "src/components/BattleView.css",
+   [
+-- 
+2.43.0
+
