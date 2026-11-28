@@ -130,6 +130,13 @@ export default function App() {
             progress,
             battle.chapter.route === "shared" ? "shared" : battle.chapter.route,
           )}
+          victoryGold={
+            battle.nodeId === "celica-arena"
+              ? 120
+              : battle.nodeId.startsWith("marauder:")
+                ? 60
+                : 80
+          }
           equipment={progress.equipment}
           accessories={progress.accessories}
           bags={progress.bags}

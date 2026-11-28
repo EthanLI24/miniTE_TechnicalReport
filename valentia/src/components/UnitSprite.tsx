@@ -18,6 +18,8 @@ interface Props {
   boss?: boolean;
   striking?: boolean;
   hitFlash?: boolean;
+  /** Mirror atlas horizontally (Gaiden map facing). */
+  faceLeft?: boolean;
   hp: number;
   maxHp: number;
 }
@@ -31,6 +33,7 @@ export function UnitSprite({
   boss,
   striking,
   hitFlash,
+  faceLeft,
   hp,
   maxHp,
 }: Props) {
@@ -54,6 +57,7 @@ export function UnitSprite({
         boss ? "unit--boss" : "",
         striking ? "unit--strike" : "",
         hitFlash ? "unit--hit" : "",
+        faceLeft ? "unit--face-left" : "",
       ].join(" ")}
       style={{ ["--unit-class" as string]: hue }}
       title={`${name}${boss ? " · 首领" : ""}`}

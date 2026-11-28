@@ -121,6 +121,7 @@ export function DungeonView({
 
       <div className="dung__stage" role="application" aria-label={dungeon.title}>
         <div className="dung__floor" aria-hidden />
+        <div className="dung__wall" aria-hidden />
         <svg className="dung__edges" aria-hidden>
           {Object.values(dungeon.rooms).flatMap((r) =>
             r.exits.map((ex) => {

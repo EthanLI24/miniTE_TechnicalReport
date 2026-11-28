@@ -234,6 +234,8 @@ export interface BattleUnit {
   /** Equipped accessory (Angel Ring, etc.). */
   accessoryId?: string;
   boss?: boolean;
+  /** NES map facing — true mirrors the CHR sprite (faces left). */
+  faceLeft?: boolean;
 }
 
 export type Phase = "player" | "enemy" | "victory" | "defeat";

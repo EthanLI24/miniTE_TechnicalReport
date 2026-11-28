@@ -94,13 +94,26 @@
   opacity: 0.95;
 }
 
+/* Gaiden dungeon wall molding — bank014 brick CHR as a tiled frame. */
+.dung__wall {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  border: 24px solid transparent;
+  border-image: url("/art/dungeon-wall.png") 8 round;
+  opacity: 0.95;
+  filter: brightness(0.92) contrast(1.08);
+  image-rendering: pixelated;
+}
+
 .dung__edges {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
-  z-index: 1;
+  z-index: 2;
 }
 
 .dung__edge {
@@ -124,7 +137,7 @@
   flex-direction: column;
   align-items: center;
   gap: 0.15rem;
-  z-index: 2;
+  z-index: 3;
   border-radius: 0;
   transition: border-color 0.15s ease, transform 0.15s ease;
 }

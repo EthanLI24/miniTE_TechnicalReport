@@ -114,6 +114,8 @@ interface Props {
   }) => void;
   /** Boss loot into a character bag. */
   onBossDrop?: (characterId: string, weaponId: string) => void;
+  /** Gold credited on victory (shown in NES results panel). */
+  victoryGold?: number;
 }
 
 export function BattleView({
@@ -131,6 +133,7 @@ export function BattleView({
   onEquipChange,
   onInventoryChange,
   onBossDrop,
+  victoryGold = 80,
 }: Props) {
   useEffect(() => {
     startBgm("battle");
@@ -505,7 +508,9 @@ export function BattleView({
 
         next = next.map((u) => {
           if (u.id !== act.unitId || !u.alive) return u;
-          return { ...u, x: act.x, y: act.y, moved: true };
+          const faceLeft =
+            act.x !== u.x ? act.x < u.x : (u.faceLeft ?? true);
+          return { ...u, x: act.x, y: act.y, moved: true, faceLeft };
         });
         setUnits(next.map((u) => ({ ...u })));
         const actor = next.find((u) => u.id === act.unitId);
@@ -763,9 +768,10 @@ export function BattleView({
       }
       if (mode.warpCells?.includes(key(x, y))) {
         const cid = unit.characterId ?? unit.id;
+        const faceLeft = x !== unit.x ? x < unit.x : (unit.faceLeft ?? false);
         const next = units.map((u) =>
           u.id === unit.id
-            ? { ...u, x, y, moved: true, accessoryId: undefined }
+            ? { ...u, x, y, moved: true, accessoryId: undefined, faceLeft }
             : u,
         );
         pushLog(`${unit.name} 使用再移动之环，传送至 (${x + 1},${y + 1})`);
@@ -775,8 +781,9 @@ export function BattleView({
       }
       if (mode.moveCells.includes(key(x, y))) {
         playSfx("move");
+        const faceLeft = x !== unit.x ? x < unit.x : (unit.faceLeft ?? false);
         const next = units.map((u) =>
-          u.id === unit.id ? { ...u, x, y } : u,
+          u.id === unit.id ? { ...u, x, y, faceLeft } : u,
         );
         setUnits(next);
         const moved = next.find((u) => u.id === unit.id)!;
@@ -1300,6 +1307,7 @@ export function BattleView({
                     boss={u.boss}
                     striking={combatFx?.atkId === u.id}
                     hitFlash={combatFx?.defId === u.id}
+                    faceLeft={u.faceLeft}
                     hp={u.hp}
                     maxHp={u.maxHp}
                   />
@@ -1892,6 +1900,15 @@ export function BattleView({
           <div className="battle__modal">
             <p className="battle__brand">外伝</p>
             <h2>{phase === "victory" ? "胜利" : "败北"}</h2>
+            {phase === "victory" && victoryGold > 0 && (
+              <p className="battle__loot">
+                <span className="battle__loot-label">获得金币</span>
+                <span className="battle__loot-gold">
+                  G
+                  <NesDigits value={victoryGold} scale={2} pad={3} />
+                </span>
+              </p>
+            )}
             {phase === "victory" &&
               units.some(
                 (u) =>

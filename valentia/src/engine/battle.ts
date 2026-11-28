@@ -130,6 +130,8 @@ function spawnUnit(
     weaponId: wpn.id,
     accessoryId,
     boss: u.boss,
+    // Gaiden: player sprites face right; enemies face the advancing army (left).
+    faceLeft: u.team === "enemy",
   };
 }
 
