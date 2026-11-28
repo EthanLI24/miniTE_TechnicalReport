@@ -1,0 +1,87 @@
+From a149597a398baa0002c8e1674f9c57a216709c6c Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 20:00:02 +0000
+Subject: [PATCH] Spell-FX quaternary SE tip pip densify
+
+Each spell frame gets an SE tip pip under tertiary core chrome;
+full ROM spell OAM tables remain WEAK.
+---
+ scripts/build-spell-fx.py  | 22 +++++++++++++++++++++-
+ scripts/verify-systems.mjs |  3 +++
+ 2 files changed, 24 insertions(+), 1 deletion(-)
+
+diff --git a/scripts/build-spell-fx.py b/scripts/build-spell-fx.py
+index ec5690e..fa79fa4 100644
+--- a/scripts/build-spell-fx.py
++++ b/scripts/build-spell-fx.py
+@@ -43,6 +43,15 @@ FRAME_PIP = [
+     ("bank008", 7, 5),
+     ("bank008", 0, 5),
+ ]
++# Quaternary tip pip (8×8) — denser spell OAM (full ROM tables still WEAK)
++FRAME_QUAT = [
++    ("bank001", 6, 13),
++    ("bank001", 7, 13),
++    ("bank008", 6, 2),
++    ("bank008", 7, 2),
++    ("bank008", 1, 5),
++    ("bank008", 2, 5),
++]
+ 
+ # RGB triples: dark, mid, hi
+ COLORS: dict[str, tuple[tuple[int, int, int], tuple[int, int, int], tuple[int, int, int]]] = {
+@@ -69,6 +78,10 @@ def meta16(im: Image.Image, mx: int, my: int) -> Image.Image:
+     return out
+ 
+ 
++def tile8(im: Image.Image, tx: int, ty: int) -> Image.Image:
++    return im.crop((tx * 8, ty * 8, tx * 8 + 8, ty * 8 + 8))
++
++
+ def colorize(
+     sprite: Image.Image,
+     dark: tuple[int, int, int],
+@@ -111,10 +124,17 @@ def main() -> None:
+         if pb not in banks:
+             banks[pb] = Image.open(ART / f"{pb}.png").convert("RGBA")
+         pip = meta16(banks[pb], px, py)
++        qb, qx, qy = FRAME_QUAT[i]
++        if qb not in banks:
++            banks[qb] = Image.open(ART / f"{qb}.png").convert("RGBA")
++        # FRAME_QUAT coords are 8×8 tile indices within the bank sheet
++        quat = tile8(banks[qb], qx, qy)
+         composed = base.copy()
+         composed.paste(overlay, (0, 0), overlay)
+         # Dense tertiary spell core pip
+         composed.paste(pip, (0, 0), pip)
++        # Quaternary tip pip at SE
++        composed.paste(quat, (8, 8), quat)
+         frames.append(composed)
+ 
+     atlas = Image.new("RGBA", (FRAMES * CELL, len(PALETTES) * CELL), (0, 0, 0, 0))
+@@ -127,7 +147,7 @@ def main() -> None:
+     print(
+         f"wrote {OUT} {atlas.size[0]}x{atlas.size[1]} "
+         f"palettes={len(PALETTES)} frames={FRAMES} dense-overlay=True "
+-        "tertiary-pip=True bank008=impact"
++        "tertiary-pip=True quaternary-tip-pip=True bank008=impact"
+     )
+ 
+ 
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index b24e0f8..38e1635 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -2235,6 +2235,9 @@ mustInclude(
+     "FRAME_PIP",
+     "tertiary-pip=True",
+     "Dense tertiary spell core pip",
++    "FRAME_QUAT",
++    "Quaternary tip pip at SE",
++    "quaternary-tip-pip=True",
+   ],
+   "spell-fx-tertiary-pip",
+ );
+-- 
+2.43.0
+

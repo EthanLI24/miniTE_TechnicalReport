@@ -1,0 +1,26 @@
+CRITICAL for https://github.com/fy1214/Valentia branch cursor/battle-terrain-tiles-5367.
+
+Apply the EXACT patch from the mirror handoff. Then rebuild spell-fx, verify + push.
+Do NOT invent other work. Do NOT open miniTE PRs. Do NOT change scope.
+
+Steps:
+1. Clone or cd into Valentia. Fetch and checkout:
+   git fetch origin cursor/battle-terrain-tiles-5367
+   git checkout -B cursor/battle-terrain-tiles-5367 origin/cursor/battle-terrain-tiles-5367
+   Confirm HEAD already includes "APU noise mode-1 short LFSR tap" (or tip newer). If noise mode-1 is missing, STOP and report — do not apply on older tip.
+2. Download the patch (raw from mirror):
+   curl -fsSL -o /tmp/valentia-spell-fx-quat.patch \
+     "https://raw.githubusercontent.com/EthanLI24/miniTE_TechnicalReport/cursor/duty-landmarks-crt-5367/.tmp-push/valentia-spell-fx-quat.patch"
+3. Apply:
+   git apply /tmp/valentia-spell-fx-quat.patch
+4. Rebuild binaries from scripts (patch is text-only):
+   python3 scripts/build-spell-fx.py
+5. Run:
+   node scripts/verify-systems.mjs
+   npm run build
+6. Commit:
+   git add scripts/build-spell-fx.py scripts/verify-systems.mjs public/art/spell-fx.png
+   git commit -m "Spell-FX quaternary SE tip pip densify"
+7. Push:
+   git push -u origin cursor/battle-terrain-tiles-5367
+8. Reply with the pushed SHA only. Do not invent other commits.
