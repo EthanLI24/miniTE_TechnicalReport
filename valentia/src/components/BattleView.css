@@ -1260,7 +1260,8 @@
   inset: 0;
   z-index: 95;
   display: grid;
-  place-content: center;
+  place-items: center;
+  grid-template-rows: auto auto;
   gap: 0.55rem;
   pointer-events: none;
   background: #000;
@@ -1275,16 +1276,15 @@
   font-size: clamp(0.55rem, 2.8vw, 0.82rem);
   color: #58d8f8;
   letter-spacing: 0.14em;
-  text-align: center;
   text-shadow: 3px 0 #000080, -3px 0 #000080, 0 3px #000080, 0 -3px #000080;
 }
 
 .phase-banner__sub {
   font-family: "Press Start 2P", monospace;
-  font-size: 0.45rem;
-  letter-spacing: 0.16em;
-  text-align: center;
-  color: #f8d030;
+  font-size: clamp(0.38rem, 1.8vw, 0.48rem);
+  color: #c8c8f8;
+  letter-spacing: 0.1em;
+  text-shadow: 2px 0 #000, -2px 0 #000, 0 2px #000, 0 -2px #000;
 }
 
 .phase-banner--enemy .phase-banner__text {
@@ -1293,18 +1293,30 @@
 }
 
 .phase-banner--reinforce .phase-banner__text {
-  color: #f8a030;
-  text-shadow: 3px 0 #402000, -3px 0 #402000, 0 3px #402000, 0 -3px #402000;
+  color: #f8d030;
+  text-shadow: 3px 0 #503800, -3px 0 #503800, 0 3px #503800, 0 -3px #503800;
+}
+
+.phase-banner--reinforce .phase-banner__sub {
+  color: #f8f8a8;
 }
 
 .phase-banner--victory .phase-banner__text {
-  color: #f8d030;
-  text-shadow: 3px 0 #403000, -3px 0 #403000, 0 3px #403000, 0 -3px #403000;
+  color: #58f878;
+  text-shadow: 3px 0 #084010, -3px 0 #084010, 0 3px #084010, 0 -3px #084010;
+}
+
+.phase-banner--victory .phase-banner__sub {
+  color: #a8f8c8;
 }
 
 .phase-banner--defeat .phase-banner__text {
-  color: #a8a8a8;
-  text-shadow: 3px 0 #202020, -3px 0 #202020, 0 3px #202020, 0 -3px #202020;
+  color: #f85858;
+  text-shadow: 3px 0 #400000, -3px 0 #400000, 0 3px #400000, 0 -3px #400000;
+}
+
+.phase-banner--defeat .phase-banner__sub {
+  color: #f8a8a8;
 }
 
 @keyframes phase-banner-wipe {

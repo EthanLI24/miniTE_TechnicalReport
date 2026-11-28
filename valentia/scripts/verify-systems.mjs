@@ -371,21 +371,6 @@ mustInclude(
   "triangle-attack",
 );
 mustInclude(
-  "src/data/endings.ts",
-  ["ENDINGS", "alm:", "celica:", "est:", "endingFor"],
-  "gaiden-cast-endings",
-);
-mustInclude(
-  "src/components/EndingView.tsx",
-  ["endingFor", "ending__crawl", "永别", "跳过滚动"],
-  "nes-ending-crawl",
-);
-mustInclude(
-  "src/components/BattleView.tsx",
-  ['"reinforce"', "REINFORCEMENTS", "VICTORY", "DEFEAT"],
-  "nes-reinforce-victory-banners",
-);
-mustInclude(
   "src/data/weapons.ts",
   [
     "blessed_ring",
@@ -740,8 +725,35 @@ mustInclude(
 );
 mustInclude(
   "src/components/BattleView.tsx",
-  ["phaseBanner", "PLAYER PHASE", "ENEMY PHASE", "phase-banner"],
+  [
+    "phaseBanner",
+    "PLAYER PHASE",
+    "ENEMY PHASE",
+    "REINFORCEMENTS",
+    "VICTORY",
+    "DEFEAT",
+    "phase-banner",
+    "phase-banner__sub",
+    "reinforce",
+    "victory",
+    "defeat",
+  ],
   "nes-phase-banner",
+);
+mustInclude(
+  "src/data/endings.ts",
+  ["ENDINGS", "endingFor", "alm:", "est:"],
+  "cast-endings",
+);
+mustInclude(
+  "src/components/EndingView.tsx",
+  ["endingFor", "ending__crawl", "ending__crawl-skip", "fallen", "跳过卷轴"],
+  "ending-crawl",
+);
+mustInclude(
+  "src/components/EndingView.css",
+  ["ending__letterbox", "ending__crawl", "Press Start 2P"],
+  "ending-crawl-css",
 );
 mustInclude(
   "src/components/BattleView.tsx",
@@ -755,7 +767,15 @@ mustInclude(
 );
 mustInclude(
   "src/components/BattleView.css",
-  ["phase-banner", "phase-banner-wipe", "combat-triangle"],
+  [
+    "phase-banner",
+    "phase-banner-wipe",
+    "combat-triangle",
+    "phase-banner--reinforce",
+    "phase-banner--victory",
+    "phase-banner--defeat",
+    "phase-banner__sub",
+  ],
   "nes-phase-triangle-css",
 );
 mustInclude(

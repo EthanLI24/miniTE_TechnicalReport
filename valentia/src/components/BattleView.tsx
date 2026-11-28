@@ -198,11 +198,16 @@ export function BattleView({
     /** Whitewing triangle attack — triple spark + △ badge. */
     triangle?: boolean;
   } | null>(null);
-  const [phaseBanner, setPhaseBanner] = useState<
-    "player" | "enemy" | "reinforce" | "victory" | "defeat" | null
-  >(null);
+  type PhaseBannerKind = "player" | "enemy" | "reinforce" | "victory" | "defeat";
+  const [phaseBanner, setPhaseBanner] = useState<PhaseBannerKind | null>(null);
   const [phaseBannerTick, setPhaseBannerTick] = useState(0);
   const prevBannerPhase = useRef<Phase | null>(null);
+  const showPhaseBanner = useCallback((kind: PhaseBannerKind, ms = 1200) => {
+    setPhaseBannerTick((n) => n + 1);
+    setPhaseBanner(kind);
+    const t = window.setTimeout(() => setPhaseBanner(null), ms);
+    return () => window.clearTimeout(t);
+  }, []);
   const [log, setLog] = useState<BattleLogEntry[]>([
     { id: 0, text: `${chapter.title} · ${chapter.subtitle}——${map.objective}` },
   ]);
@@ -408,34 +413,19 @@ export function BattleView({
     return () => window.clearTimeout(t);
   }, [deployed]);
 
-  /** NES phase flip banner on player ↔ enemy handoff; VICTORY/DEFEAT wipe. */
+  /** NES phase flip banner on player ↔ enemy and VICTORY / DEFEAT wipes. */
   useEffect(() => {
     if (!deployed) return;
-    if (
-      phase !== "player" &&
-      phase !== "enemy" &&
-      phase !== "victory" &&
-      phase !== "defeat"
-    ) {
+    if (phase !== "player" && phase !== "enemy" && phase !== "victory" && phase !== "defeat") {
       return;
     }
     const prev = prevBannerPhase.current;
     prevBannerPhase.current = phase;
     if (prev === null || prev === phase) return;
-    if (phase === "player" || phase === "enemy") {
-      setPhaseBannerTick((n) => n + 1);
-      setPhaseBanner(phase);
-      const t = window.setTimeout(() => setPhaseBanner(null), 1200);
-      return () => window.clearTimeout(t);
-    }
-    if (phase === "victory" || phase === "defeat") {
-      setPhaseBannerTick((n) => n + 1);
-      setPhaseBanner(phase);
-      playSfx(phase === "victory" ? "fanfare" : "miss");
-      const t = window.setTimeout(() => setPhaseBanner(null), 1400);
-      return () => window.clearTimeout(t);
-    }
-  }, [phase, deployed]);
+    const kind: PhaseBannerKind =
+      phase === "victory" ? "victory" : phase === "defeat" ? "defeat" : phase;
+    return showPhaseBanner(kind, phase === "victory" || phase === "defeat" ? 1600 : 1200);
+  }, [phase, deployed, showPhaseBanner]);
 
   // Fort/shrine + Angel Ring regen when a phase begins.
   const phaseHealDone = useRef<Phase | null>(null);
@@ -489,11 +479,8 @@ export function BattleView({
           next = [...next, ...spawned];
           setUnits(next.map((u) => ({ ...u })));
           pushLog(`敌方援军出现！（${spawned.map((s) => s.name).join("、")}）`);
-          setPhaseBannerTick((n) => n + 1);
-          setPhaseBanner("reinforce");
-          playSfx("combat");
-          await wait(900);
-          setPhaseBanner(null);
+          showPhaseBanner("reinforce");
+          await wait(400);
           if (cancelled) return;
         }
       }
@@ -1879,14 +1866,14 @@ export function BattleView({
           </span>
           <span className="phase-banner__sub">
             {phaseBanner === "player"
-              ? "我方回合"
+              ? "我方行动"
               : phaseBanner === "enemy"
-                ? "敌方回合"
+                ? "敌方行动"
                 : phaseBanner === "reinforce"
-                  ? "敌方援军出现"
+                  ? "敌方援军"
                   : phaseBanner === "victory"
-                    ? "胜利"
-                    : "败北"}
+                    ? "战斗胜利"
+                    : "战斗败北"}
           </span>
         </div>
       )}
