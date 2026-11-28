@@ -1,0 +1,71 @@
+From 4142d492e6ed27354564e32c11fc15e5dca09fc2 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 21:27:44 +0000
+Subject: [PATCH] APU noise LFSR clock step (nesNoiseLfsrClockStep)
+
+---
+ scripts/verify-systems.mjs |  9 +++++++++
+ src/engine/sfx.ts          | 25 +++++++++++++++++++------
+ 2 files changed, 28 insertions(+), 6 deletions(-)
+
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 6fa77c4..031f1b4 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -1885,6 +1885,15 @@ mustInclude(
+   ],
+   "nes-2a03-envelope-divider-clock",
+ );
++mustInclude(
++  "src/engine/sfx.ts",
++  [
++    "nesNoiseLfsrClockStep",
++    "bit0 ^ tap",
++    "0x7fff",
++  ],
++  "nes-2a03-noise-lfsr-clock",
++);
+ mustInclude(
+   "src/engine/sfx.ts",
+   [
+diff --git a/src/engine/sfx.ts b/src/engine/sfx.ts
+index fa1636e..b866a18 100644
+--- a/src/engine/sfx.ts
++++ b/src/engine/sfx.ts
+@@ -930,14 +930,27 @@ let noiseLfsr = 1;
+ /** Alias kept for verify / callers that expect the long-register name. */
+ export let noiseLfsrLong = noiseLfsr;
+ 
++/**
++ * One 15-bit noise LFSR clock (2A03). Mode "long" taps bit0⊕bit1; "short"
++ * taps bit0⊕bit6 ($400E bit 7). Returns next register + bipolar sample from
++ * the shifted-out bit0. Still WEAK vs authentic NSF — no ROM noise banks.
++ */
++export function nesNoiseLfsrClockStep(
++  lfsr: number,
++  mode: "long" | "short" = "long",
++): { lfsr: number; sample: number } {
++  let reg = Math.max(1, lfsr | 0) & 0x7fff;
++  const bit0 = reg & 1;
++  const tap = mode === "short" ? (reg >> 6) & 1 : (reg >> 1) & 1;
++  reg = ((reg >> 1) | ((bit0 ^ tap) << 14)) & 0x7fff;
++  return { lfsr: reg, sample: bit0 ? 1 : -1 };
++}
++
+ export function lfsrNoise(mode: "long" | "short" = "long"): number {
+-  const bit0 = noiseLfsr & 1;
+-  // $400E bit 7 selects short-mode tap (bit6) vs long-mode tap (bit1)
+-  const tap =
+-    mode === "short" ? (noiseLfsr >> 6) & 1 : (noiseLfsr >> 1) & 1;
+-  noiseLfsr = ((noiseLfsr >> 1) | ((bit0 ^ tap) << 14)) & 0x7fff;
++  const stepped = nesNoiseLfsrClockStep(noiseLfsr, mode);
++  noiseLfsr = stepped.lfsr;
+   noiseLfsrLong = noiseLfsr;
+-  return bit0 ? 1 : -1;
++  return stepped.sample;
+ }
+ 
+ type NoiseOpts = {
+-- 
+2.43.0
+
