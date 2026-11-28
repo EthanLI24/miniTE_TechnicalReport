@@ -7,7 +7,7 @@ Steps:
 1. Clone or cd into Valentia. Fetch and checkout:
    git fetch origin cursor/battle-terrain-tiles-5367
    git checkout -B cursor/battle-terrain-tiles-5367 origin/cursor/battle-terrain-tiles-5367
-   Confirm HEAD includes the Unit-atlas quinary walk toe / wait helm densify commit (or tip after 5275238 that already has that commit). If tip is still only 5275238 without the unit-atlas quinary, WAIT — do not apply until that tip lands, or rebase: pull tip then apply.
+   Confirm HEAD starts at dd48387 (Unit-atlas quinary walk toe / wait helm densify) or newer tip that already includes that commit.
 2. Download the patch (raw from mirror):
    curl -fsSL -o /tmp/valentia-battler-quinary.patch \
      "https://raw.githubusercontent.com/EthanLI24/miniTE_TechnicalReport/cursor/duty-landmarks-crt-5367/.tmp-push/valentia-battler-quinary.patch"
