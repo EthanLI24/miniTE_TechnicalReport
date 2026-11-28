@@ -1,0 +1,80 @@
+From 9c27e41670d163940f5382864a16c3afa5072004 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <agent@cursor.com>
+Date: Sat, 28 Nov 2026 19:06:18 +0000
+Subject: [PATCH] Talk-window chrome for level-up and forecast panels
+
+Style Gaiden level-up modal and pre-combat forecast with NES
+talk-window 9-slice borders.
+---
+ scripts/verify-systems.mjs    | 10 ++++++++++
+ src/components/BattleView.css | 18 ++++++++++++------
+ 2 files changed, 22 insertions(+), 6 deletions(-)
+
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 419184b..2cb1525 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -1983,6 +1983,16 @@ mustInclude(
+   ],
+   "equip-trade-talk-window",
+ );
++mustInclude(
++  "src/components/BattleView.css",
++  [
++    ".battle__modal--level",
++    ".forecast",
++    'url("/art/talk-window.png")',
++    "level-up ceremony chrome",
++  ],
++  "levelup-forecast-talk-window",
++);
+ mustInclude(
+   "src/components/WorldMapView.css",
+   [
+diff --git a/src/components/BattleView.css b/src/components/BattleView.css
+index 303a6dd..abecf3c 100644
+--- a/src/components/BattleView.css
++++ b/src/components/BattleView.css
+@@ -1069,8 +1069,12 @@
+ 
+ .forecast {
+   margin-top: 0.75rem;
+-  padding-top: 0.65rem;
+-  border-top: 1px solid rgba(228, 238, 230, 0.12);
++  padding: 0.45rem 0.5rem 0.55rem;
++  background: #000068;
++  /* bank000 talk-window — Gaiden pre-combat forecast chrome */
++  border: 8px solid transparent;
++  border-image: url("/art/talk-window.png") 8 fill;
++  font-family: "Press Start 2P", "Schibsted Grotesk", monospace;
+   font-size: 0.88rem;
+ }
+ 
+@@ -2193,10 +2197,12 @@
+ }
+ 
+ .battle__modal--level {
+-  border: 4px solid #f8f8f8 !important;
+-  box-shadow: 6px 6px 0 #000;
++  /* bank000 talk-window — Gaiden level-up ceremony chrome */
++  border: 8px solid transparent !important;
++  border-image: url("/art/talk-window.png") 8 fill;
++  box-shadow: none;
+   text-align: left;
+-  background: #000080 !important;
++  background: #000068 !important;
+   color: #f8f8f8;
+ }
+ .battle__modal--level .title__cta {
+@@ -2288,7 +2294,7 @@
+   flex-direction: column;
+   gap: 0.35rem;
+   border: 2px solid #f8f8f8;
+-  background: #000068;
++  background: #000040;
+ }
+ .level-up__gains li {
+   display: flex;
+-- 
+2.43.0
+
