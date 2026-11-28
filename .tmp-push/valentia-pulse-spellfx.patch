@@ -1,0 +1,251 @@
+From a1363e03ab782edcce3ac61f9486b7ef4acd3fe0 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <agent@cursor.com>
+Date: Sat, 28 Nov 2026 19:16:59 +0000
+Subject: [PATCH] Pulse ultrasonic mute + denser spell-fx overlays
+
+Enforce 2A03 pulse silence when timer < 8; composite secondary
+CHR metas into spell-fx frames for denser Gaiden projectiles.
+---
+ public/art/spell-fx.png    | Bin 2806 -> 3702 bytes
+ scripts/build-spell-fx.py  |  25 ++++++++++++++++++++++---
+ scripts/verify-systems.mjs |  13 +++++++++++++
+ src/engine/sfx.ts          |  11 +++++++++--
+ 4 files changed, 44 insertions(+), 5 deletions(-)
+
+diff --git a/public/art/spell-fx.png b/public/art/spell-fx.png
+index 5f385e6f1a3dfb68954346cbab8d4eacb3d8a678..382591c50fe97dc10ce4add598adefbbe3bab8a9 100644
+GIT binary patch
+literal 3702
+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
+Y^;Bt}7vRgB|0Lj=sg+5Mu}9)R0K~>$%m4rY
+
+literal 2806
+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
+D2)1pk
+
+diff --git a/scripts/build-spell-fx.py b/scripts/build-spell-fx.py
+index be7492c..49aeb18 100644
+--- a/scripts/build-spell-fx.py
++++ b/scripts/build-spell-fx.py
+@@ -24,6 +24,17 @@ FRAME_SRC = [
+     ("bank008", 4, 5),
+ ]
+ 
++# Dense CHR overlays (second meta pasted with alpha) — still hand-placed
++# when full ROM spell OAM tables are unavailable.
++FRAME_OVERLAY = [
++    ("bank001", 6, 12),
++    ("bank001", 7, 12),
++    ("bank008", 0, 2),
++    ("bank008", 3, 2),
++    ("bank008", 5, 5),
++    ("bank008", 6, 5),
++]
++
+ # RGB triples: dark, mid, hi
+ COLORS: dict[str, tuple[tuple[int, int, int], tuple[int, int, int], tuple[int, int, int]]] = {
+     "fire": ((120, 32, 8), (248, 104, 24), (248, 208, 48)),
+@@ -78,10 +89,18 @@ def colorize(
+ def main() -> None:
+     banks: dict[str, Image.Image] = {}
+     frames: list[Image.Image] = []
+-    for bank, mx, my in FRAME_SRC:
++    for i, (bank, mx, my) in enumerate(FRAME_SRC):
+         if bank not in banks:
+             banks[bank] = Image.open(ART / f"{bank}.png").convert("RGBA")
+-        frames.append(meta16(banks[bank], mx, my))
++        base = meta16(banks[bank], mx, my)
++        # Dense overlay: second CHR meta composited for Gaiden-er spell body
++        ob, ox, oy = FRAME_OVERLAY[i]
++        if ob not in banks:
++            banks[ob] = Image.open(ART / f"{ob}.png").convert("RGBA")
++        overlay = meta16(banks[ob], ox, oy)
++        composed = base.copy()
++        composed.paste(overlay, (0, 0), overlay)
++        frames.append(composed)
+ 
+     atlas = Image.new("RGBA", (FRAMES * CELL, len(PALETTES) * CELL), (0, 0, 0, 0))
+     for row, name in enumerate(PALETTES):
+@@ -92,7 +111,7 @@ def main() -> None:
+     atlas.save(OUT)
+     print(
+         f"wrote {OUT} {atlas.size[0]}x{atlas.size[1]} "
+-        f"palettes={len(PALETTES)} frames={FRAMES} bank008=impact"
++        f"palettes={len(PALETTES)} frames={FRAMES} dense-overlay=True bank008=impact"
+     )
+ 
+ 
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index fb005e4..54008b5 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -2116,6 +2116,19 @@ mustInclude(
+   ],
+   "deploy-talk-window",
+ );
++mustInclude(
++  "src/engine/sfx.ts",
++  [
++    "nesPulseUltrasonicMute",
++    "nesPulseUltrasonicMute(nesPulseTimerFromHz(freq))",
++  ],
++  "pulse-ultrasonic-mute",
++);
++mustInclude(
++  "scripts/build-spell-fx.py",
++  ["FRAME_OVERLAY", "dense-overlay=True"],
++  "spell-fx-dense-overlay",
++);
+ mustInclude(
+   "src/components/BattleView.tsx",
+   ["combat-scene__hit-spark", 'kind="spark"'],
+diff --git a/src/engine/sfx.ts b/src/engine/sfx.ts
+index 07be66e..9056281 100644
+--- a/src/engine/sfx.ts
++++ b/src/engine/sfx.ts
+@@ -174,9 +174,14 @@ export type NesSweep = {
+   pulse1?: boolean;
+ };
+ 
+-/** NES timer period from Hz: f = CPU / (16 × (t+1)). */
++/** NES timer period from Hz: f = CPU / (16 × (t+1)). Raw — may be &lt; 8. */
+ export function nesPulseTimerFromHz(freq: number): number {
+-  return Math.max(8, Math.round(NES_CPU_NTSC_HZ / (16 * Math.max(1, freq)) - 1));
++  return Math.round(NES_CPU_NTSC_HZ / (16 * Math.max(1, freq)) - 1);
++}
++
++/** Hardware ultrasonic mute when pulse timer &lt; 8 (or overflow &gt; $7FF). */
++export function nesPulseUltrasonicMute(timer: number): boolean {
++  return timer < 8 || timer > 0x7ff;
+ }
+ 
+ /** Hz from NES pulse timer period. */
+@@ -270,6 +275,8 @@ function pulse(
+ ) {
+   const ac = audio();
+   if (!ac || freq <= 0) return;
++  // 2A03 pulse channel is silent when the timer period is &lt; 8
++  if (nesPulseUltrasonicMute(nesPulseTimerFromHz(freq))) return;
+   const t0 = ac.currentTime;
+   const osc = ac.createOscillator();
+   const g = ac.createGain();
+-- 
+2.43.0
+
