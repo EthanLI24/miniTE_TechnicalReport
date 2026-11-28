@@ -13,6 +13,7 @@ import {
   checkPhaseEnd,
   computeAttackCells,
   computeMoveRange,
+  equippedWeapon,
   forecastDamage,
   key,
   planEnemyTurn,
@@ -41,14 +42,24 @@ const TILE_LABEL: Record<string, string> = {
 interface Props {
   chapter: ChapterDef;
   roster: Record<string, RosterUnitState>;
+  equipment?: Record<string, string>;
   onTitle: () => void;
   onVictory: (updatedRoster: Record<string, RosterUnitState>) => void;
   onRetreat: () => void;
 }
 
-export function BattleView({ chapter, roster, onTitle, onVictory, onRetreat }: Props) {
+export function BattleView({
+  chapter,
+  roster,
+  equipment,
+  onTitle,
+  onVictory,
+  onRetreat,
+}: Props) {
   const map = chapter.map;
-  const [units, setUnits] = useState<BattleUnit[]>(() => spawnChapterUnits(chapter, roster));
+  const [units, setUnits] = useState<BattleUnit[]>(() =>
+    spawnChapterUnits(chapter, roster, equipment),
+  );
   const [rosterDelta, setRosterDelta] = useState<Record<string, RosterUnitState>>({});
   const [visitedVillages, setVisitedVillages] = useState<Set<string>>(() => new Set());
   const [levelFlash, setLevelFlash] = useState<{
@@ -526,7 +537,7 @@ export function BattleView({ chapter, roster, onTitle, onVictory, onRetreat }: P
               type="button"
               className="battle__btn"
               onClick={() => {
-                setUnits(spawnChapterUnits(chapter, roster));
+                setUnits(spawnChapterUnits(chapter, roster, equipment));
                 setRosterDelta({});
                 setVisitedVillages(new Set());
                 setPhase("player");
@@ -567,6 +578,7 @@ function UnitCard({ unit }: { unit: BattleUnit }) {
       </p>
       <p className="unit-card__hp">
         HP {unit.hp}/{unit.maxHp}
+        <span className="unit-card__wpn"> · {equippedWeapon(unit).name}</span>
       </p>
       <dl>
         <div>

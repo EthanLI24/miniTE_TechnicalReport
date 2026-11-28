@@ -1,7 +1,9 @@
+import { useState } from "react";
 import { CAMPAIGN_NODES } from "../data/campaign";
 import { CHARACTERS } from "../data/characters";
 import { CLASSES } from "../data/classes";
 import { recruitsForHub } from "../data/recruits";
+import { SHOP_STOCK, WEAPONS, weaponForClass } from "../data/weapons";
 import type { CampaignProgress } from "../data/types";
 import { canPromote, promote } from "../engine/growth";
 import { availableNodes, recruitCharacter, visitHub } from "../engine/progress";
@@ -126,7 +128,8 @@ export function WorldMapView({
         <h2>{CAMPAIGN_NODES[progress.locationId]?.title ?? "——"}</h2>
         <p>{CAMPAIGN_NODES[progress.locationId]?.blurb}</p>
         <p className="wmap__meta">
-          已通关节点 {progress.cleared.length} · 队伍 {progress.roster.length} 人
+          已通关节点 {progress.cleared.length} · 队伍 {progress.roster.length} 人 · 金币{" "}
+          {progress.gold ?? 0}
         </p>
         <p className="wmap__hint">点击高亮地点进入战斗或整备。先打通两条线再汇合终战。</p>
 
@@ -160,6 +163,8 @@ export function WorldMapView({
                 progress.roster.includes(id),
               ) && <p className="wmap__hint">此地暂无新同伴。</p>}
             </div>
+
+            <ShopPanel progress={progress} onProgress={onProgress} />
 
             <div className="wmap__promote">
               <h3>神殿转职（Lv.3+）</h3>
@@ -198,5 +203,65 @@ export function WorldMapView({
         )}
       </aside>
     </section>
+  );
+}
+
+function ShopPanel({
+  progress,
+  onProgress,
+}: {
+  progress: CampaignProgress;
+  onProgress: (p: CampaignProgress) => void;
+}) {
+  const [buyer, setBuyer] = useState(progress.roster[0] ?? "alm");
+  const equipped =
+    progress.equipment?.[buyer] ??
+    weaponForClass(progress.units[buyer]?.classId ?? "fighter").id;
+
+  return (
+    <div className="wmap__promote">
+      <h3>武器店</h3>
+      <label className="wmap__shop-buyer">
+        装备对象
+        <select value={buyer} onChange={(e) => setBuyer(e.target.value)}>
+          {progress.roster.map((id) => (
+            <option key={id} value={id}>
+              {CHARACTERS[id]?.name ?? id}
+            </option>
+          ))}
+        </select>
+      </label>
+      <p className="wmap__hint">
+        当前：{WEAPONS[equipped]?.name ?? equipped}
+      </p>
+      <ul>
+        {SHOP_STOCK.map((wid) => {
+          const w = WEAPONS[wid];
+          if (!w || w.cost <= 0) return null;
+          return (
+            <li key={wid}>
+              <span>
+                {w.name} · Mt{w.mt} Hit{w.hit} · {w.cost}G
+              </span>
+              <button
+                type="button"
+                className="battle__btn"
+                disabled={(progress.gold ?? 0) < w.cost}
+                onClick={() => {
+                  if ((progress.gold ?? 0) < w.cost) return;
+                  onProgress({
+                    ...progress,
+                    gold: (progress.gold ?? 0) - w.cost,
+                    equipment: { ...(progress.equipment ?? {}), [buyer]: w.id },
+                  });
+                }}
+              >
+                购入
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }

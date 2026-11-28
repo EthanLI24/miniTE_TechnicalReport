@@ -1,5 +1,6 @@
 import { CHARACTERS } from "../data/characters";
 import { CLASSES, TILE_AVOID, TILE_DEF_BONUS, TILE_MOVE_COST } from "../data/classes";
+import { weaponForClass, WEAPONS } from "../data/weapons";
 import type {
   BattleLogEntry,
   BattleUnit,
@@ -30,11 +31,16 @@ export function spawnUnits(chapter: ChapterDef): BattleUnit[] {
   return chapter.units.map((u) => spawnUnit(u));
 }
 
-function spawnUnit(u: UnitDef): BattleUnit {
+export type EquipmentMap = Record<string, string>;
+
+function spawnUnit(u: UnitDef, equipment?: Record<string, string>): BattleUnit {
   const cls = CLASSES[u.classId];
   if (!cls) throw new Error(`Unknown class ${u.classId}`);
   const o = u.overrides ?? {};
   const maxHp = o.maxHp ?? cls.maxHp;
+  const cid = u.characterId ?? (u.team === "player" ? u.id : undefined);
+  const weaponId = (cid && equipment?.[cid]) || weaponForClass(u.classId).id;
+  const wpn = WEAPONS[weaponId] ?? weaponForClass(u.classId);
   return {
     id: u.id,
     name: u.name,
@@ -51,22 +57,28 @@ function spawnUnit(u: UnitDef): BattleUnit {
     def: o.def ?? cls.def,
     res: o.res ?? cls.res,
     move: cls.move,
-    attackRange: cls.attackRange,
+    attackRange: wpn.range,
     moved: false,
     alive: true,
     characterId: u.characterId,
     level: 1,
+    weaponId: wpn.id,
   };
 }
 
 export function spawnChapterUnits(
   chapter: ChapterDef,
   rosterStates?: Record<string, RosterUnitState>,
+  equipment?: EquipmentMap,
 ): BattleUnit[] {
   return chapter.units.map((u) => {
-    const base = spawnUnit(u);
+    const base = spawnUnit(u, equipment);
     const cid = u.characterId ?? (u.team === "player" ? u.id : undefined);
-    if (cid && rosterStates?.[cid]) return applyRosterToBattleUnit(base, rosterStates[cid]);
+    if (cid && rosterStates?.[cid]) {
+      const grown = applyRosterToBattleUnit(base, rosterStates[cid]);
+      const wpn = equippedWeapon(grown);
+      return { ...grown, attackRange: wpn.range, weaponId: wpn.id };
+    }
     return base;
   });
 }
@@ -158,9 +170,15 @@ export function computeAttackCells(
   return cells;
 }
 
+export function equippedWeapon(unit: BattleUnit): ReturnType<typeof weaponForClass> {
+  if (unit.weaponId && WEAPONS[unit.weaponId]) return WEAPONS[unit.weaponId]!;
+  return weaponForClass(unit.classId);
+}
+
 export function hitRate(attacker: BattleUnit, defender: BattleUnit, tile: TileKind): number {
+  const wpn = equippedWeapon(attacker);
   const avoid = defender.spd * 2 + defender.lck + TILE_AVOID[tile];
-  const hit = attacker.skl * 2 + attacker.lck + 70;
+  const hit = attacker.skl * 2 + attacker.lck + wpn.hit;
   return Math.max(5, Math.min(100, hit - avoid));
 }
 
@@ -168,19 +186,18 @@ export function forecastDamage(
   attacker: BattleUnit,
   defender: BattleUnit,
   map: MapDef,
-): { dmg: number; hit: number; crit: number; double: boolean } {
+): { dmg: number; hit: number; crit: number; double: boolean; weaponName?: string } {
   const tile = tileAt(map, defender.x, defender.y) ?? "plains";
   const defBonus = TILE_DEF_BONUS[tile];
-  const cls = CLASSES[attacker.classId];
-  const mitigation = cls?.magical
-    ? defender.res
-    : defender.def + defBonus;
-  const raw = Math.max(0, attacker.atk - mitigation);
+  const wpn = equippedWeapon(attacker);
+  const magical = wpn.magical || !!CLASSES[attacker.classId]?.magical;
+  const mitigation = magical ? defender.res : defender.def + defBonus;
+  const raw = Math.max(0, attacker.atk + wpn.mt - mitigation);
   const dmg = Math.max(1, raw);
   const hit = hitRate(attacker, defender, tile);
-  const crit = Math.max(0, attacker.skl - defender.lck);
+  const crit = Math.max(0, attacker.skl - defender.lck + wpn.crit);
   const double = attacker.spd >= defender.spd + 4;
-  return { dmg, hit, crit, double };
+  return { dmg, hit, crit, double, weaponName: wpn.name };
 }
 
 export function resolveAttack(

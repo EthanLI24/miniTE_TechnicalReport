@@ -368,6 +368,11 @@
   font-size: 0.9rem;
 }
 
+.unit-card__wpn {
+  color: rgba(228, 238, 230, 0.65);
+  font-size: 0.85em;
+}
+
 .unit-card dl {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

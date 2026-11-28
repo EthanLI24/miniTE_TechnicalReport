@@ -16,6 +16,8 @@ export function newGame(focusRoute: "alm" | "celica" = "alm"): CampaignProgress 
     focusRoute,
     roster: all,
     units,
+    gold: 500,
+    equipment: {},
   };
 }
 
@@ -30,6 +32,8 @@ export function loadProgress(): CampaignProgress | null {
         data.roster.map((id) => [id, rosterFromCharacter(id)]),
       );
     }
+    if (data.gold == null) data.gold = 500;
+    if (!data.equipment) data.equipment = {};
     return data;
   } catch {
     return null;

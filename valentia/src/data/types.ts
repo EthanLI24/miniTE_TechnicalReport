@@ -118,6 +118,10 @@ export interface CampaignProgress {
   roster: string[];
   /** Persistent grown stats / class for roster members */
   units: Record<string, RosterUnitState>;
+  /** Party gold for shops */
+  gold: number;
+  /** Equipped weapon id per character */
+  equipment: Record<string, string>;
 }
 
 export interface BattleUnit {
@@ -141,6 +145,7 @@ export interface BattleUnit {
   alive: boolean;
   characterId?: string;
   level?: number;
+  weaponId?: string;
 }
 
 export type Phase = "player" | "enemy" | "victory" | "defeat";

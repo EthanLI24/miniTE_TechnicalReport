@@ -75,13 +75,17 @@ export default function App() {
           chapter={battle.chapter}
           onTitle={() => setScreen("title")}
           roster={progress.units}
+          equipment={progress.equipment}
           onVictory={(updatedRoster) => {
             const joins = chapterPlayerCharacterIds(battle.chapter);
             const withRoster = mergeChapterRecruits(
               { ...progress, units: { ...progress.units, ...updatedRoster } },
               joins,
             );
-            const next = markCleared(withRoster, battle.nodeId);
+            const next = markCleared(
+              { ...withRoster, gold: (withRoster.gold ?? 0) + 80 },
+              battle.nodeId,
+            );
             persist(next);
             setBattle(null);
             if (next.locationId === "ending" || next.cleared.includes("final-battle")) {

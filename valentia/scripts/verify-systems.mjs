@@ -50,8 +50,13 @@ mustInclude(
 );
 mustInclude(
   "src/components/WorldMapView.tsx",
-  ["recruitsForHub", "canPromote", "转职", "入队"],
+  ["recruitsForHub", "canPromote", "转职", "入队", "武器店", "SHOP_STOCK"],
   "WorldMap",
+);
+mustInclude(
+  "src/data/weapons.ts",
+  ["WEAPONS", "CLASS_DEFAULT_WEAPON", "weaponForClass", "SHOP_STOCK"],
+  "weapons",
 );
 
 const chapters = readFileSync(join(root, "src/data/chapters/index.ts"), "utf8");
