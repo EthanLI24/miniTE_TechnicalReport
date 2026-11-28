@@ -1,0 +1,83 @@
+From 4a4868164e0647b4cd35cb61929180271c8fdb14 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 19:29:27 +0000
+Subject: [PATCH] Triangle length+linear joint gate (2A03)
+
+Hardware triangle is silenced by whichever of the linear counter
+or length counter expires first; wire triangleGateSeconds into bass.
+---
+ scripts/verify-systems.mjs |  9 +++++++++
+ src/engine/sfx.ts          | 24 +++++++++++++++++++++---
+ 2 files changed, 30 insertions(+), 3 deletions(-)
+
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 1ba9806..22e0f02 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -1817,6 +1817,15 @@ mustInclude(
+   ],
+   "nes-2a03-triangle-linear-counter",
+ );
++mustInclude(
++  "src/engine/sfx.ts",
++  [
++    "triangleGateSeconds",
++    "lengthIndex",
++    "Linear + length counters jointly gate",
++  ],
++  "nes-2a03-triangle-length-gate",
++);
+ mustInclude(
+   "src/engine/sfx.ts",
+   [
+diff --git a/src/engine/sfx.ts b/src/engine/sfx.ts
+index 9c32f8f..3ad3c64 100644
+--- a/src/engine/sfx.ts
++++ b/src/engine/sfx.ts
+@@ -109,12 +109,31 @@ export function triangleLinearSeconds(
+   return value / NES_FRAME_SEQUENCER_HZ;
+ }
+ 
++/**
++ * Hardware triangle is gated by BOTH the linear counter and the length counter
++ * (whichever expires first silences the channel). Length uses the shared
++ * NES_LENGTH_COUNTER table clocked on frame-sequencer half-frames.
++ */
++export function triangleGateSeconds(
++  dur: number,
++  linearReload: number,
++  lengthIndex?: number,
++  linearHalt = false,
++): number {
++  const lin = triangleLinearSeconds(linearReload, linearHalt);
++  const len =
++    lengthIndex != null ? nesLengthSeconds(lengthIndex) : Number.POSITIVE_INFINITY;
++  const gate = Math.min(dur, lin, len);
++  return Math.max(0.02, Number.isFinite(gate) ? gate : Math.max(0.02, dur));
++}
++
+ function triangleVibrato(
+   freq: number,
+   dur: number,
+   gain = 0.04,
+   vibratoCents = 28,
+   linearReload = 96,
++  lengthIndex = 16,
+ ) {
+   const ac = audio();
+   if (!ac || freq <= 0) return;
+@@ -122,9 +141,8 @@ function triangleVibrato(
+   const osc = ac.createOscillator();
+   const g = ac.createGain();
+   osc.type = "triangle";
+-  // Linear counter gates sounding time (NTSC quarter-frame clock).
+-  const lin = triangleLinearSeconds(linearReload, false);
+-  const gate = Math.max(0.02, Math.min(dur, lin));
++  // Linear + length counters jointly gate sounding time (2A03 triangle).
++  const gate = triangleGateSeconds(dur, linearReload, lengthIndex);
+   const depth = freq * (Math.pow(2, vibratoCents / 1200) - 1);
+   const vibHz = 5.5;
+   const step = 0.02;
+-- 
+2.43.0
+
