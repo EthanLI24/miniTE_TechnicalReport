@@ -1,0 +1,102 @@
+From 12e63e294a9705be974d13b01531873fa582cdde Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 19:37:31 +0000
+Subject: [PATCH] Noise $400C length-halt / envelope loop
+
+Mirror pulse halt semantics on noise; dungeon rumble uses halted
+length for a sustained bed. Still WEAK vs NSF dumps.
+---
+ scripts/verify-systems.mjs |  9 +++++++++
+ src/engine/sfx.ts          | 32 ++++++++++++++++++++++++++++----
+ 2 files changed, 37 insertions(+), 4 deletions(-)
+
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 5be6b7a..2c98413 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -2277,6 +2277,15 @@ mustInclude(
+   ],
+   "noise-envelope-length",
+ );
++mustInclude(
++  "src/engine/sfx.ts",
++  [
++    "$400C bit 5",
++    "Noise envelope loop under $400C",
++    "sustained dungeon rumble bed",
++  ],
++  "nes-2a03-noise-length-halt",
++);
+ mustInclude(
+   "scripts/build-world-landmarks.py",
+   ["dense-overlay=True", "neighbor row below"],
+diff --git a/src/engine/sfx.ts b/src/engine/sfx.ts
+index 864d9ad..d46e91d 100644
+--- a/src/engine/sfx.ts
++++ b/src/engine/sfx.ts
+@@ -427,6 +427,11 @@ type NoiseOpts = {
+   envelope?: "decay" | "sustain";
+   /** Length-counter table index — hard-cuts noise when it expires. */
+   lengthIndex?: number;
++  /**
++   * $400C bit 5 — length counter halt / envelope loop (same semantics as pulse).
++   * When set, length does not cut and the envelope reloads instead of dying.
++   */
++  lengthHalt?: boolean;
+ };
+ 
+ function noiseBurst(
+@@ -446,8 +451,11 @@ function noiseBurst(
+       ? (timerPeriod as NoiseOpts)
+       : { timerPeriod: timerPeriod as number | { nesPeriod: number } };
+   const t0 = ac.currentTime;
++  // $400C bit 5 lengthHalt freezes the noise length counter
+   const lenCut =
+-    opts.lengthIndex != null ? nesLengthSeconds(opts.lengthIndex) : dur;
++    opts.lengthHalt || opts.lengthIndex == null
++      ? dur
++      : nesLengthSeconds(opts.lengthIndex);
+   const gate = Math.max(0.02, Math.min(dur, lenCut));
+   const len = Math.max(1, Math.floor(ac.sampleRate * gate));
+   const buf = ac.createBuffer(1, len, ac.sampleRate);
+@@ -491,10 +499,20 @@ function noiseBurst(
+       const clocks = frameSequencerClocks();
+       t += qf;
+       if (clocks.envelope) {
+-        level = Math.max(0.0001, level - gain / 8);
++        if (opts.lengthHalt) {
++          // Noise envelope loop under $400C bit 5 halt
++          level = gain;
++        } else {
++          level = Math.max(0.0001, level - gain / 8);
++        }
+         g.gain.setValueAtTime(level, t);
+       }
+-      if (clocks.length && opts.lengthIndex != null && t - t0 >= gate) {
++      if (
++        clocks.length &&
++        !opts.lengthHalt &&
++        opts.lengthIndex != null &&
++        t - t0 >= gate
++      ) {
+         break;
+       }
+     }
+@@ -859,7 +877,13 @@ function tickBgm() {
+     dmcKick(0.07, 0.014, { rateIndex: 11, loop: false, irq: true });
+   }
+   if (bgmKind === "dungeon" && bgmStep % 8 === 0) {
+-    noiseBurst(0.12, 0.01, 280, "long", { nesPeriod: 8 });
++    // $400C bit 5 halt — sustained dungeon rumble bed
++    noiseBurst(0.12, 0.01, 280, "long", {
++      timerPeriod: { nesPeriod: 8 },
++      envelope: "decay",
++      lengthIndex: 16,
++      lengthHalt: true,
++    });
+     // Dungeon rumble uses loop bit for a short sustained DMC bed
+     dmcKick(0.1, 0.016, { rateIndex: 9, loop: true, irq: false });
+   }
+-- 
+2.43.0
+
