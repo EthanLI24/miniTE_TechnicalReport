@@ -1,0 +1,62 @@
+From 160192d7515d50e8af17562e477698e26a3eb2d2 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 21:43:32 +0000
+Subject: [PATCH] APU DMC timer clock step (nesDmcTimerClockStep)
+
+---
+ scripts/verify-systems.mjs |  9 +++++++++
+ src/engine/sfx.ts          | 18 ++++++++++++++++++
+ 2 files changed, 27 insertions(+)
+
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 802d3a9..5db6318 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -1971,6 +1971,15 @@ mustInclude(
+   ],
+   "nes-2a03-noise-timer-clock",
+ );
++mustInclude(
++  "src/engine/sfx.ts",
++  [
++    "nesDmcTimerClockStep",
++    "clockOutput",
++    "periodCycles",
++  ],
++  "nes-2a03-dmc-timer-clock",
++);
+ mustInclude(
+   "src/engine/sfx.ts",
+   [
+diff --git a/src/engine/sfx.ts b/src/engine/sfx.ts
+index aff2526..7e4f69d 100644
+--- a/src/engine/sfx.ts
++++ b/src/engine/sfx.ts
+@@ -1357,6 +1357,24 @@ export function nesDmcDeltaClockStep(
+   return level;
+ }
+ 
++/**
++ * One DMC rate timer clock (2A03 CPU cycle). Decrements the sample-bit period
++ * timer derived from $4010 rate; when it underflows, reloads and returns
++ * `clockOutput: true` so the next delta bit is consumed. Still WEAK vs NSF —
++ * no DMA fetch or IRQ line.
++ */
++export function nesDmcTimerClockStep(
++  timer: number,
++  periodCycles: number,
++): { timer: number; clockOutput: boolean } {
++  const p = Math.max(1, periodCycles | 0);
++  let t = Math.max(0, timer | 0);
++  if (t > 0) {
++    return { timer: t - 1, clockOutput: false };
++  }
++  return { timer: p - 1, clockOutput: true };
++}
++
+ function dmcKick(
+   dur = 0.09,
+   gain = 0.028,
+-- 
+2.43.0
+
