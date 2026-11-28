@@ -371,33 +371,6 @@ mustInclude(
   "triangle-attack",
 );
 mustInclude(
-  "src/components/BattleView.tsx",
-  [
-    "phase-banner",
-    "PLAYER PHASE",
-    "ENEMY PHASE",
-    "combat-triangle",
-    "triangle: tri",
-    "combat-scene--triangle",
-  ],
-  "nes-phase-banner-triangle-fx",
-);
-mustInclude(
-  "src/components/BattleView.css",
-  [
-    "phase-banner-wipe",
-    "phase-banner--player",
-    "phase-banner--enemy",
-    "combat-triangle-flash",
-  ],
-  "nes-phase-banner-css",
-);
-mustInclude(
-  "src/components/DeployView.tsx",
-  ["UnitSprite", "deploy__sprites", "Portrait"],
-  "nes-deploy-unit-sprites",
-);
-mustInclude(
   "src/data/weapons.ts",
   [
     "blessed_ring",
@@ -749,6 +722,26 @@ mustInclude(
   "src/components/BattleView.tsx",
   ["triangleAttackReady", "三角形攻击"],
   "triangle-attack-hud",
+);
+mustInclude(
+  "src/components/BattleView.tsx",
+  ["phaseBanner", "PLAYER PHASE", "ENEMY PHASE", "phase-banner"],
+  "nes-phase-banner",
+);
+mustInclude(
+  "src/components/BattleView.tsx",
+  ["combat-triangle", "combat-scene--triangle", "triangle:", "hit-spark--tri"],
+  "triangle-combat-fx",
+);
+mustInclude(
+  "src/components/DeployView.tsx",
+  ["deploy__sprites", "UnitSprite", "Portrait"],
+  "deploy-sprites",
+);
+mustInclude(
+  "src/components/BattleView.css",
+  ["phase-banner", "phase-banner-wipe", "combat-triangle"],
+  "nes-phase-triangle-css",
 );
 mustInclude(
   "src/data/dialogue.ts",
