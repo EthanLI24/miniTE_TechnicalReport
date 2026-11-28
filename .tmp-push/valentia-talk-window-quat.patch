@@ -1,0 +1,86 @@
+From 9f6eed7fdfaf730688dfdc8b55d5e097aab46e60 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 19:57:38 +0000
+Subject: [PATCH] Talk-window quaternary inner corner pip densify
+
+9-slice corners get an inner HUD pip under tertiary chrome;
+full ROM dialog OAM tables remain WEAK.
+---
+ scripts/build-talk-window.py | 19 ++++++++++++++-----
+ scripts/verify-systems.mjs   |  3 +++
+ 2 files changed, 17 insertions(+), 5 deletions(-)
+
+diff --git a/scripts/build-talk-window.py b/scripts/build-talk-window.py
+index 33d7d03..9423911 100644
+--- a/scripts/build-talk-window.py
++++ b/scripts/build-talk-window.py
+@@ -17,6 +17,8 @@ WHITE_SRC = (2, 12)
+ # Dense corner CHR pips — hand-placed; full ROM dialog OAM still WEAK
+ CORNER_PIP = (3, 12)
+ EDGE_PIP = (4, 12)
++# Quaternary inner corner pip — denser dialog chrome (full ROM OAM still WEAK)
++INNER_PIP = (5, 12)
+ BORDER = (248, 248, 248, 255)
+ INNER = (0, 0, 104, 255)  # matches .talk-box #000068
+ 
+@@ -74,6 +76,7 @@ def main() -> None:
+ 
+     corner = tile8(bank, *CORNER_PIP)
+     edge = tile8(bank, *EDGE_PIP)
++    inner = tile8(bank, *INNER_PIP)
+ 
+     def with_pip(base: Image.Image, pip: Image.Image, at=(0, 0)) -> Image.Image:
+         out = base.copy()
+@@ -81,16 +84,22 @@ def main() -> None:
+         out.paste(pip, at, pip)
+         return out
+ 
++    def with_corner(base: Image.Image) -> Image.Image:
++        out = with_pip(base, corner)
++        # Quaternary inner corner pip
++        out.paste(inner, (4, 4), inner)
++        return out
++
+     tiles = {
+-        "nw": with_pip(paint_border(fill, "NW"), corner),
++        "nw": with_corner(paint_border(fill, "NW")),
+         "n": with_pip(paint_border(fill, "N"), edge, (0, 0)),
+-        "ne": with_pip(paint_border(fill, "NE"), corner),
++        "ne": with_corner(paint_border(fill, "NE")),
+         "w": with_pip(paint_border(fill, "W"), edge),
+         "c": Image.new("RGBA", (TILE, TILE), (0, 0, 0, 0)),
+         "e": with_pip(paint_border(fill, "E"), edge),
+-        "sw": with_pip(paint_border(fill, "SW"), corner),
++        "sw": with_corner(paint_border(fill, "SW")),
+         "s": with_pip(paint_border(fill, "S"), edge),
+-        "se": with_pip(paint_border(fill, "SE"), corner),
++        "se": with_corner(paint_border(fill, "SE")),
+     }
+     order = ["nw", "n", "ne", "w", "c", "e", "sw", "s", "se"]
+     atlas = Image.new("RGBA", (TILE * 3, TILE * 3), (0, 0, 0, 0))
+@@ -100,7 +109,7 @@ def main() -> None:
+     atlas.save(OUT)
+     print(
+         f"wrote {OUT} {atlas.size[0]}x{atlas.size[1]} "
+-        "(9-slice talk window) tertiary-pip=True"
++        "(9-slice talk window) tertiary-pip=True quaternary-inner-pip=True"
+     )
+ 
+ 
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index cc7fba5..b24e0f8 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -2822,6 +2822,9 @@ mustInclude(
+     "tertiary-pip=True",
+     "Dense tertiary talk-window pip",
+     "full ROM dialog OAM still WEAK",
++    "INNER_PIP",
++    "Quaternary inner corner pip",
++    "quaternary-inner-pip=True",
+   ],
+   "talk-window-tertiary-pip",
+ );
+-- 
+2.43.0
+
