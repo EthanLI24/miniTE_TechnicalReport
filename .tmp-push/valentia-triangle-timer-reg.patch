@@ -1,0 +1,81 @@
+From e0a8c862e9dc0b6328dab3f4273fd3ec39fe4e8c Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 20:58:06 +0000
+Subject: [PATCH] APU triangle $400A/$400B timer + length reload decode
+
+---
+ scripts/verify-systems.mjs | 12 ++++++++++++
+ src/engine/sfx.ts          | 34 ++++++++++++++++++++++++++++++++++
+ 2 files changed, 46 insertions(+)
+
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index bca1d97..1e97d37 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -1873,6 +1873,18 @@ mustInclude(
+   ],
+   "nes-2a03-length-counter",
+ );
++mustInclude(
++  "src/engine/sfx.ts",
++  [
++    "nesTriangleWrite400A",
++    "nesTriangleTimerFromRegs",
++    "nesTriangleWrite400B",
++    "$400A write",
++    "linearReloadFlag: true",
++  ],
++  "nes-2a03-triangle-timer-register",
++);
++
+ mustInclude(
+   "src/engine/sfx.ts",
+   [
+diff --git a/src/engine/sfx.ts b/src/engine/sfx.ts
+index 90abda1..2eb0456 100644
+--- a/src/engine/sfx.ts
++++ b/src/engine/sfx.ts
+@@ -306,6 +306,40 @@ export function nesTriangleUltrasonicMute(timer: number): boolean {
+   return timer < 2 || timer > 0x7ff;
+ }
+ 
++/**
++ * Map $400A write (triangle timer low byte) to the low 8 bits of the 11-bit
++ * triangle timer. Pair with $400B bits 0–2 via nesTriangleTimerFromRegs.
++ * Still WEAK vs authentic NSF — no ROM pitch tables.
++ */
++export function nesTriangleWrite400A(reg: number): number {
++  return reg & 0xff;
++}
++
++/**
++ * Assemble the 11-bit triangle timer from $400A low + $400B bits 0–2 high.
++ * Hardware: t = (high3 << 8) | low. Still WEAK vs NSF phrase tables.
++ */
++export function nesTriangleTimerFromRegs(low: number, high3: number): number {
++  return ((high3 & 0x07) << 8) | (low & 0xff);
++}
++
++/**
++ * Decode a $400B write: timer high (bits 0–2), length index (bits 3–7), and
++ * the linear-counter reload flag (always set on $400B write). Still WEAK vs NSF.
++ */
++export function nesTriangleWrite400B(reg: number): {
++  timerHigh: number;
++  lengthIndex: number;
++  linearReloadFlag: true;
++} {
++  const v = reg & 0xff;
++  return {
++    timerHigh: v & 0x07,
++    lengthIndex: (v >> 3) & 0x1f,
++    linearReloadFlag: true,
++  };
++}
++
+ /** One sweep-unit step on a raw timer period (mute if result overflows 0x7ff). */
+ export function nesSweepStep(
+   timerPeriod: number,
+-- 
+2.43.0
+
