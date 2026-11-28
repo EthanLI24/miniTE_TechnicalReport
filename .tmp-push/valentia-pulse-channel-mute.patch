@@ -1,0 +1,55 @@
+From efda3ae2823a6be1f5b1389beb85b4892406348d Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 21:53:39 +0000
+Subject: [PATCH] APU pulse channel mute gate (nesPulseChannelMute)
+
+---
+ scripts/verify-systems.mjs |  9 +++++++++
+ src/engine/sfx.ts          | 11 +++++++++++
+ 2 files changed, 20 insertions(+)
+
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index a29722d..95101da 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -1940,6 +1940,15 @@ mustInclude(
+   ],
+   "nes-2a03-dmc-sample-mute",
+ );
++mustInclude(
++  "src/engine/sfx.ts",
++  [
++    "nesPulseChannelMute",
++    "nesPulseUltrasonicMute",
++    "nesLengthChannelMute",
++  ],
++  "nes-2a03-pulse-channel-mute",
++);
+ mustInclude(
+   "src/engine/sfx.ts",
+   [
+diff --git a/src/engine/sfx.ts b/src/engine/sfx.ts
+index af95200..e3aacd0 100644
+--- a/src/engine/sfx.ts
++++ b/src/engine/sfx.ts
+@@ -736,6 +736,17 @@ export function nesLengthChannelMute(remaining: number): boolean {
+   return (remaining | 0) <= 0;
+ }
+ 
++/**
++ * Pulse channel mute gate: silenced when ultrasonic (timer &lt; 8) or the length
++ * counter has expired. Still WEAK vs authentic NSF — no CPU-side channel RAM.
++ */
++export function nesPulseChannelMute(
++  timer: number,
++  lengthRemaining: number,
++): boolean {
++  return nesPulseUltrasonicMute(timer) || nesLengthChannelMute(lengthRemaining);
++}
++
+ export function nesLengthIndexFromReg(reg: number): number {
+   return (reg >> 3) & 0x1f;
+ }
+-- 
+2.43.0
+
