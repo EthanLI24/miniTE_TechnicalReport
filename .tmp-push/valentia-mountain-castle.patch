@@ -1,0 +1,205 @@
+From 86cad3d28f20740c239f06a91299766d239b48b0 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <agent@cursor.com>
+Date: Sat, 28 Nov 2026 19:24:06 +0000
+Subject: [PATCH] Dense mountain ridge + castle parapet overlays
+
+Composite bank015 CHR into mountain and castle battle tiles for
+denser Gaiden map/combat terrain.
+---
+ public/art/battle-terrain.png   | Bin 2198 -> 2195 bytes
+ public/art/terrain/castle.png   | Bin 216 -> 217 bytes
+ public/art/terrain/mountain.png | Bin 245 -> 255 bytes
+ scripts/build-battle-terrain.py |  15 +++++++++++++--
+ scripts/verify-systems.mjs      |  10 ++++++++++
+ 5 files changed, 23 insertions(+), 2 deletions(-)
+
+diff --git a/public/art/battle-terrain.png b/public/art/battle-terrain.png
+index b847ef64c11f27be1738cf2a0f3de25ea7223a8f..c78689364f67eaa82e7e0293473ba452b005082c 100644
+GIT binary patch
+delta 2182
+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
+IM6N<$f~b8_kN^Mx
+
+delta 2186
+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
+MNkvXXt^-0~f&fcdbpQYW
+
+diff --git a/public/art/terrain/castle.png b/public/art/terrain/castle.png
+index 3a1c9b8d575a78a80cf807823e083776dbe9576f..d5bb88f0976410e7a8f17ff23960fbc5173000cd 100644
+GIT binary patch
+delta 189
+zcmV;u07C!R0oehNB!8euL_t(|oQ+e#5d<L!i#uBkPmADbIhH{=JT1(h_i_h!7P$O$
+zNJtP15iJA|k<WW(My(ZBME0=B08mslbP$n61b1t#L<HM_nK8zA$N+E=(Nfhl=Uf0_
+z&vrhW+<QOfa!1{F;oG)FI>d;aI%utx9m9LhL*Q#CJmSU?AvP;c1tRp`bAf0lJa?gk
+r?4P6pURN6@6!0Qh;X~jb%WwPuzobdw<?wfQ00000NkvXXu0mjf3A0e6
+
+delta 188
+zcmV;t07L)T0oVbMB!8btL_t(|oSjqA4aFb`#KvK67{*}?$6*+@v0pVOsZaYZX`&(^
+zch>@-%K{Nm+<nB&Oj>Kg`zj*SAwyMHwMVhKys=0yGvTIXm-vjBpZ=gS2N6*+C)_ok
+zi-=4lscHex-#FnBIDYL$_?3JF0Nvfk$9n+1?tHN7ILUbGgEcoYKl>oB|MCI9=Ew)R
+qE60v~z(qdEndQr}Ze`3rPsR-dRhcO{L+xV#0000<MNUMnLSTX^QCDLC
+
+diff --git a/public/art/terrain/mountain.png b/public/art/terrain/mountain.png
+index cce7bebeeacb7070a2a1572668d3cb9d5f6aebf5..157ea70638a6258996c4912ecf6f3b32e4fb8e64 100644
+GIT binary patch
+delta 227
+zcmV<90384I0sjGzB!9+9L_t(|oTZSl5rZ%cML!hC1!Wds7gotclv#j=PD<sGGJr@C
+zr7{P$Op=T5)O_hbeYsIpL*-p=0rSAMHUOag$6N(aN0<l3IF7#qL<Dk|gV_Tm?EnZN
+zfQSl1jIjVDZ39q8VE!(4aRPNz#P*)oZ~6&#_F-Q90`R!%$6Tl}Mt_N_n!U_a)vbPl
+zt248ys<i;HK39l{yE&yx{dCfnW=~y~<#b!BePZOpHAt;r0BR6VV`d+)Hvl*oa#$6R
+d59a@nv^Nl=oYmm64P^iT002ovPDHLkV1kh1WQ+g+
+
+delta 217
+zcmV;~04D$c0rdfpB!9d~L_t(|oTZb&4Z|P|MQxNLU7%Y92Iv5cgE~M5AlWJlaF2Va
+zY#AB{wfR@@^Y=HP&p>cNZgin0f|~3elfHPQWnJX__Cy;10DummlwyK<NKNz^p(c_}
+zF-Fra-_bSbGZ5QH*IGPs6Xwvs1ke|sL9{08U{uKZS|jZQv{JVl33CwZrUNeG*&dq;
+zb1eeuS1B3jgmq^P)nEzUXQ0>Jo|o6kne<RIL`(g9`5D0C%>D+jli_b<Sx@{85)ov+
+TQZCQR00000NkvXXu0mjfP&#5l
+
+diff --git a/scripts/build-battle-terrain.py b/scripts/build-battle-terrain.py
+index 5260390..5fa414c 100644
+--- a/scripts/build-battle-terrain.py
++++ b/scripts/build-battle-terrain.py
+@@ -14,6 +14,9 @@ CASTLE_CHR = (1, 10)
+ SHRINE_CHR = (2, 8)
+ # Dense forest canopy overlay from bank015 (full ROM map OAM unavailable)
+ FOREST_OVERLAY_CHR = (0, 8)
++# Dense mountain ridge + castle parapet overlays
++MOUNTAIN_OVERLAY_CHR = (3, 10)
++CASTLE_OVERLAY_CHR = (2, 10)
+ 
+ # world-landmarks.png pick indices (see build-world-landmarks.py PICKS)
+ LANDMARK_VILLAGE = 4
+@@ -141,16 +144,24 @@ def main() -> None:
+     forest = tile(nes, 1, 3).copy()
+     canopy = meta16_chr(bank15, *FOREST_OVERLAY_CHR)
+     forest.paste(canopy, (0, 0), canopy)
++    # Dense mountain: worldtile base + bank015 ridge overlay
++    mountain = tile(world, 0, 10).copy()
++    ridge = meta16_chr(bank15, *MOUNTAIN_OVERLAY_CHR)
++    mountain.paste(ridge, (0, 0), ridge)
++    # Dense castle: bank015 castle + parapet overlay
++    castle = meta16_chr(bank15, *CASTLE_CHR)
++    parapet = meta16_chr(bank15, *CASTLE_OVERLAY_CHR)
++    castle.paste(parapet, (0, 0), parapet)
+     # Index order must match BattleView.css .cell--* positions
+     tiles = [
+         plains,  # 0 plains
+         forest,  # 1 forest — dense canopy overlay
+-        tile(world, 0, 10),  # 2 mountain
++        mountain,  # 2 mountain — dense ridge overlay
+         compose_fort(plains, landmarks),  # 3 fort — landmark fort icon
+         compose_village(plains, landmarks, buildings),  # 4 village — landmark + nes-buildings
+         water,  # 5 water
+         tile(nes, 2, 15),  # 6 sand
+-        meta16_chr(bank15, *CASTLE_CHR),  # 7 castle
++        castle,  # 7 castle — dense parapet overlay
+         shrine_tile,  # 8 shrine
+         compose_swamp(water, plains),  # 9 swamp
+         compose_warp(shrine_tile.copy()),  # 10 warp
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 2b69824..26270af 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -2154,6 +2154,16 @@ mustInclude(
+   ["FOREST_OVERLAY_CHR", "dense canopy overlay"],
+   "forest-dense-canopy",
+ );
++mustInclude(
++  "scripts/build-battle-terrain.py",
++  [
++    "MOUNTAIN_OVERLAY_CHR",
++    "CASTLE_OVERLAY_CHR",
++    "dense ridge overlay",
++    "dense parapet overlay",
++  ],
++  "mountain-castle-dense",
++);
+ mustInclude(
+   "src/engine/sfx.ts",
+   [
+-- 
+2.43.0
+
