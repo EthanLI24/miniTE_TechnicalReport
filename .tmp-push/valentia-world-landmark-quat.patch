@@ -1,0 +1,51 @@
+From 906076c485cff685d5a0929ff4108a83c9c017f6 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 20:07:51 +0000
+Subject: [PATCH] World-landmark quaternary side mid-band pip densify
+
+---
+ scripts/build-world-landmarks.py | 10 +++++++++-
+ scripts/verify-systems.mjs       |  2 ++
+ 2 files changed, 11 insertions(+), 1 deletion(-)
+
+diff --git a/scripts/build-world-landmarks.py b/scripts/build-world-landmarks.py
+index a688226..fb24c8b 100644
+--- a/scripts/build-world-landmarks.py
++++ b/scripts/build-world-landmarks.py
+@@ -46,11 +46,19 @@ def main() -> None:
+             above = im.crop((sx, above_y * CELL, sx + CELL, (above_y + 1) * CELL))
+             roof = above.crop((0, 0, CELL, CELL // 2))
+             composed.paste(roof, (0, 0), roof)
++            # Quaternary side mid-band pip from neighbor column
++            # (denser overworld OAM; full ROM landmark tables still WEAK)
++            side_gx = min(im.size[0] // CELL - 1, gx + t + 1)
++            side = im.crop(
++                (side_gx * CELL, gy * CELL, (side_gx + 1) * CELL, (gy + 1) * CELL)
++            )
++            mid = side.crop((CELL // 2, CELL // 4, CELL, 3 * CELL // 4))
++            composed.paste(mid, (CELL // 2, CELL // 4), mid)
+             atlas.paste(composed, (dest_x + t * CELL, 0))
+     atlas.save(OUT)
+     print(
+         f"wrote {OUT.relative_to(ROOT)} ({atlas.size[0]}x{atlas.size[1]}) "
+-        "dense-overlay=True tertiary-pip=True"
++        "dense-overlay=True tertiary-pip=True quaternary-side-pip=True"
+     )
+ 
+ 
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 71bde9d..4fe614e 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -2418,6 +2418,8 @@ mustInclude(
+     "tertiary-pip=True",
+     "Dense tertiary roof/flag pip",
+     "full ROM landmark OAM still WEAK",
++    "Quaternary side mid-band pip",
++    "quaternary-side-pip=True",
+   ],
+   "world-landmarks-tertiary-pip",
+ );
+-- 
+2.43.0
+
