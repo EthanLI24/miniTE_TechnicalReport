@@ -74,7 +74,7 @@
   height: 16px;
   margin: 0;
   image-rendering: pixelated;
-  /* FE2 overworld landmark strip (32×16 pairs): hub, battle, dungeon, ending, village, shrine, tower, fort */
+  /* FE2 overworld landmark strip: hub, battle, dungeon, ending, village, … */
   background-image: url("/art/world-landmarks.png");
   background-repeat: no-repeat;
   background-size: 256px 16px;

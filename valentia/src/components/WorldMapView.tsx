@@ -44,30 +44,6 @@ import "./WorldMapView.css";
 /** NES Gaiden overworld backdrop (public/art/world-map-fe2.png). */
 const NES_OVERWORLD_ART = "/art/world-map-fe2.png";
 
-/** Pick CHR landmark strip slot from node id / kind (32×16 worldtiles pairs). */
-function landmarkGlyphClass(nodeId: string, kind: string): string {
-  if (kind === "ending") return "wmap__node--ending";
-  if (isDungeonNode(nodeId)) return "wmap__node--dungeon";
-  const id = nodeId.toLowerCase();
-  if (id.includes("village")) return "wmap__node--village";
-  if (id.includes("shrine") || id.includes("mila") || id.includes("temple")) {
-    return "wmap__node--shrine";
-  }
-  if (id.includes("tower")) return "wmap__node--tower";
-  if (
-    id.includes("castle") ||
-    id.includes("fort") ||
-    id.includes("gate") ||
-    id.includes("keep") ||
-    id.includes("bastion") ||
-    id.includes("hub-zofia")
-  ) {
-    return "wmap__node--fort";
-  }
-  if (kind === "hub") return "wmap__node--hub";
-  return "wmap__node--battle";
-}
-
 const STEP = 1.6;
 const ENTER_RADIUS = 4.2;
 const BOUNDS = { minX: 20, maxX: 60, minY: 2, maxY: 94 };
@@ -80,6 +56,25 @@ function dist(ax: number, ay: number, bx: number, by: number) {
   const dx = ax - bx;
   const dy = ay - by;
   return Math.hypot(dx, dy);
+}
+
+/** Cleared battle landmarks map to village / shrine / tower / fort glyph slots. */
+function landmarkGlyphClass(
+  nodeId: string,
+  kind: string,
+  cleared: boolean,
+): string {
+  if (kind === "hub") return "hub";
+  if (kind === "ending") return "ending";
+  if (isDungeonNode(nodeId)) return "dungeon";
+  if (cleared && kind === "battle") {
+    if (/shrine|temple|mila/i.test(nodeId)) return "shrine";
+    if (/tower/i.test(nodeId)) return "tower";
+    if (/fort|citadel|grieth/i.test(nodeId)) return "fort";
+    return "village";
+  }
+  if (kind === "battle") return "battle";
+  return kind;
 }
 
 interface Props {
@@ -370,15 +365,20 @@ export function WorldMapView({
               node.route !== "shared" &&
               node.route !== progress.focusRoute &&
               !isHere;
+            const glyphClass = landmarkGlyphClass(
+              node.id,
+              node.kind,
+              isCleared,
+            );
             return (
               <button
                 key={node.id}
                 type="button"
                 className={[
                   "wmap__node",
-                  `wmap__node--${node.kind}`,
+                  `wmap__node--${glyphClass}`,
                   `wmap__node--${node.route}`,
-                  landmarkGlyphClass(node.id, node.kind),
+                  isDungeonNode(node.id) ? "wmap__node--dungeon" : "",
                   isCleared ? "wmap__node--cleared" : "",
                   isHere ? "wmap__node--here" : "",
                   isOpen ? "wmap__node--open" : "wmap__node--locked",

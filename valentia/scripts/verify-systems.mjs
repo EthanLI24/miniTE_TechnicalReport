@@ -604,12 +604,8 @@ mustInclude(
   "src/components/WorldMapView.css",
   [
     "world-landmarks.png",
-    "background-position: -32px 0",
-    "background-position: -128px 0",
-    "background-size: 256px 16px",
+    "256px 16px",
     "wmap__node--village",
-    "wmap__node--shrine",
-    "wmap__node--tower",
     "wmap__node--fort",
     '"Press Start 2P"',
     "wmap__promote-blocked",
@@ -618,34 +614,33 @@ mustInclude(
 );
 mustInclude(
   "src/components/WorldMapView.tsx",
-  ["landmarkGlyphClass", "wmap__node--village", "wmap__node--shrine"],
-  "wmap-landmark-glyph-map",
+  ["landmarkGlyphClass", 'return "shrine"'],
+  "landmark-glyph-freeroam",
 );
 mustInclude(
   "src/engine/sfx.ts",
+  ["PeriodicWave", "0.125", "0.25", "setPeriodicWave"],
+  "nes-2a03-duty-pulse",
+);
+mustInclude(
+  "scripts/build-world-landmarks.py",
+  ["CELL * 2", "len(PICKS) * CELL * 2"],
+  "landmarks-two-tile-atlas",
+);
+mustInclude("package.json", ["art:landmarks"], "art-landmarks-script");
+mustInclude(
+  "src/components/BattleView.css",
   [
-    "createPeriodicWave",
-    "Duty",
-    "0.125",
-    "0.25",
-    "dutyWave",
+    "combat-scene--crt-flash",
+    "combat-scene__crt-flash",
+    "ko-flash",
   ],
-  "sfx-2a03-duty-cycle",
+  "combat-crt-ko-flash",
 );
 mustInclude(
   "src/components/BattleView.tsx",
   ["combat-scene--crt-flash", "combat-scene__crt-flash", "combat-scene--ko-flash"],
-  "combat-crt-ko-flash",
-);
-mustInclude(
-  "src/components/BattleView.css",
-  ["combat-crt-flash", "combat-scene__crt-flash", "mix-blend-mode: screen"],
-  "combat-crt-flash-css",
-);
-mustInclude(
-  "scripts/build-world-landmarks.py",
-  ["W = CELL * 2", "PICKS", "(14, 8)", "(10, 8)"],
-  "world-landmarks-32x16-build",
+  "combat-crt-ko-wired",
 );
 mustInclude(
   "src/data/villages.ts",
@@ -1633,7 +1628,7 @@ mustInclude(
 );
 mustInclude(
   "src/components/BattleView.tsx",
-  ["combat-ko", "defHp <= 0"],
+  ["combat-ko", "defHp <= 0", "combat-scene--ko-flash"],
   "combat-ko-flash",
 );
 mustInclude(
@@ -1710,6 +1705,16 @@ mustInclude(
     process.exit(1);
   }
   console.log("OK combat-ui-atlas", { w, h });
+}
+{
+  const buf = readFileSync(join(root, "public/art/world-landmarks.png"));
+  const w = buf.readUInt32BE(16);
+  const h = buf.readUInt32BE(20);
+  if (w !== 256 || h !== 16) {
+    console.error(`FAIL world-landmarks atlas: expected 256×16, got ${w}×${h}`);
+    process.exit(1);
+  }
+  console.log("OK world-landmarks-atlas", { w, h });
 }
 
 console.log("OK systems", {

@@ -24,6 +24,24 @@ let bgmTimer: number | null = null;
 let bgmKind: BgmKind = "none";
 let bgmStep = 0;
 
+/** NES 2A03 pulse duty cycles: 12.5% / 25% / 50%. */
+type DutyCycle = 0.125 | 0.25 | 0.5;
+const dutyWaves = new Map<DutyCycle, PeriodicWave>();
+
+function periodicDuty(ac: AudioContext, duty: DutyCycle): PeriodicWave {
+  let wave = dutyWaves.get(duty);
+  if (wave) return wave;
+  const n = 48;
+  const real = new Float32Array(n);
+  const imag = new Float32Array(n);
+  for (let i = 1; i < n; i++) {
+    imag[i] = (2 / (i * Math.PI)) * Math.sin(i * Math.PI * duty);
+  }
+  wave = ac.createPeriodicWave(real, imag, { disableNormalization: false });
+  dutyWaves.set(duty, wave);
+  return wave;
+}
+
 function audio(): AudioContext | null {
   if (typeof window === "undefined") return null;
   try {
@@ -68,39 +86,18 @@ function tone(
   osc.stop(t0 + dur + 0.02);
 }
 
-/** NES 2A03 pulse duty: 12.5% | 25% | 50% | 75%(=25% inv). */
-type Duty = 0.125 | 0.25 | 0.5;
-
-const dutyWaveCache = new Map<string, PeriodicWave>();
-
-function dutyWave(ac: AudioContext, duty: Duty): PeriodicWave {
-  const key = `${duty}`;
-  const hit = dutyWaveCache.get(key);
-  if (hit) return hit;
-  // Fourier series for a pulse (rectangular) wave at the given duty cycle.
-  const n = 32;
-  const real = new Float32Array(n);
-  const imag = new Float32Array(n);
-  for (let k = 1; k < n; k++) {
-    imag[k] = (2 / (k * Math.PI)) * Math.sin(k * Math.PI * duty);
-  }
-  const wave = ac.createPeriodicWave(real, imag, { disableNormalization: false });
-  dutyWaveCache.set(key, wave);
-  return wave;
-}
-
 function pulse(
   freq: number,
   dur: number,
   gain = 0.04,
-  duty: Duty = 0.5,
+  duty: DutyCycle = 0.25,
 ) {
   const ac = audio();
   if (!ac) return;
   const t0 = ac.currentTime;
   const osc = ac.createOscillator();
   const g = ac.createGain();
-  osc.setPeriodicWave(dutyWave(ac, duty));
+  osc.setPeriodicWave(periodicDuty(ac, duty));
   osc.frequency.setValueAtTime(freq, t0);
   g.gain.setValueAtTime(0.0001, t0);
   g.gain.exponentialRampToValueAtTime(gain, t0 + 0.008);
@@ -142,7 +139,7 @@ const PLAY: Record<SfxKind, () => void> = {
     noiseBurst(0.06, 0.035, 900);
   },
   crit: () => {
-    pulse(440, 0.06, 0.048, 0.125);
+    pulse(440, 0.06, 0.048, 0.5);
     pulse(660, 0.1, 0.04, 0.25);
     noiseBurst(0.09, 0.04, 1600);
   },
@@ -151,33 +148,30 @@ const PLAY: Record<SfxKind, () => void> = {
     noiseBurst(0.04, 0.02, 600);
   },
   combat: () => {
-    pulse(330, 0.06, 0.04, 0.25);
-    setTimeout(() => pulse(440, 0.07, 0.038, 0.125), 45);
+    pulse(330, 0.06, 0.04, 0.125);
+    setTimeout(() => pulse(440, 0.07, 0.038, 0.25), 45);
     setTimeout(() => noiseBurst(0.05, 0.02, 1400), 70);
   },
   levelup: () => {
     [262, 330, 392, 523, 659, 784].forEach((f, i) => {
-      setTimeout(
-        () => pulse(f, 0.1, 0.04 + i * 0.002, i % 2 === 0 ? 0.125 : 0.25),
-        i * 75,
-      );
+      setTimeout(() => pulse(f, 0.1, 0.04 + i * 0.002), i * 75);
     });
     setTimeout(() => noiseBurst(0.06, 0.015, 1800), 480);
   },
   promote: () => {
     [330, 392, 494, 659, 784, 988].forEach((f, i) => {
-      setTimeout(() => pulse(f, 0.11, 0.045, 0.25), i * 85);
+      setTimeout(() => pulse(f, 0.11, 0.045), i * 85);
     });
     setTimeout(() => {
-      pulse(1175, 0.18, 0.05, 0.125);
+      pulse(1175, 0.18, 0.05);
       noiseBurst(0.08, 0.02, 2000);
     }, 540);
   },
-  ok: () => pulse(600, 0.07, 0.038, 0.25),
+  ok: () => pulse(600, 0.07, 0.038),
   cancel: () => tone(220, 0.06, "triangle", 0.035, 140),
   fanfare: () => {
     [523, 659, 784, 1046].forEach((f, i) => {
-      setTimeout(() => pulse(f, 0.12, 0.042, 0.125), i * 90);
+      setTimeout(() => pulse(f, 0.12, 0.042), i * 90);
     });
   },
 };
@@ -330,10 +324,10 @@ function tickBgm() {
           : bgmKind === "title"
             ? 0.14
             : 0.145;
-  // Lead uses 12.5% duty (bright), harmony 25% — classic 2A03 timbre split.
   if (freq > 0) {
     pulse(freq, dur, gain, 0.125);
   }
+  // Second pulse channel — Gaiden-ish harmony on even steps (25% duty)
   if (bgmStep % 2 === 0 && harmFreq > 0) {
     pulse(harmFreq, dur * 0.85, gain * 0.45, 0.25);
   }
