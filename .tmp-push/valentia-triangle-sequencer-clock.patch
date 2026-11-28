@@ -1,0 +1,59 @@
+From 3f750de07166680754b08809e76da66d8870452f Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 21:35:15 +0000
+Subject: [PATCH] APU triangle wave sequencer clock step
+ (nesTriangleSequencerClockStep)
+
+---
+ scripts/verify-systems.mjs |  9 +++++++++
+ src/engine/sfx.ts          | 14 ++++++++++++++
+ 2 files changed, 23 insertions(+)
+
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index b26ea5b..f683eb4 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -1923,6 +1923,15 @@ mustInclude(
+   ],
+   "nes-2a03-frame-sequencer-clock",
+ );
++mustInclude(
++  "src/engine/sfx.ts",
++  [
++    "nesTriangleSequencerClockStep",
++    "level",
++    "s < 16",
++  ],
++  "nes-2a03-triangle-sequencer-clock",
++);
+ mustInclude(
+   "src/engine/sfx.ts",
+   [
+diff --git a/src/engine/sfx.ts b/src/engine/sfx.ts
+index 2c73c89..5473d0e 100644
+--- a/src/engine/sfx.ts
++++ b/src/engine/sfx.ts
+@@ -170,6 +170,20 @@ export function nesTriangleLinearClockStep(
+  * Bit 5 = length halt / envelope loop, bit 4 = constant volume,
+  * bits 0–3 = volume / envelope period. Still WEAK vs authentic NSF.
+  */
++/**
++ * One triangle wave sequencer clock (2A03). The hardware walks a 32-step
++ * ascending/descending ramp (15…0…15). Returns the next step index and the
++ * 4-bit DAC level. Still WEAK vs authentic NSF — no ROM pitch tables.
++ */
++export function nesTriangleSequencerClockStep(
++  step: number,
++): { step: number; level: number } {
++  const s = ((step | 0) % 32 + 32) % 32;
++  const next = (s + 1) % 32;
++  const level = s < 16 ? 15 - s : s - 16;
++  return { step: next, level };
++}
++
+ export function nesNoiseWrite400C(reg: number): {
+   lengthHalt: boolean;
+   constantVolume: boolean;
+-- 
+2.43.0
+
