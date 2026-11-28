@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build public/art/spell-fx.png — NES CHR spell/projectile + impact frames.
 
-Layout: 5 palettes (fire/thunder/holy/dark/arcane) × 6 frames, each 16×16.
+Layout: 6 palettes (fire/thunder/holy/dark/arcane/heal) × 6 frames, each 16×16.
 Frames 0–1: bank001 orbs · 2–3: bank008 spirals · 4–5: bank008 impact burst.
 """
 from pathlib import Path
@@ -12,7 +12,7 @@ ART = ROOT / "public/art/chr"
 OUT = ROOT / "public/art/spell-fx.png"
 CELL = 16
 FRAMES = 6
-PALETTES = ("fire", "thunder", "holy", "dark", "arcane")
+PALETTES = ("fire", "thunder", "holy", "dark", "arcane", "heal")
 
 # (bank, mx, my) — fly-in orbs → spiral charge → impact burst
 FRAME_SRC = [
@@ -31,6 +31,8 @@ COLORS: dict[str, tuple[tuple[int, int, int], tuple[int, int, int], tuple[int, i
     "holy": ((120, 96, 24), (248, 216, 80), (248, 248, 248)),
     "dark": ((40, 8, 64), (160, 80, 200), (200, 112, 232)),
     "arcane": ((32, 64, 120), (88, 168, 248), (248, 248, 248)),
+    # Recover / Physic / Fortify — soft Gaiden heal green
+    "heal": ((16, 88, 40), (64, 200, 96), (200, 248, 168)),
 }
 
 

@@ -1,0 +1,164 @@
+diff --git a/scripts/build-spell-fx.py b/scripts/build-spell-fx.py
+index a61ca31..be7492c 100644
+--- a/scripts/build-spell-fx.py
++++ b/scripts/build-spell-fx.py
+@@ -1,7 +1,7 @@
+ #!/usr/bin/env python3
+ """Build public/art/spell-fx.png — NES CHR spell/projectile + impact frames.
+ 
+-Layout: 5 palettes (fire/thunder/holy/dark/arcane) × 6 frames, each 16×16.
++Layout: 6 palettes (fire/thunder/holy/dark/arcane/heal) × 6 frames, each 16×16.
+ Frames 0–1: bank001 orbs · 2–3: bank008 spirals · 4–5: bank008 impact burst.
+ """
+ from pathlib import Path
+@@ -12,7 +12,7 @@ ART = ROOT / "public/art/chr"
+ OUT = ROOT / "public/art/spell-fx.png"
+ CELL = 16
+ FRAMES = 6
+-PALETTES = ("fire", "thunder", "holy", "dark", "arcane")
++PALETTES = ("fire", "thunder", "holy", "dark", "arcane", "heal")
+ 
+ # (bank, mx, my) — fly-in orbs → spiral charge → impact burst
+ FRAME_SRC = [
+@@ -31,6 +31,8 @@ COLORS: dict[str, tuple[tuple[int, int, int], tuple[int, int, int], tuple[int, i
+     "holy": ((120, 96, 24), (248, 216, 80), (248, 248, 248)),
+     "dark": ((40, 8, 64), (160, 80, 200), (200, 112, 232)),
+     "arcane": ((32, 64, 120), (88, 168, 248), (248, 248, 248)),
++    # Recover / Physic / Fortify — soft Gaiden heal green
++    "heal": ((16, 88, 40), (64, 200, 96), (200, 248, 168)),
+ }
+ 
+ 
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 41d592d..0f0f786 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -1928,12 +1928,21 @@ mustInclude(
+ );
+ mustInclude(
+   "scripts/build-spell-fx.py",
+-  ["bank001", "bank008", "FRAMES = 6", "fire", "thunder", "holy", "dark"],
++  [
++    "bank001",
++    "bank008",
++    "FRAMES = 6",
++    "fire",
++    "thunder",
++    "holy",
++    "dark",
++    "heal",
++  ],
+   "spell-fx-chr-build",
+ );
+ mustInclude(
+   "src/components/SpellFx.tsx",
+-  ["spell-fx.png", "PALETTE_ROW", "FRAMES = 6", "bank008"],
++  ["spell-fx.png", "PALETTE_ROW", "FRAMES = 6", "bank008", "heal", "PALETTE_ROWS"],
+   "spell-fx-component",
+ );
+ mustInclude(
+@@ -2050,12 +2059,17 @@ mustInclude(
+   const buf = readFileSync(join(root, "public/art/spell-fx.png"));
+   const w = buf.readUInt32BE(16);
+   const h = buf.readUInt32BE(20);
+-  if (w < 96 || h < 80) {
+-    console.error(`FAIL spell-fx atlas: expected ≥96×80, got ${w}×${h}`);
++  if (w < 96 || h < 96) {
++    console.error(`FAIL spell-fx atlas: expected ≥96×96 (6 palettes), got ${w}×${h}`);
+     process.exit(1);
+   }
+   console.log("OK spell-fx-atlas", { w, h });
+ }
++mustInclude(
++  "src/components/BattleView.tsx",
++  ['case "fortify"', 'case "recover"', 'return "heal"', "spellId:"],
++  "heal-spellfx-wired",
++);
+ mustInclude(
+   "scripts/build-combat-ui.py",
+   ["bank000", "HIT", "ATC", "DEF", "ROWS = 3"],
+diff --git a/src/components/BattleView.tsx b/src/components/BattleView.tsx
+index 90ffdbc..f5db198 100644
+--- a/src/components/BattleView.tsx
++++ b/src/components/BattleView.tsx
+@@ -948,6 +948,7 @@ export function BattleView({
+         }
+         const entries: BattleLogEntry[] = [];
+         let nid = logId.current;
++        const beforeHp = target.hp;
+         if (wpn.id === "fortify") {
+           resolveFortify(healer, next, map, entries, () => nid++);
+         } else {
+@@ -955,6 +956,31 @@ export function BattleView({
+         }
+         logId.current = nid;
+         for (const e of entries) pushLog(e.text);
++        const healed = next.find((u) => u.id === target.id)!;
++        playSfx("ok");
++        setCombatFx({
++          atkId: healer.id,
++          defId: healed.id,
++          atkName: healer.name,
++          defName: healed.name,
++          atkClass: healer.classId,
++          defClass: healed.classId,
++          atkTeam: "player",
++          defTeam: "player",
++          atkHp: healer.hp,
++          atkMaxHp: healer.maxHp,
++          defHp: healed.hp,
++          defMaxHp: healed.maxHp,
++          style: "magic",
++          spellId: wpn.id === "fortify" ? "fortify" : wpn.id || "heal",
++          terrain: map.tiles[healed.y * map.width + healed.x] ?? "plains",
++          hit: 100,
++          atc: Math.max(0, healed.hp - beforeHp),
++          def: 0,
++          popup: { miss: false, crit: false, dmg: Math.max(0, healed.hp - beforeHp) },
++          swing: 1,
++        });
++        window.setTimeout(() => setCombatFx(null), 700);
+         healer.moved = true;
+         finishUnitAction(next, healer.id);
+         return;
+@@ -2326,6 +2352,12 @@ function spellPalette(spellId?: string): string {
+     case "oculus":
+     case "ocular_beam":
+       return "dark";
++    case "recover":
++    case "physic":
++    case "fortify":
++    case "heal":
++    case "heal_ring":
++      return "heal";
+     default:
+       return "arcane";
+   }
+diff --git a/src/components/SpellFx.tsx b/src/components/SpellFx.tsx
+index 704a5b8..e4dafae 100644
+--- a/src/components/SpellFx.tsx
++++ b/src/components/SpellFx.tsx
+@@ -2,12 +2,14 @@ import type { CSSProperties } from "react";
+ 
+ /** Must match scripts/build-spell-fx.py FRAMES (orb → spiral → impact). */
+ const FRAMES = 6;
++const PALETTE_ROWS = 6;
+ const PALETTE_ROW: Record<string, number> = {
+   fire: 0,
+   thunder: 1,
+   holy: 2,
+   dark: 3,
+   arcane: 4,
++  heal: 5,
+ };
+ 
+ interface Props {
+@@ -25,7 +27,7 @@ export function SpellFx({ palette, size = 48, className = "" }: Props) {
+     height: size,
+     backgroundImage: "url(/art/spell-fx.png)",
+     backgroundRepeat: "no-repeat",
+-    backgroundSize: `${FRAMES * size}px ${5 * size}px`,
++    backgroundSize: `${FRAMES * size}px ${PALETTE_ROWS * size}px`,
+     backgroundPositionY: `-${row * size}px`,
+     imageRendering: "pixelated",
+     ["--spell-fx-size" as string]: `${size}px`,

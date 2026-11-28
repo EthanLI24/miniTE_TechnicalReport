@@ -948,6 +948,7 @@ export function BattleView({
         }
         const entries: BattleLogEntry[] = [];
         let nid = logId.current;
+        const beforeHp = target.hp;
         if (wpn.id === "fortify") {
           resolveFortify(healer, next, map, entries, () => nid++);
         } else {
@@ -955,6 +956,31 @@ export function BattleView({
         }
         logId.current = nid;
         for (const e of entries) pushLog(e.text);
+        const healed = next.find((u) => u.id === target.id)!;
+        playSfx("ok");
+        setCombatFx({
+          atkId: healer.id,
+          defId: healed.id,
+          atkName: healer.name,
+          defName: healed.name,
+          atkClass: healer.classId,
+          defClass: healed.classId,
+          atkTeam: "player",
+          defTeam: "player",
+          atkHp: healer.hp,
+          atkMaxHp: healer.maxHp,
+          defHp: healed.hp,
+          defMaxHp: healed.maxHp,
+          style: "magic",
+          spellId: wpn.id === "fortify" ? "fortify" : wpn.id || "heal",
+          terrain: map.tiles[healed.y * map.width + healed.x] ?? "plains",
+          hit: 100,
+          atc: Math.max(0, healed.hp - beforeHp),
+          def: 0,
+          popup: { miss: false, crit: false, dmg: Math.max(0, healed.hp - beforeHp) },
+          swing: 1,
+        });
+        window.setTimeout(() => setCombatFx(null), 700);
         healer.moved = true;
         finishUnitAction(next, healer.id);
         return;
@@ -2326,6 +2352,12 @@ function spellPalette(spellId?: string): string {
     case "oculus":
     case "ocular_beam":
       return "dark";
+    case "recover":
+    case "physic":
+    case "fortify":
+    case "heal":
+    case "heal_ring":
+      return "heal";
     default:
       return "arcane";
   }

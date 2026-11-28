@@ -2,12 +2,14 @@ import type { CSSProperties } from "react";
 
 /** Must match scripts/build-spell-fx.py FRAMES (orb → spiral → impact). */
 const FRAMES = 6;
+const PALETTE_ROWS = 6;
 const PALETTE_ROW: Record<string, number> = {
   fire: 0,
   thunder: 1,
   holy: 2,
   dark: 3,
   arcane: 4,
+  heal: 5,
 };
 
 interface Props {
@@ -25,7 +27,7 @@ export function SpellFx({ palette, size = 48, className = "" }: Props) {
     height: size,
     backgroundImage: "url(/art/spell-fx.png)",
     backgroundRepeat: "no-repeat",
-    backgroundSize: `${FRAMES * size}px ${5 * size}px`,
+    backgroundSize: `${FRAMES * size}px ${PALETTE_ROWS * size}px`,
     backgroundPositionY: `-${row * size}px`,
     imageRendering: "pixelated",
     ["--spell-fx-size" as string]: `${size}px`,
