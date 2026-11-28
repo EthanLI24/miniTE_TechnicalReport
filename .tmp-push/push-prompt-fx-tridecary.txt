@@ -1,0 +1,24 @@
+CRITICAL for https://github.com/fy1214/Valentia branch cursor/battle-terrain-tiles-5367.
+
+Apply the EXACT patch from the mirror handoff. Then verify + push.
+Do NOT invent other work. Do NOT open miniTE PRs. Do NOT change scope.
+
+Steps:
+1. Clone or cd into Valentia. Fetch and checkout:
+   git fetch origin cursor/battle-terrain-tiles-5367
+   git checkout -B cursor/battle-terrain-tiles-5367 origin/cursor/battle-terrain-tiles-5367
+   Tip should include APU DMC channel mute gate (nesDmcChannelMute). If tip is earlier, WAIT or pull tip after that lands.
+2. Download the patch:
+   curl -fsSL -o /tmp/valentia-fx-tridecary.patch \
+     "https://raw.githubusercontent.com/EthanLI24/miniTE_TechnicalReport/cursor/duty-landmarks-crt-5367/.tmp-push/valentia-fx-tridecary.patch"
+3. Apply:
+   git apply /tmp/valentia-fx-tridecary.patch
+4. Run:
+   node scripts/verify-systems.mjs
+   npm run build
+5. Commit:
+   git add scripts/build-slash-fx.py scripts/build-arrow-fx.py scripts/build-spell-fx.py scripts/verify-systems.mjs public/art/slash-fx.png public/art/arrow-fx.png public/art/spell-fx.png
+   git commit -m "FX tridecary densify (slash/arrow/spell SW tip + shaft wake)"
+6. Push:
+   git push -u origin cursor/battle-terrain-tiles-5367
+7. Reply with the pushed SHA only. Do not invent other commits.
