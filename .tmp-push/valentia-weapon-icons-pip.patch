@@ -1,6 +1,6 @@
-From 14d5ce134b8108ab9fa33c609153d8fa061553bf Mon Sep 17 00:00:00 2001
+From 39a18871b0ed2f3f0f9a66eded8ed74642aca45b Mon Sep 17 00:00:00 2001
 From: Cursor Agent <cursoragent@cursor.com>
-Date: Sat, 28 Nov 2026 19:46:03 +0000
+Date: Sat, 28 Nov 2026 19:46:11 +0000
 Subject: [PATCH] Weapon-icon tertiary edge pip densify
 
 Hand-place bank011 tertiary pips on equip glyphs; full ROM item OAM
@@ -97,7 +97,7 @@ index f5c74ec..70efbb8 100644
  
  if __name__ == "__main__":
 diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
-index b5c4455..b7e8cc6 100644
+index 30f0c45..b77458c 100644
 --- a/scripts/verify-systems.mjs
 +++ b/scripts/verify-systems.mjs
 @@ -1711,6 +1711,16 @@ mustInclude(
