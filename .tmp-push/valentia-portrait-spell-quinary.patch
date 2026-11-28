@@ -1,0 +1,121 @@
+From db2b3987035e780cbcdfdedb55a9035d8820ded9 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 20:28:04 +0000
+Subject: [PATCH] Portrait/spell-fx quinary tip densify
+
+---
+ scripts/build-portraits.py |  9 ++++++++-
+ scripts/build-spell-fx.py  | 18 +++++++++++++++++-
+ scripts/verify-systems.mjs |  6 ++++++
+ 3 files changed, 31 insertions(+), 2 deletions(-)
+
+diff --git a/scripts/build-portraits.py b/scripts/build-portraits.py
+index a6aca51..236e6b9 100644
+--- a/scripts/build-portraits.py
++++ b/scripts/build-portraits.py
+@@ -50,6 +50,9 @@ def assemble_face(im: Image.Image, mx: int, my: int, tw: int, th: int) -> Image.
+     # Quaternary cheek pip — denser talk-face OAM (full ROM tables still WEAK)
+     cheek = meta16(im, mx + 1, my + 1).crop((0, 0, 8, 8))
+     out.paste(cheek, (8, 24), cheek)
++    # Quinary temple pip — denser talk-face OAM (full ROM tables still WEAK)
++    temple = meta16(im, mx + 2, my).crop((0, 0, 8, 8))
++    out.paste(temple, (tw * 16 - 8, 8), temple)
+     return out
+ 
+ 
+@@ -64,6 +67,9 @@ def portrait32(im: Image.Image, mx: int, my: int) -> Image.Image:
+     # Quaternary brow pip — denser face OAM (full ROM tables still WEAK)
+     brow = meta16(im, mx, my).crop((8, 0, 16, 8))
+     out.paste(brow, (8, 0), brow)
++    # Quinary jawline pip — denser face OAM (full ROM tables still WEAK)
++    jaw = meta16(im, mx + 1, my + 1).crop((8, 8, 16, 16))
++    out.paste(jaw, (24, 24), jaw)
+     return out
+ 
+ 
+@@ -166,7 +172,8 @@ def main() -> None:
+     print(
+         f"wrote {out.name} slots=32 unique "
+         f"celica@{CELICA_SLOT} saber@{SABER_SLOT} alm@{ALM_SLOT} lukas@{LUKAS_SLOT} "
+-        f"bank003+009+010 tertiary-pip=True quaternary-cheek-pip=True"
++        f"bank003+009+010 tertiary-pip=True quaternary-cheek-pip=True "
++        f"quinary-temple-jaw-pip=True"
+     )
+ 
+ 
+diff --git a/scripts/build-spell-fx.py b/scripts/build-spell-fx.py
+index fa79fa4..995585e 100644
+--- a/scripts/build-spell-fx.py
++++ b/scripts/build-spell-fx.py
+@@ -52,6 +52,15 @@ FRAME_QUAT = [
+     ("bank008", 1, 5),
+     ("bank008", 2, 5),
+ ]
++# Quinary NW tip pip (8×8) — denser spell OAM (full ROM tables still WEAK)
++FRAME_QUIN = [
++    ("bank001", 4, 14),
++    ("bank001", 5, 14),
++    ("bank008", 0, 3),
++    ("bank008", 1, 3),
++    ("bank008", 3, 5),
++    ("bank008", 4, 5),
++]
+ 
+ # RGB triples: dark, mid, hi
+ COLORS: dict[str, tuple[tuple[int, int, int], tuple[int, int, int], tuple[int, int, int]]] = {
+@@ -129,12 +138,18 @@ def main() -> None:
+             banks[qb] = Image.open(ART / f"{qb}.png").convert("RGBA")
+         # FRAME_QUAT coords are 8×8 tile indices within the bank sheet
+         quat = tile8(banks[qb], qx, qy)
++        nb, nx, ny = FRAME_QUIN[i]
++        if nb not in banks:
++            banks[nb] = Image.open(ART / f"{nb}.png").convert("RGBA")
++        quin = tile8(banks[nb], nx, ny)
+         composed = base.copy()
+         composed.paste(overlay, (0, 0), overlay)
+         # Dense tertiary spell core pip
+         composed.paste(pip, (0, 0), pip)
+         # Quaternary tip pip at SE
+         composed.paste(quat, (8, 8), quat)
++        # Quinary NW tip pip (full ROM spell OAM still WEAK)
++        composed.paste(quin, (0, 0), quin)
+         frames.append(composed)
+ 
+     atlas = Image.new("RGBA", (FRAMES * CELL, len(PALETTES) * CELL), (0, 0, 0, 0))
+@@ -147,7 +162,8 @@ def main() -> None:
+     print(
+         f"wrote {OUT} {atlas.size[0]}x{atlas.size[1]} "
+         f"palettes={len(PALETTES)} frames={FRAMES} dense-overlay=True "
+-        "tertiary-pip=True quaternary-tip-pip=True bank008=impact"
++        "tertiary-pip=True quaternary-tip-pip=True quinary-nw-tip-pip=True "
++        "bank008=impact"
+     )
+ 
+ 
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index d0ed0ae..e5e55be 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -2295,6 +2295,9 @@ mustInclude(
+     "FRAME_QUAT",
+     "Quaternary tip pip at SE",
+     "quaternary-tip-pip=True",
++    "FRAME_QUIN",
++    "Quinary NW tip pip",
++    "quinary-nw-tip-pip=True",
+   ],
+   "spell-fx-tertiary-pip",
+ );
+@@ -2598,6 +2601,9 @@ mustInclude(
+     "Quaternary cheek pip",
+     "Quaternary brow pip",
+     "quaternary-cheek-pip=True",
++    "Quinary temple pip",
++    "Quinary jawline pip",
++    "quinary-temple-jaw-pip=True",
+   ],
+   "portraits-tertiary-pip",
+ );
+-- 
+2.43.0
+
