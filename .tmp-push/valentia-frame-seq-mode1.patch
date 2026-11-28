@@ -1,0 +1,98 @@
+From cb1816ea38d107f5e12e69437350d21581f3bace Mon Sep 17 00:00:00 2001
+From: Cursor Agent <agent@cursor.com>
+Date: Sat, 28 Nov 2026 19:22:43 +0000
+Subject: [PATCH] APU frame-sequencer mode 1 for title/ending
+
+Use 5-step mode for lyrical title and ending BGM; battle/map/dungeon
+keep 4-step mode 0. Pulse and noise envelopes follow active mode.
+---
+ scripts/verify-systems.mjs | 10 ++++++++++
+ src/engine/sfx.ts          | 21 ++++++++++++++++-----
+ 2 files changed, 26 insertions(+), 5 deletions(-)
+
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 06967b2..2b69824 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -2177,6 +2177,16 @@ mustInclude(
+   ],
+   "talk-caret-cmd-cursor",
+ );
++mustInclude(
++  "src/engine/sfx.ts",
++  [
++    "getFrameSequencerMode",
++    "Mode 1 (5-step) for title/ending",
++    "resetFrameSequencer(seqMode)",
++  ],
++  "frame-seq-mode1-title-ending",
++);
++
+ mustInclude(
+   "src/components/BattleView.tsx",
+   ["combat-scene__hit-spark", 'kind="spark"'],
+diff --git a/src/engine/sfx.ts b/src/engine/sfx.ts
+index 487ee86..9c32f8f 100644
+--- a/src/engine/sfx.ts
++++ b/src/engine/sfx.ts
+@@ -243,8 +243,10 @@ export const NES_FRAME_SEQUENCER_HZ = 240;
+ export type FrameSeqMode = 0 | 1;
+ 
+ let frameSeqStep = 0;
++/** Active APU frame-sequencer mode (0 = 4-step, 1 = 5-step). */
++let frameSeqMode: FrameSeqMode = 0;
+ 
+-export function frameSequencerClocks(mode: FrameSeqMode = 0): {
++export function frameSequencerClocks(mode: FrameSeqMode = frameSeqMode): {
+   envelope: boolean;
+   length: boolean;
+ } {
+@@ -258,8 +260,14 @@ export function frameSequencerClocks(mode: FrameSeqMode = 0): {
+ }
+ 
+ /** Reset sequencer phase (call when starting BGM). */
+-export function resetFrameSequencer() {
++export function resetFrameSequencer(mode: FrameSeqMode = 0) {
+   frameSeqStep = 0;
++  frameSeqMode = mode;
++}
++
++/** Current frame-sequencer mode (for tests / HUD). */
++export function getFrameSequencerMode(): FrameSeqMode {
++  return frameSeqMode;
+ }
+ 
+ /**
+@@ -341,7 +349,7 @@ function pulse(
+     g.gain.setValueAtTime(0.0001, t0);
+     g.gain.exponentialRampToValueAtTime(gain, t0 + 0.004);
+     for (let i = 0; i < maxSteps && level > 0.0001; i++) {
+-      const clocks = frameSequencerClocks(0);
++      const clocks = frameSequencerClocks();
+       t += qf;
+       if (clocks.envelope) {
+         level = Math.max(0.0001, level - gain / 8);
+@@ -444,7 +452,7 @@ function noiseBurst(
+     g.gain.setValueAtTime(0.0001, t0);
+     g.gain.exponentialRampToValueAtTime(gain, t0 + 0.003);
+     for (let i = 0; i < maxSteps && level > 0.0001; i++) {
+-      const clocks = frameSequencerClocks(0);
++      const clocks = frameSequencerClocks();
+       t += qf;
+       if (clocks.envelope) {
+         level = Math.max(0.0001, level - gain / 8);
+@@ -793,7 +801,10 @@ export function startBgm(kind: Exclude<BgmKind, "none">) {
+   stopBgm();
+   bgmKind = kind;
+   bgmStep = 0;
+-  resetFrameSequencer();
++  // Mode 1 (5-step) for title/ending lyrical phrases; mode 0 for battle/map/dungeon
++  const seqMode: FrameSeqMode =
++    kind === "title" || kind === "ending" ? 1 : 0;
++  resetFrameSequencer(seqMode);
+   tickBgm();
+   const ms =
+     kind === "map"
+-- 
+2.43.0
+
