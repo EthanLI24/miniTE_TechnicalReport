@@ -1,0 +1,100 @@
+From e563ad0751249816926d9826a08a7a3c549391fe Mon Sep 17 00:00:00 2001
+From: Cursor Agent <agent@cursor.com>
+Date: Sat, 28 Nov 2026 19:04:47 +0000
+Subject: [PATCH] Talk-window chrome for equip/trade menus
+
+Style battle equip and free-trade panels with NES talk-window
+9-slice and weapon icons on trade rows.
+---
+ scripts/verify-systems.mjs    |  9 +++++++++
+ src/components/BattleView.css | 22 +++++++++++++++++-----
+ src/components/BattleView.tsx |  8 +++++++-
+ 3 files changed, 33 insertions(+), 6 deletions(-)
+
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 1761b53..419184b 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -1974,6 +1974,15 @@ mustInclude(
+   ],
+   "terrain-window-chrome",
+ );
++mustInclude(
++  "src/components/BattleView.css",
++  [
++    ".battle__equip",
++    'url("/art/talk-window.png")',
++    ".battle__trade",
++  ],
++  "equip-trade-talk-window",
++);
+ mustInclude(
+   "src/components/WorldMapView.css",
+   [
+diff --git a/src/components/BattleView.css b/src/components/BattleView.css
+index d8bb6c6..303a6dd 100644
+--- a/src/components/BattleView.css
++++ b/src/components/BattleView.css
+@@ -1147,16 +1147,28 @@
+ 
+ .battle__equip {
+   margin-top: 0.75rem;
+-  padding-top: 0.55rem;
+-  border-top: 1px solid rgba(212, 160, 23, 0.25);
++  padding: 0.45rem 0.5rem 0.55rem;
++  background: #000068;
++  /* bank000 talk-window — Gaiden equip / trade item menus */
++  border: 8px solid transparent;
++  border-image: url("/art/talk-window.png") 8 fill;
++  font-family: "Press Start 2P", "Schibsted Grotesk", monospace;
+ }
+ 
+ .battle__equip h3 {
+   margin: 0 0 0.35rem;
+-  font-family: var(--font-display);
+-  font-size: 0.95rem;
++  font-family: inherit;
++  font-size: 0.48rem;
+   font-weight: 400;
+-  color: #d4a017;
++  letter-spacing: 0.06em;
++  color: #f8d030;
++}
++
++.battle__trade .battle__trade-cols h4 {
++  font-family: inherit;
++  font-size: 0.42rem;
++  letter-spacing: 0.04em;
++  color: #f8f8f8;
+ }
+ 
+ .battle__equip-list {
+diff --git a/src/components/BattleView.tsx b/src/components/BattleView.tsx
+index fe7e502..8e2d939 100644
+--- a/src/components/BattleView.tsx
++++ b/src/components/BattleView.tsx
+@@ -2311,6 +2311,9 @@ function BattleTradePanel({
+                   className="battle__btn battle__btn--ghost"
+                   onClick={() => give(aCid, bCid, a.name, b.name, wid)}
+                 >
++                  {WEAPONS[wid] && (
++                    <WeaponIcon kind={WEAPONS[wid]!.kind} scale={1} />
++                  )}
+                   {WEAPONS[wid]?.name ?? wid} →
+                 </button>
+               </li>
+@@ -2328,7 +2331,10 @@ function BattleTradePanel({
+                   className="battle__btn battle__btn--ghost"
+                   onClick={() => give(bCid, aCid, b.name, a.name, wid)}
+                 >
+-                  ← {WEAPONS[wid]?.name ?? wid}
++                  ← {WEAPONS[wid] && (
++                    <WeaponIcon kind={WEAPONS[wid]!.kind} scale={1} />
++                  )}{" "}
++                  {WEAPONS[wid]?.name ?? wid}
+                 </button>
+               </li>
+             ))}
+-- 
+2.43.0
+
