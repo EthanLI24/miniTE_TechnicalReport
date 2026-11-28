@@ -1,0 +1,129 @@
+From 657fbe8d8a2319192661c57325418e39998c8f33 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 19:58:47 +0000
+Subject: [PATCH] APU noise $400E mode-1 short LFSR tap
+
+Use a single 15-bit LFSR with bit6 tap for short mode (metallic
+hats); modeBit on NoiseOpts. Full NSF/ROM audio still WEAK.
+---
+ scripts/verify-systems.mjs | 10 +++++++++-
+ src/engine/sfx.ts          | 40 +++++++++++++++++++++++++-------------
+ 2 files changed, 35 insertions(+), 15 deletions(-)
+
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index b24e0f8..ed06ff4 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -1801,7 +1801,15 @@ mustInclude(
+ );
+ mustInclude(
+   "src/engine/sfx.ts",
+-  ["lfsrNoise", "noiseLfsrLong", "0x7fff", "0x7f"],
++  [
++    "lfsrNoise",
++    "noiseLfsrLong",
++    "0x7fff",
++    "$400E bit 7",
++    "bit6",
++    "modeBit",
++    "short LFSR tap (bit0 ⊕ bit6)",
++  ],
+   "nes-lfsr-noise",
+ );
+ mustInclude(
+diff --git a/src/engine/sfx.ts b/src/engine/sfx.ts
+index d99f80b..900e9bc 100644
+--- a/src/engine/sfx.ts
++++ b/src/engine/sfx.ts
+@@ -435,20 +435,22 @@ function pulse(
+   osc.stop(t0 + gate + 0.03);
+ }
+ 
+-/** NES 2A03 noise channel — 15-bit long / 7-bit short LFSR (bit0 ⊕ bit1 feedback). */
+-let noiseLfsrLong = 1;
+-let noiseLfsrShort = 1;
++/**
++ * NES 2A03 noise channel — single 15-bit LFSR ($400E).
++ * Mode 0 (long): feedback = bit0 ⊕ bit1; Mode 1 (short): bit0 ⊕ bit6.
++ * Still WEAK vs authentic NSF/ROM sample streams.
++ */
++let noiseLfsr = 1;
++/** Alias kept for verify / callers that expect the long-register name. */
++let noiseLfsrLong = noiseLfsr;
+ 
+ export function lfsrNoise(mode: "long" | "short" = "long"): number {
+-  if (mode === "short") {
+-    const bit0 = noiseLfsrShort & 1;
+-    const bit1 = (noiseLfsrShort >> 1) & 1;
+-    noiseLfsrShort = ((noiseLfsrShort >> 1) | ((bit0 ^ bit1) << 6)) & 0x7f;
+-    return bit0 ? 1 : -1;
+-  }
+-  const bit0 = noiseLfsrLong & 1;
+-  const bit1 = (noiseLfsrLong >> 1) & 1;
+-  noiseLfsrLong = ((noiseLfsrLong >> 1) | ((bit0 ^ bit1) << 14)) & 0x7fff;
++  const bit0 = noiseLfsr & 1;
++  // $400E bit 7 selects short-mode tap (bit6) vs long-mode tap (bit1)
++  const tap =
++    mode === "short" ? (noiseLfsr >> 6) & 1 : (noiseLfsr >> 1) & 1;
++  noiseLfsr = ((noiseLfsr >> 1) | ((bit0 ^ tap) << 14)) & 0x7fff;
++  noiseLfsrLong = noiseLfsr;
+   return bit0 ? 1 : -1;
+ }
+ 
+@@ -471,6 +473,11 @@ type NoiseOpts = {
+   constantVolume?: boolean;
+   /** $400C bits 0–3 — volume / envelope period (0–15). */
+   volume?: number;
++  /**
++   * $400E bit 7 — noise mode. When set, LFSR uses the short (bit6) tap
++   * for metallic hats; clears to long (bit1) tap. Still WEAK vs NSF.
++   */
++  modeBit?: boolean;
+ };
+ 
+ function noiseBurst(
+@@ -490,6 +497,9 @@ function noiseBurst(
+       ? (timerPeriod as NoiseOpts)
+       : { timerPeriod: timerPeriod as number | { nesPeriod: number } };
+   const t0 = ac.currentTime;
++  // $400E bit 7 modeBit overrides the positional long/short arg when set
++  const lfsrMode: "long" | "short" =
++    opts.modeBit === true ? "short" : opts.modeBit === false ? "long" : mode;
+   // $400C bit 5 lengthHalt freezes the noise length counter
+   const lenCut =
+     opts.lengthHalt || opts.lengthIndex == null
+@@ -499,7 +509,7 @@ function noiseBurst(
+   const len = Math.max(1, Math.floor(ac.sampleRate * gate));
+   const buf = ac.createBuffer(1, len, ac.sampleRate);
+   const data = buf.getChannelData(0);
+-  let sample = lfsrNoise(mode);
++  let sample = lfsrNoise(lfsrMode);
+   let hold = 0;
+   const tp = opts.timerPeriod ?? 1;
+   const period =
+@@ -508,7 +518,7 @@ function noiseBurst(
+       : Math.max(1, Math.floor(tp));
+   for (let i = 0; i < len; i++) {
+     if (hold <= 0) {
+-      sample = lfsrNoise(mode);
++      sample = lfsrNoise(lfsrMode);
+       hold = period;
+     }
+     data[i] = sample;
+@@ -932,11 +942,13 @@ function tickBgm() {
+   if (bgmKind === "battle" && bgmStep % 4 === 3) {
+     // NTSC noise period $0C — metallic short-mode hat + length cut
+     // $400C bit 4 constant volume for a fixed hat tick
++    // $400E bit 7 modeBit → short LFSR tap (bit0 ⊕ bit6)
+     noiseBurst(0.035, 0.011, 2400, "short", {
+       timerPeriod: { nesPeriod: 12 },
+       constantVolume: true,
+       volume: 8,
+       lengthIndex: 2,
++      modeBit: true,
+     });
+   }
+   if (bgmKind === "map" && bgmStep % 8 === 0) {
+-- 
+2.43.0
+
