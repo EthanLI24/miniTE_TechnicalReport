@@ -1,0 +1,116 @@
+From 613f82cdaae1572817611b64864d005feadcf76d Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 19:47:57 +0000
+Subject: [PATCH] Dungeon floor/wall tertiary pip densify
+
+Hand-place bank014 crack/torch pips; full ROM dungeon OAM tables
+still WEAK.
+---
+ public/art/dungeon-floor.png | Bin 204 -> 265 bytes
+ public/art/dungeon-wall.png  | Bin 255 -> 232 bytes
+ scripts/build-dungeon-art.py |  18 +++++++++++++++---
+ scripts/verify-systems.mjs   |  12 ++++++++++++
+ 4 files changed, 27 insertions(+), 3 deletions(-)
+
+diff --git a/public/art/dungeon-floor.png b/public/art/dungeon-floor.png
+index 6dfe21692b237d59e42d837050dd0886d68a30eb..880b5e079d38834056f5276cdaef8bade53b8924 100644
+GIT binary patch
+delta 237
+zcmV<J022Sq0f_>TB!AFJL_t(|oRw3#4TLZd9J>fa6$n93qz+ueMJEEnqnFcFU<uKX
+zFB)sTtnb+b@OWltAKd+xGa9jOGXNllgms${L%Q7YEz-Kp7>5M_@O(WkxG6wT5&+;h
+z_a<Hhq(u^rb1yEmAjQ12D{brSJm-_iJU?Vsi=c6qQ5@(Fw`K%&Lf3aw9*3p6$ajW?
+zbF{ASrpq2!A{HJ)f{!6J>y-qJS55r4ft(lsIIgnZuy5s54&?lQ-2>ABJ1a9=4&=za
+nJZ!DAB*`R|10B-Qr{DPvjUBU;d99nb00000NkvXXu0mjfTf%5p
+
+delta 176
+zcmV;h08jsk0?YxBB!81hL_t(|oXu0g4a6V}GZ8aXH^(s;4`%4=#Dl?@seM#bR+K<b
+z_c{NFV`ESfKKpTiP+NkBk~?ZkD7oJ?VUZ>^m>-&;6U>q<6FdQnYfF&f_>Bphh1d2r
+zpRl@l;IV-R`9=I629XcmM=_`CQ46gmuCr0e{hCB;guMhB<|!z92`m%g=G8P>ys+zR
+e69><m3jilUwp6O@*?Zmq0000<MNUMnLSTZuyiKV9
+
+diff --git a/public/art/dungeon-wall.png b/public/art/dungeon-wall.png
+index 0c74ea0d1bc5fb1b93d118f5692fb65e313a16c9..e4ec024a21ee2f5125ee75d3071c61ca3293e17b 100644
+GIT binary patch
+delta 204
+zcmV;-05kvp0q6mcB!90-L_t(|oUN0w4TLZZMeXPYK}<mzQDhEEX2<}Ufs#2=rDUsI
+z<;Z;5-05_`iu~+v#{u5As}rcUJkBW=#5W!=SX+K9LOu*6m|`(aJRbBoo^*E<&(k_~
+zV2$n-ng+ipd`|hZfnFvN5%1g8zgeU%(t2s&86lUa90pGvEJew8P+PtmU=nuI4UTi+
+zd0IP5Kz4yspb>JmekQBf<3T4{(pSK|6pKH>aV{pqYrFv=4QtIo&WYOq0000<MNUMn
+GLSTYflURoU
+
+delta 227
+zcmV<9038450sjGzB!9+9L_t(|oV8Lr4ul{S95{*b6qd$KJO?G)Zs`FiZMF0qCT=V_
+z#b$5vwi<&-(8Mea?*a396I59=f*VWU0sog^=$Cs0&)4G;Ns{2IdXix1m!vxTc-QfR
+zvzp}Gl{H=fV4SM027r0(4tCqx9Y+|aN&!GwG%`+=n%53Ii(D7)Ljh%t7Xn!4e&^@=
+z-Z|ZXR49u^+S+AD2nBam3C?9OuN~UjZ6uoN)_4gOQh^a1y4G>}>~leq%o;B`oS)3B
+dQ!W@V?|$(7hIxGn>uLZ1002ovPDHLkV1n|DXCMFo
+
+diff --git a/scripts/build-dungeon-art.py b/scripts/build-dungeon-art.py
+index aec68df..d20ffc0 100644
+--- a/scripts/build-dungeon-art.py
++++ b/scripts/build-dungeon-art.py
+@@ -11,6 +11,9 @@ CELL = 16
+ # Gaiden dungeon object tiles on bank014 (meta 16×16)
+ FLOOR_CHR = (5, 9)
+ WALL_CHR = (3, 13)
++# Tertiary crack/torch pips — hand-placed; full ROM dungeon OAM still WEAK
++FLOOR_PIP = (5, 10)
++WALL_PIP = (3, 14)
+ 
+ # Room-kind glyphs (order must match DungeonView DUNGEON_GLYPH_INDEX)
+ # entrance / hall / battle / treasure / spring / boss
+@@ -66,8 +69,16 @@ def main() -> None:
+     if not BANK14.exists():
+         raise SystemExit(f"missing {BANK14}")
+     bank = Image.open(BANK14).convert("RGBA")
+-    floor = colorize(meta16_chr(bank, *FLOOR_CHR), (72, 68, 152))
+-    wall = colorize(meta16_chr(bank, *WALL_CHR), (104, 96, 200))
++    floor_base = meta16_chr(bank, *FLOOR_CHR)
++    # Dense tertiary floor crack pip
++    floor_pip = meta16_chr(bank, *FLOOR_PIP)
++    floor_base.paste(floor_pip, (0, 0), floor_pip)
++    floor = colorize(floor_base, (72, 68, 152))
++    wall_base = meta16_chr(bank, *WALL_CHR)
++    # Dense tertiary wall torch pip
++    wall_pip = meta16_chr(bank, *WALL_PIP)
++    wall_base.paste(wall_pip, (0, 0), wall_pip)
++    wall = colorize(wall_base, (104, 96, 200))
+     floor_path = ART / "dungeon-floor.png"
+     wall_path = ART / "dungeon-wall.png"
+     floor.save(floor_path)
+@@ -80,7 +91,8 @@ def main() -> None:
+     glyphs.save(glyphs_path)
+     print(
+         f"wrote {floor_path} {floor.size}; wrote {wall_path} {wall.size}; "
+-        f"wrote {glyphs_path} {glyphs.size} kinds={len(GLYPH_CHR)}"
++        f"wrote {glyphs_path} {glyphs.size} kinds={len(GLYPH_CHR)} "
++        "tertiary-pip=True"
+     )
+ 
+ 
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 26efb4d..8947d91 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -2587,6 +2587,18 @@ mustInclude(
+   ],
+   "dungeon-art-bank014",
+ );
++mustInclude(
++  "scripts/build-dungeon-art.py",
++  [
++    "FLOOR_PIP",
++    "WALL_PIP",
++    "tertiary-pip=True",
++    "Dense tertiary floor crack pip",
++    "Dense tertiary wall torch pip",
++    "full ROM dungeon OAM still WEAK",
++  ],
++  "dungeon-art-tertiary-pip",
++);
+ mustInclude(
+   "src/components/DungeonView.tsx",
+   ["DUNGEON_GLYPH_INDEX", "dung__glyph--", "dungeon-glyphs.png"],
+-- 
+2.43.0
+
