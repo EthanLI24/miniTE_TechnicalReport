@@ -1,0 +1,226 @@
+From 9d9f11bb0d6b5b1565f42d43f81594fcb1cb107f Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 19:39:07 +0000
+Subject: [PATCH] Spell FX tertiary core pip densify
+
+Hand-place tertiary CHR pips on spell frames; full ROM spell OAM
+tables still WEAK.
+---
+ public/art/spell-fx.png    | Bin 3702 -> 3966 bytes
+ scripts/build-spell-fx.py  |  18 +++++++++++++++++-
+ scripts/verify-systems.mjs |   9 +++++++++
+ 3 files changed, 26 insertions(+), 1 deletion(-)
+
+diff --git a/public/art/spell-fx.png b/public/art/spell-fx.png
+index 382591c50fe97dc10ce4add598adefbbe3bab8a9..bb87d4bcfc261397876ba7a7c2cc87be9c53d555 100644
+GIT binary patch
+literal 3966
+zcmb`KXHXN`x`rukqDT>uUZNnN6loi!gH%PNCumSWfrKheAkqZ{MT(SwQJNsV2?-z=
+zLfaC000~`+0RjYe=mA2xc-`loGjq@EbAQ}5v(}pVX3bjb$20Hyey_|-3|X1^nd#{0
+zSa09bvpCu9f6miPC+m;50m^iA?E1I$Zd$=J2sScabGO(Lh1|TtEI-EsUbvi`oY$;&
+z+w-%GjEp=?*G`Ipyzu@WK(#FGpe(yqBFHYJ<Q@MPf{aEn!L<f9iA2WBrl%n9hwTl{
+zj`z6l(g@K&p6dsPu0RhTO3mz%m*AJfXIkENl`{MR$_YY5hX>N8^UlXd8%_f;ul&~G
+zaRPSN3KvzAi$g?M)Z_?zZns{LPsuy=;iyNL?31e$8J|}*1uyldp9z`07~G#W*3PMc
+zePGgDdGEfV6D*$-{nk&sEPN3nnncg8b*-!^_-fvFU-8p7KX8_Dwt2`rzt9<}fjR$S
+zI;CFB*{|ms!&hyu-i!4z78kZ1>K94+DWqUifWQS6$6cDz5dG8|@i7N4@<@hHHxh>H
+zIoinI)DBd!d$qaPI_sXHcpcI;Io0q{i$Of8e$;Ywy-5V9Diu=Lzw4tSW1%;n!>wt^
+zO0rsO9Li6^C4>v&PfNQzES9-0*LRvx4y;@|D8l3O=eNG)(KyOBW41&lm96q!*UL?p
+zZe`EpPp0~%!>GGbUteS~-1uhf45|p>e#YcHq)#=LnYY&mT{2thmb`=tR8W=G0lmUe
+z_q_?kdGkuwexq0PZlK(D_ssC&yS2$eW2gl|g^8%Df%R%z6bCqAZ7xAJ9oRixp2lFS
+zhq8)VE_gY}Tq!X@H1y!h_j6CPE?w;2EnK*p#vVHukv>u12q7SQ(w5~0>G#jetJBGt
+zKm<J8gqlE5kQkB+_R`rQJ+&An;YnDF>aj2r$8foy4Wkd7|M-jpq0g7Ci~hdSC^=D`
+z1Ophanay7ck?Q*nXufFY!<LXic;~j4b0bAS+QrmVKQ7Yra~6wwz=rUm%s$h|Yk7r%
+zQDUzA6INk*u>Squ9JohDC26U@TM6w$Zn1~F`FdasewX|4M}$^*kUz7>Z@m(FLij&U
+zicpN9dBeJRIB@asmEl>Ll(u`R$F{|BJ4ctR>exo0P?B|!nkI1N!1Y*Oo6>lFvZ+z9
+z0o8rj<9tFRb;sxJ>|Zou>(Ilnhw8$__JM+b%i`F4sH!Fq%EaI>Z4-kvUOWq!jjZjt
+zp0((WKC{auMJ`$?dm6!w>Wkt!_t5RK!VGb<Wq+#6nVNA%$87Nw`42CfI~Vmg?Aa^z
+z7O9R;&On4v4$=Nl3DhPs`)cfd)q}0g+)iI?VI*s;pigKGyI*)fu%<MF=(i>@2j{h(
+zF!sgrzd$V77*qCiN2k^|`rURg7Pp-LMC91(zrUpR;^gc4u|<MIt)!ya3}$S4!|xlT
+z9B+tx&&A56YQ8eH^F5+#XU2gcb2@z?<M)N$uQ!IyY<}FFngv<%d24#`k?x+~DRw3V
+z*1F^uS<OP<ohk3C!HeMO;u{vTit`1_iX=}-hTIo(1e+R=^ou0dcWt#Q0x{~#AXdm#
+zdHZssp||Cn{SBSqYSEzK4Bdq$z`^(;{C?%wX(>av4{ks+t;t$OAM=t|cFW2fGP~^<
+zbWkLdhfe6-aODc&J08MxZrn77tof+bS(mD&j9Ca7sA~5%0niIw(>ddU4a4g;PGC^-
+z{m|%_?JiwIsBg4wie|$|K@-58exlX7-_0_L$NYZkx{BUJ?^J2EjKDMh=2Pq-;Xx_`
+zNqPLKe|>fcT$V1Iwr)EU4~u+iH@jZa{cUw!H0Fu{UYKI*4feNI9<dK_^Qt_*4%I5P
+z@A<)R<CL8oU7~AucIg9q_1o;uu3d<C3$Xd{H*Hav-d?J&0FX#ZRih(Tvl8-@NL-;g
+zJe`M54whY3u44lA_=)ZhWZE>w4$-wszWsRmr#608tD8M?Zu`E6qidv&dxgQ_<efU0
+zVjHH`d2)8vBRbK$N*$4RNW<c%*)RS#joul#<XZ(hujE#mtw@!ZxGFgRNL2w&(<V?Z
+zpSAi}PPJnxYFkb^cFL!LXs6nBy+ooiebZwnAw(v^r2p|S@)JX@Tf82V`XsQNLQ@#m
+zfJL0UpxUA;KRJB<R+9Q?n-s^s2GS-1j9Yp8A#<#AC3pcAn;R<4bBJ-?$e=9QM~cL-
+z1du+ktwqy_B613cHVV;9i3h^{0m8RrNmAaz50x|GecKK0ASZ0nw+x#vEARv{s~uU-
+z>B90U7x;1BkdH6BZps8F@b?wZ1Qp*AO%$S6$>O*-*kEDfZlA%yWMAgxp09sxZn7|w
+zP{lV*256e9QiN=k5FDg$Y2H(pA7#ga%VF=qv1c`Yds2YxFL^+d-eBo3di^I7($x}M
+zqLVY24$^^cJ3h6IDmkA>*(R3Yy7O!aIf(O&!zFt0W2*G!@7=}Js$sn<dZFy_>3<>8
+z`{3TulbQ=_BJc7=tZwM1g5ert!dkA~SIQkw7>K@IyOxq?b+B0~H)gVLl~B^>SZfuN
+z#AZgL(Z|>Oc%aMu4!}qd!V#QtDL4M1ML||32Gqux+ywkY|M!|G>y<!MUiHL7fm3Ij
+zNud}XIC1RacWXFidE;r&LC2-o0Tk|wbq3-)SD(`8cmByzJ<J$hk{9*49XwX}@xyZe
+zh)&>Qr1S!;dhmi67taCxB+AlR%31T$GF<$ms6f<+9gM$0f1ph<Rfjku1>18E`g&IO
+zCMF!A{@aITZ8gZT)x&s=NsaN<!`@#c9;+U$T-&cy%xgR$k-Y2s4-zY}+4(h^<R9z2
+z)Pq%z*a}hPxJ2tGM$62mXsgdA=PVb3gYCBL3S++Dkk6apCztEmiEq7#T)Sxl6)@e}
+ztgHLC+8Fc2@XLNE*x(Dv_*{gJ#65}V2?)d0WIzyHOs7f0_fG%vTOmcXq8c(2e_(7r
+zlsKQ8&2u+vQ$xtzZ0^kj?Y$WQ&K{8Xy18S^vy+!!9p&3hprZO1m*#`T`trJ9L`>Cy
+z#lp_8SiC&a7}1ts_>0ECqn+#jUnZ@e&-}L@jn$i}Gf>VQ`-x&W*Nh6JG+8ML!O<Nk
+z6y|R|jc>({F;T`iYxFl@rn-5I?9Jd9=3Z)&yma~m#<lZHUq|<>TYJ!7I2J8=qYIVa
+zof@BcH@Ey5{P<ANkDzIh&w|=Dj`H-3(0C{_bP%NN#_TNrW(hTDB!((U?%7b(``yIy
+z1j!*FKW2$SZ_`}6#<ewmdlPJz2HO+NU4>FWV`=f~YW5q#jC-~Vqx7f4)Ww3$)>+)W
+zF9WykJwboe(BP71)0_=dSext&$|(%Va}&#4BzbzK)ScJ<Wz+j*hN2=RRiK@#E=8(a
+zHE)FXFTUPGmc>;jD$TIZWM%5u+}u24j#HG^N<r{Z%-y({bWs4;LW}M>IqvzwV`=PX
+z;gxNdPp`?d4&hTl9-p<2)Sr^<sJ|dwCq4QFA!;E^1qv;DjXR#k0&{-J-^r<O<ZtJ&
+zz;LYbfxy-{l@Xqc^UesjtEx`u>NAqKaws7P)_z)^)Ddo%%|xbQ<NWc+oa6mNx)a5d
+zr>SfvHUXPWpd>{t%fC{f<#rfBi2``=K-N-XKa#rtyEFq)D@?2TKSA|Ri90O4Rr^ZR
+z&t<Mk^de4?;SR*w^)+jpVk=!7S3)_u<3$Dyy$NdsHmCFj#aQ2U`eP66lyT$sXkjjh
+zJXV0nwRrJ<DeNdz8;#SW8fUMEYJ*N&?N=Lhlx4-4hH23atjrHAHf=&Qo}(qr9coRq
+z$>KJhM??z1dEU$;3L&aqPgD+-4y%O3!a3w^7mIVzt>n&~U2_`)7oqp_1j{LQ<$n>g
+zatZ*hU{lg|3sAI24Ih3`e|>ydHMF#+#7LnVe{MkeE;7)61AKRr_CMg*&_e0{ce?vR
+z0c3=I$7}9S`=hUF@#C46u&qQ;df`d9WHXP;(wJ)eQMOXyRnhY2@Qkh4kKRyl%iFI?
+zwOyKGte_Yy_n<D&@h2SXH9vzL?QFO~-^-2SfQIkM$FdbMPj$DQd!OacABG1A#1y0!
+z4^`jr$tL1;N2oFEQ?#&vb{w_o{nibkir$_IPe4#0@5=s89m7vwJ;oE=s3W~!d*ptm
+zJUo%i0wg|uCTU2s+rF_BRdr1`(Hl=BUU+DzP-7bP2vDFJ##-!^d9k2pZ}*72@HjA#
+z_ax^LL1EuM$a3zt-rUWRLB&h#KMVdRV9xSn<9qZ2H3lM#p(hWQH2rPQk-#^O%<Sod
+zg%(^{#`z53UyI}Sve>R)@#)xJRq)Hzf}66p{li@G2Z!ND1^+SYW#MoxNg|Sfnl%+y
+z<-!O`{<U~@|5I~t1N+-#Baf=*-UhtkRjpMB?)o>r+5TW0G`JGDtG<K@fD^0?GE8mS
+zpQS{FNJ46|JRnykL7$OOol>7wREMH=-n9mp>s5eM3G;I!JMbAKA!XnhM~RU-b|kS>
+zST->b6bUwBxmS8#2}(YNeo~EC>Bv$dz1gGDw>$^fm+HP)2uiH<sqZaK!;s@Jf><af
+zW+Y{GJ+C%yQ1!ZEPAoPq%yr6fFXxI3ygqZH6qMQNUd$#cl(R6+2=R47a3X5;7Px=9
+zYFhTCT<>=Z+bbWB`WyZI**c=?B0OfL7Hd)#^sTs^g4qWAQPdLmZi6f#xfWeSjBnhJ
+z$^WZ}t$S~P89K^aM4L;l{9Vw~P<v4uvA~&|0DBxNE~Pk?H!R5#4P_rP$xrKiB;9q)
+ZBjR{E)~mLKcG6eV-PSkJtI)BJ_%BwE{!st`
+
+literal 3702
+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
+Y^;Bt}7vRgB|0Lj=sg+5Mu}9)R0K~>$%m4rY
+
+diff --git a/scripts/build-spell-fx.py b/scripts/build-spell-fx.py
+index 49aeb18..ec5690e 100644
+--- a/scripts/build-spell-fx.py
++++ b/scripts/build-spell-fx.py
+@@ -34,6 +34,15 @@ FRAME_OVERLAY = [
+     ("bank008", 5, 5),
+     ("bank008", 6, 5),
+ ]
++# Tertiary core pip — hand-placed; full ROM spell OAM still WEAK
++FRAME_PIP = [
++    ("bank001", 4, 13),
++    ("bank001", 5, 13),
++    ("bank008", 4, 2),
++    ("bank008", 5, 2),
++    ("bank008", 7, 5),
++    ("bank008", 0, 5),
++]
+ 
+ # RGB triples: dark, mid, hi
+ COLORS: dict[str, tuple[tuple[int, int, int], tuple[int, int, int], tuple[int, int, int]]] = {
+@@ -98,8 +107,14 @@ def main() -> None:
+         if ob not in banks:
+             banks[ob] = Image.open(ART / f"{ob}.png").convert("RGBA")
+         overlay = meta16(banks[ob], ox, oy)
++        pb, px, py = FRAME_PIP[i]
++        if pb not in banks:
++            banks[pb] = Image.open(ART / f"{pb}.png").convert("RGBA")
++        pip = meta16(banks[pb], px, py)
+         composed = base.copy()
+         composed.paste(overlay, (0, 0), overlay)
++        # Dense tertiary spell core pip
++        composed.paste(pip, (0, 0), pip)
+         frames.append(composed)
+ 
+     atlas = Image.new("RGBA", (FRAMES * CELL, len(PALETTES) * CELL), (0, 0, 0, 0))
+@@ -111,7 +126,8 @@ def main() -> None:
+     atlas.save(OUT)
+     print(
+         f"wrote {OUT} {atlas.size[0]}x{atlas.size[1]} "
+-        f"palettes={len(PALETTES)} frames={FRAMES} dense-overlay=True bank008=impact"
++        f"palettes={len(PALETTES)} frames={FRAMES} dense-overlay=True "
++        "tertiary-pip=True bank008=impact"
+     )
+ 
+ 
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 0b22db1..a278c15 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -2178,6 +2178,15 @@ mustInclude(
+   ["FRAME_OVERLAY", "dense-overlay=True"],
+   "spell-fx-dense-overlay",
+ );
++mustInclude(
++  "scripts/build-spell-fx.py",
++  [
++    "FRAME_PIP",
++    "tertiary-pip=True",
++    "Dense tertiary spell core pip",
++  ],
++  "spell-fx-tertiary-pip",
++);
+ mustInclude(
+   "scripts/build-slash-fx.py",
+   ["MELEE_OVERLAY", "BOW_OVERLAY", "SPARK_OVERLAY", "dense-overlay=True"],
+-- 
+2.43.0
+
