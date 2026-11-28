@@ -3,6 +3,7 @@
   "private": true,
   "description": "Static miniTE technical report (Cloudflare Workers assets from ./public)",
   "scripts": {
+    "build": "echo \"static assets in ./public — no compile step\"",
     "deploy": "wrangler deploy"
   },
   "devDependencies": {
