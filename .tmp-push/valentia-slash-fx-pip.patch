@@ -1,0 +1,177 @@
+From 501965ed7d06d7b897ab8ad305728589aa3e2ad2 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 19:38:22 +0000
+Subject: [PATCH] Slash FX tertiary pip densify
+
+Hand-place tertiary CHR pips on melee/bow/spark frames; full ROM
+slash OAM tables still WEAK.
+---
+ public/art/slash-fx.png    | Bin 1545 -> 1694 bytes
+ scripts/build-slash-fx.py  |  35 ++++++++++++++++++++++++++++++-----
+ scripts/verify-systems.mjs |  11 +++++++++++
+ 3 files changed, 41 insertions(+), 5 deletions(-)
+
+diff --git a/public/art/slash-fx.png b/public/art/slash-fx.png
+index e801b952f0ceab10a314ae207b6ccb496c81e192..a769f51ab8d3f6ced84455b02c50fb8aa294fe7f 100644
+GIT binary patch
+delta 1679
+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
+ZAB*c)SYqkvivR!s00>D%PDHLkV1htCT)_YU
+
+delta 1528
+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
+
+diff --git a/scripts/build-slash-fx.py b/scripts/build-slash-fx.py
+index cebad6f..a66a077 100644
+--- a/scripts/build-slash-fx.py
++++ b/scripts/build-slash-fx.py
+@@ -54,6 +54,25 @@ SPARK_OVERLAY = [
+     ("bank007", 6, 3),
+     ("bank007", 7, 3),
+ ]
++# Tertiary edge pips — hand-placed; full ROM slash OAM tables still WEAK
++MELEE_PIP = [
++    ("bank002", 6, 8),
++    ("bank002", 7, 8),
++    ("bank002", 6, 12),
++    ("bank002", 2, 12),
++]
++BOW_PIP = [
++    ("bank001", 6, 6),
++    ("bank001", 7, 6),
++    ("bank001", 0, 7),
++    ("bank011", 5, 2),
++]
++SPARK_PIP = [
++    ("bank007", 0, 4),
++    ("bank007", 1, 4),
++    ("bank007", 2, 4),
++    ("bank007", 3, 4),
++]
+ 
+ COLORS = {
+     "melee": ((40, 40, 48), (200, 200, 216), (248, 248, 248)),
+@@ -105,11 +124,11 @@ def main() -> None:
+     banks: dict[str, Image.Image] = {}
+     atlas = Image.new("RGBA", (FRAMES * CELL, ROWS * CELL), (0, 0, 0, 0))
+     rows = (
+-        ("melee", MELEE, MELEE_OVERLAY),
+-        ("bow", BOW, BOW_OVERLAY),
+-        ("spark", SPARK, SPARK_OVERLAY),
++        ("melee", MELEE, MELEE_OVERLAY, MELEE_PIP),
++        ("bow", BOW, BOW_OVERLAY, BOW_PIP),
++        ("spark", SPARK, SPARK_OVERLAY, SPARK_PIP),
+     )
+-    for row, (kind, srcs, overlays) in enumerate(rows):
++    for row, (kind, srcs, overlays, pips) in enumerate(rows):
+         dark, mid, hi = COLORS[kind]
+         for col, (bank, mx, my) in enumerate(srcs):
+             if bank not in banks:
+@@ -119,15 +138,21 @@ def main() -> None:
+             if ob not in banks:
+                 banks[ob] = Image.open(ART / f"{ob}.png").convert("RGBA")
+             overlay = meta16(banks[ob], ox, oy)
++            pb, px, py = pips[col]
++            if pb not in banks:
++                banks[pb] = Image.open(ART / f"{pb}.png").convert("RGBA")
++            pip = meta16(banks[pb], px, py)
+             composed = base.copy()
+             composed.paste(overlay, (0, 0), overlay)
++            # Dense tertiary slash pip — brightens impact arc
++            composed.paste(pip, (0, 0), pip)
+             fr = colorize(composed, dark, mid, hi)
+             atlas.paste(fr, (col * CELL, row * CELL))
+     OUT.parent.mkdir(parents=True, exist_ok=True)
+     atlas.save(OUT)
+     print(
+         f"wrote {OUT} {atlas.size[0]}x{atlas.size[1]} melee+bow+spark "
+-        "dense-overlay=True bank002/001/011/007"
++        "dense-overlay=True tertiary-pip=True bank002/001/011/007"
+     )
+ 
+ 
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 2c98413..0b22db1 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -2183,6 +2183,17 @@ mustInclude(
+   ["MELEE_OVERLAY", "BOW_OVERLAY", "SPARK_OVERLAY", "dense-overlay=True"],
+   "slash-fx-dense-overlay",
+ );
++mustInclude(
++  "scripts/build-slash-fx.py",
++  [
++    "MELEE_PIP",
++    "BOW_PIP",
++    "SPARK_PIP",
++    "tertiary-pip=True",
++    "Dense tertiary slash pip",
++  ],
++  "slash-fx-tertiary-pip",
++);
+ mustInclude(
+   "scripts/build-arrow-fx.py",
+   ["(13, 7)", "OUT_W, OUT_H = 32, 8"],
+-- 
+2.43.0
+
