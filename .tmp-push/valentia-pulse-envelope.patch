@@ -1,21 +1,15 @@
-From a4ef88d925357a2ed61599257cc5a497c15d6d35 Mon Sep 17 00:00:00 2001
+From 1724fdcbb7ff72a99b4c5fdc777872bb6e914e0e Mon Sep 17 00:00:00 2001
 From: Cursor Agent <agent@cursor.com>
-Date: Sat, 28 Nov 2026 18:43:04 +0000
+Date: Sat, 28 Nov 2026 18:43:12 +0000
 Subject: [PATCH] 2A03 pulse stepped envelope + hardware-style sweep
-MIME-Version: 1.0
-Content-Type: text/plain; charset=UTF-8
-Content-Transfer-Encoding: 8bit
 
-BGM lead/harmony use NES-like volume decay; battle accents add
-short pitch sweeps. Crit SFX uses up/down sweeps. Still synthesized
-approximations — not NSF/ROM dumps.
 ---
  scripts/verify-systems.mjs | 11 +++++++
  src/engine/sfx.ts          | 63 ++++++++++++++++++++++++++++++++------
  2 files changed, 64 insertions(+), 10 deletions(-)
 
 diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
-index da3a4b6..0154e41 100644
+index 41c40de..c03a5ef 100644
 --- a/scripts/verify-systems.mjs
 +++ b/scripts/verify-systems.mjs
 @@ -1771,6 +1771,17 @@ mustInclude(
