@@ -1,0 +1,133 @@
+From d99d99bcf73805823c23f6f0da35bc78900663dd Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 20:23:32 +0000
+Subject: [PATCH] Map/cmd-cursor quinary tip densify
+
+---
+ scripts/build-cmd-cursor.py |  6 ++++++
+ scripts/build-map-cursor.py | 18 +++++++++++++++---
+ scripts/verify-systems.mjs  |  7 +++++++
+ 3 files changed, 28 insertions(+), 3 deletions(-)
+
+diff --git a/scripts/build-cmd-cursor.py b/scripts/build-cmd-cursor.py
+index bb9aa0e..f525683 100644
+--- a/scripts/build-cmd-cursor.py
++++ b/scripts/build-cmd-cursor.py
+@@ -19,6 +19,8 @@ CARET_OVERLAY = (4, 12)
+ CARET_PIP = (5, 12)
+ # Quaternary caret tip pip — denser blink OAM (full ROM UI tables still WEAK)
+ CARET_QUAT = (6, 12)
++# Quinary caret mid-shaft pip — denser blink OAM (full ROM UI tables still WEAK)
++CARET_QUIN = (7, 12)
+ 
+ 
+ def tile8(im: Image.Image, tx: int, ty: int) -> Image.Image:
+@@ -79,12 +81,15 @@ def main() -> None:
+     tip = colorize_caret(tile8(bank000, *CARET_OVERLAY), dark, mid, hi)
+     pip = colorize_caret(tile8(bank000, *CARET_PIP), dark, mid, hi)
+     quat = colorize_caret(tile8(bank000, *CARET_QUAT), dark, mid, hi)
++    quin = colorize_caret(tile8(bank000, *CARET_QUIN), dark, mid, hi)
+     composed = caret_on.copy()
+     composed.paste(tip, (0, 0), tip)
+     # Dense tertiary caret edge pip (brightens ▶ blink)
+     composed.paste(pip, (1, 0), pip)
+     # Quaternary caret tip pip under edge
+     composed.paste(quat, (0, 2), quat)
++    # Quinary caret mid-shaft pip (full ROM UI tables still WEAK)
++    composed.paste(quin, (2, 1), quin)
+     caret_off = Image.new("RGBA", (TILE, TILE), (0, 0, 0, 0))
+     # 2-frame vertical atlas for cmd-caret-blink (on / off)
+     atlas = Image.new("RGBA", (CELL, CELL * 2), (0, 0, 0, 0))
+@@ -102,6 +107,7 @@ def main() -> None:
+         "dense-overlay=True",
+         "tertiary-pip=True",
+         "quaternary-tip-pip=True",
++        "quinary-mid-shaft-pip=True",
+         "frames=2",
+     )
+ 
+diff --git a/scripts/build-map-cursor.py b/scripts/build-map-cursor.py
+index 59126fb..d0ee068 100644
+--- a/scripts/build-map-cursor.py
++++ b/scripts/build-map-cursor.py
+@@ -21,6 +21,9 @@ FRAME_OFF_PIP = (3, 12)
+ # Quaternary tip pip — denser blink OAM (full ROM cursor tables still WEAK)
+ FRAME_ON_QUAT = (7, 12)
+ FRAME_OFF_QUAT = (0, 12)
++# Quinary NW tip pip — denser blink OAM (full ROM cursor tables still WEAK)
++FRAME_ON_QUIN = (4, 13)
++FRAME_OFF_QUIN = (1, 13)
+ 
+ 
+ def meta16_chr(im: Image.Image, mx: int, my: int) -> Image.Image:
+@@ -44,6 +47,7 @@ def compose_frame(
+     over_xy: tuple[int, int],
+     pip_xy: tuple[int, int],
+     quat_xy: tuple[int, int],
++    quin_xy: tuple[int, int],
+ ) -> Image.Image:
+     base = meta16_chr(bank, *base_xy)
+     overlay = meta16_chr(bank, *over_xy)
+@@ -55,6 +59,9 @@ def compose_frame(
+     # Quaternary SE tip pip
+     tip = tile8(bank, quat_xy[0] * 2 + 1, quat_xy[1] * 2 + 1)
+     out.paste(tip, (8, 8), tip)
++    # Quinary NW tip pip — denser blink OAM (full ROM cursor tables still WEAK)
++    nw = tile8(bank, quin_xy[0] * 2, quin_xy[1] * 2)
++    out.paste(nw, (0, 0), nw)
+     return out
+ 
+ 
+@@ -62,8 +69,12 @@ def main() -> None:
+     if not BANK.exists():
+         raise SystemExit(f"missing {BANK}")
+     bank = Image.open(BANK).convert("RGBA")
+-    on = compose_frame(bank, FRAME_ON, FRAME_ON_OVERLAY, FRAME_ON_PIP, FRAME_ON_QUAT)
+-    off = compose_frame(bank, FRAME_OFF, FRAME_OFF_OVERLAY, FRAME_OFF_PIP, FRAME_OFF_QUAT)
++    on = compose_frame(
++        bank, FRAME_ON, FRAME_ON_OVERLAY, FRAME_ON_PIP, FRAME_ON_QUAT, FRAME_ON_QUIN
++    )
++    off = compose_frame(
++        bank, FRAME_OFF, FRAME_OFF_OVERLAY, FRAME_OFF_PIP, FRAME_OFF_QUAT, FRAME_OFF_QUIN
++    )
+     atlas = Image.new("RGBA", (CELL, CELL * 2), (0, 0, 0, 0))
+     atlas.paste(on, (0, 0))
+     atlas.paste(off, (0, CELL))
+@@ -71,7 +82,8 @@ def main() -> None:
+     atlas.save(OUT)
+     print(
+         f"wrote {OUT.relative_to(ROOT)} ({atlas.size[0]}x{atlas.size[1]}) "
+-        "frames=2 dense-overlay=True tertiary-pip=True quaternary-tip-pip=True"
++        "frames=2 dense-overlay=True tertiary-pip=True quaternary-tip-pip=True "
++        "quinary-nw-tip-pip=True"
+     )
+ 
+ 
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index d27c8cf..03f26ed 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -2342,6 +2342,10 @@ mustInclude(
+     "FRAME_OFF_QUAT",
+     "Quaternary SE tip pip",
+     "quaternary-tip-pip=True",
++    "FRAME_ON_QUIN",
++    "FRAME_OFF_QUIN",
++    "Quinary NW tip pip",
++    "quinary-nw-tip-pip=True",
+   ],
+   "map-cursor-tertiary-pip",
+ );
+@@ -2359,6 +2363,9 @@ mustInclude(
+     "CARET_QUAT",
+     "Quaternary caret tip pip under edge",
+     "quaternary-tip-pip=True",
++    "CARET_QUIN",
++    "Quinary caret mid-shaft pip",
++    "quinary-mid-shaft-pip=True",
+   ],
+   "cmd-cursor-tertiary-pip",
+ );
+-- 
+2.43.0
+

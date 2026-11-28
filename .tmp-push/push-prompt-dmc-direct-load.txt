@@ -7,7 +7,7 @@ Steps:
 1. Clone or cd into Valentia. Fetch and checkout:
    git fetch origin cursor/battle-terrain-tiles-5367
    git checkout -B cursor/battle-terrain-tiles-5367 origin/cursor/battle-terrain-tiles-5367
-   Confirm HEAD includes the unit-atlas quaternary walk heel / wait shoulder densify commit (or tip after 1ec7b7e that already has that commit). If tip is still only 1ec7b7e without the unit-atlas densify, WAIT — do not apply until that tip lands, or rebase: pull tip then apply.
+   Confirm HEAD starts at d7deb68 (Unit-atlas quaternary walk heel / wait shoulder densify) or newer tip that already includes that commit.
 2. Download the patch (raw from mirror):
    curl -fsSL -o /tmp/valentia-dmc-direct-load.patch \
      "https://raw.githubusercontent.com/EthanLI24/miniTE_TechnicalReport/cursor/duty-landmarks-crt-5367/.tmp-push/valentia-dmc-direct-load.patch"
