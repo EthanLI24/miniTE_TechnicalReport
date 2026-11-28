@@ -1,6 +1,8 @@
 .DS_Store
 node_modules/
 .wrangler/
+stratus/node_modules/
+stratus/dist/
 .env
 .env.*
 .dev.vars
