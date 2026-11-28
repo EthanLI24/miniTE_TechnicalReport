@@ -1,0 +1,74 @@
+From 536e47d8617cc986206b6fba26986dc32c37a9fe Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 20:48:33 +0000
+Subject: [PATCH] APU noise $400E bit7 mode + full write decode
+
+---
+ scripts/verify-systems.mjs | 12 ++++++++++++
+ src/engine/sfx.ts          | 27 +++++++++++++++++++++++++++
+ 2 files changed, 39 insertions(+)
+
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 7040ca8..320e989 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -1981,6 +1981,18 @@ mustInclude(
+   ],
+   "nes-2a03-noise-period-register",
+ );
++mustInclude(
++  "src/engine/sfx.ts",
++  [
++    "nesNoiseModeFromReg",
++    "nesNoiseWrite400E",
++    "$400E bit 7",
++    "long mode (bit0 ⊕ bit1)",
++    "short mode (bit0 ⊕ bit6)",
++  ],
++  "nes-2a03-noise-mode-register",
++);
++
+ 
+ mustInclude(
+   "scripts/build-battler-atlases.py",
+diff --git a/src/engine/sfx.ts b/src/engine/sfx.ts
+index 65bcac3..90abda1 100644
+--- a/src/engine/sfx.ts
++++ b/src/engine/sfx.ts
+@@ -216,6 +216,33 @@ export function nesNoisePeriodFromReg(bits03: number): number {
+   return NES_NOISE_NTSC_PERIODS[i]!;
+ }
+ 
++/**
++ * Map $400E bit 7 (noise mode) to LFSR tap select.
++ * Hardware: clear → long mode (bit0 ⊕ bit1); set → short mode (bit0 ⊕ bit6).
++ * Still WEAK vs authentic NSF — no ROM noise-instrument phrase tables.
++ */
++export function nesNoiseModeFromReg(bit7: number): "long" | "short" {
++  return (bit7 | 0) & 0x80 ? "short" : "long";
++}
++
++/**
++ * Decode a full $400E write: bits 0–3 period index + bit 7 mode.
++ * Bits 4–6 are unused on hardware. Still WEAK vs NSF sample streams.
++ */
++export function nesNoiseWrite400E(reg: number): {
++  periodIndex: number;
++  periodCycles: number;
++  mode: "long" | "short";
++} {
++  const v = reg & 0xff;
++  const periodIndex = v & 0x0f;
++  return {
++    periodIndex,
++    periodCycles: nesNoisePeriodFromReg(periodIndex),
++    mode: nesNoiseModeFromReg(v),
++  };
++}
++
+ /** Map a 2A03 noise period index (0–15) → WebAudio sample hold count. */
+ export function nesNoiseHoldSamples(
+   periodIndex: number,
+-- 
+2.43.0
+
