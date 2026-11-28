@@ -723,6 +723,81 @@
   margin: 0;
 }
 
+/* NES Gaiden bottom dialogue strip (overlay is display:grid) */
+.battle__overlay--talk {
+  place-items: end center;
+  align-content: end;
+  background: rgba(0, 0, 24, 0.35);
+  padding: 0 0.75rem 1rem;
+  backdrop-filter: none;
+}
+
+.talk-box {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.75rem;
+  width: min(42rem, 96vw);
+  padding: 0.65rem 0.75rem 0.85rem;
+  border: 3px solid #f8f8f8;
+  box-shadow:
+    inset 0 0 0 2px #000068,
+    0 0 0 2px #000;
+  background: #000068;
+  cursor: pointer;
+  animation: combat-scene-in 0.18s steps(2) both;
+}
+
+.talk-box .portrait {
+  border: 2px solid #f8f8f8;
+  box-shadow: 0 0 0 1px #000;
+}
+
+.talk-box__body {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.talk-box__name {
+  margin: 0;
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.5rem;
+  color: #f8d030;
+  letter-spacing: 0.06em;
+}
+
+.talk-box__line {
+  margin: 0;
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.48rem;
+  line-height: 1.65;
+  color: #f8f8f8;
+  min-height: 2.6em;
+}
+
+.talk-box__caret {
+  position: absolute;
+  right: 0.15rem;
+  bottom: 0;
+  font-size: 0.55rem;
+  color: #f8f8f8;
+  animation: talk-caret 0.55s steps(2) infinite;
+}
+
+@keyframes talk-caret {
+  0%,
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 0.25;
+    transform: translateY(2px);
+  }
+}
+
 .unit-card__name {
   margin: 0;
   font-family: var(--font-display);
@@ -790,6 +865,73 @@
 
 .forecast p {
   margin: 0.2rem 0;
+}
+
+.forecast__crit {
+  margin: 0.35rem 0 0;
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.4rem;
+  color: #f8d030;
+}
+
+.forecast-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.forecast-strip__stats {
+  list-style: none;
+  margin: 0;
+  padding: 0.3rem 0.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  border: 2px solid #f8f8f8;
+  background: #000068;
+}
+
+.forecast-strip__stats li {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.forecast-strip__x2 {
+  margin-left: 0.2rem;
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.4rem;
+  color: #58f858;
+}
+
+.forecast-strip__tri {
+  margin: 0;
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.4rem;
+  color: #f8d030;
+  letter-spacing: 0.06em;
+}
+
+.forecast-strip--compact .forecast-strip__stats {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.85rem;
+  padding: 0.2rem 0.35rem;
+  border-width: 1px;
+}
+
+.battle__hud-forecast {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem 0.85rem;
+  margin-top: 0.35rem;
+}
+
+.battle__hud-crit {
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.4rem;
+  color: #f8d030;
 }
 
 .battle__equip {
@@ -1022,9 +1164,33 @@
 .combat-scene__arena > .battler,
 .combat-scene__arena > .combat-scene__slash,
 .combat-scene__arena > .combat-scene__arrow,
-.combat-scene__arena > .combat-scene__bolt {
+.combat-scene__arena > .combat-scene__bolt,
+.combat-scene__arena > .combat-scene__spell-fx,
+.combat-scene__arena > .spell-fx {
   position: relative;
   z-index: 1;
+}
+
+.spell-fx {
+  display: block;
+  flex-shrink: 0;
+  align-self: center;
+  margin-bottom: 3.5rem;
+  animation: spell-fx-fly 0.55s steps(6) both;
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.45));
+}
+
+@keyframes spell-fx-fly {
+  from {
+    background-position-x: 0;
+    transform: translateX(-28px) scale(0.7);
+    opacity: 0.35;
+  }
+  to {
+    background-position-x: calc(var(--spell-fx-size, 48px) * -6);
+    transform: translateX(36px) scale(1.2);
+    opacity: 1;
+  }
 }
 
 /* Indoor / night-ish skies for castle / shrine / warp */
@@ -1225,7 +1391,7 @@
 }
 
 .battler--strike {
-  animation: battler-strike-frames 0.42s steps(3) both, battler-lunge 0.38s ease-out;
+  animation: battler-strike-frames 0.55s steps(5) both, battler-lunge 0.5s ease-out;
 }
 
 .battler--hit {
@@ -1238,7 +1404,7 @@
 
 @keyframes battler-strike-frames {
   from { background-position-y: 0; }
-  to { background-position-y: -144px; /* 3 × 48px */ }
+  to { background-position-y: calc(var(--battler-cell, 48px) * -5); }
 }
 
 @keyframes battler-lunge {
@@ -1452,6 +1618,136 @@
   color: #58f858;
 }
 
+/* NES Gaiden level-up panel (bank000 EXP + caret gains) */
+.level-up {
+  min-width: min(22rem, 92vw);
+  animation: combat-scene-in 0.22s steps(3) both;
+}
+.level-up__banner {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 0.55rem;
+}
+.level-up__title {
+  margin: 0;
+  text-align: center;
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.55rem;
+  color: #f8d030;
+  letter-spacing: 0.1em;
+}
+.level-up__name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0.65rem 0 0.35rem;
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.6rem !important;
+  color: #f8f8f8 !important;
+}
+.level-up__lv {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.45rem;
+  color: #c8c8f8;
+}
+.level-up__gains {
+  list-style: none;
+  margin: 0.55rem 0 1rem;
+  padding: 0.45rem 0.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  border: 2px solid #f8f8f8;
+  background: #000068;
+}
+.level-up__gains li {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.45rem;
+  color: #f8f8f8;
+}
+.level-up__none {
+  color: #8888b0;
+  justify-content: center;
+}
+.level-up__fallback {
+  min-width: 1.5rem;
+  color: #f8d030;
+}
+.nes-caret {
+  animation: level-up-caret 0.55s steps(2) infinite;
+}
+@keyframes level-up-caret {
+  0%,
+  100% {
+    filter: brightness(1);
+    transform: translateY(0);
+  }
+  50% {
+    filter: brightness(1.45);
+    transform: translateY(-1px);
+  }
+}
+
+/* Mila shrine class-change ceremony */
+.battle__overlay--promote {
+  z-index: 40;
+}
+
+.promote-ceremony {
+  min-width: min(24rem, 94vw);
+  animation: combat-scene-in 0.22s steps(3) both;
+}
+
+.promote-ceremony__title {
+  margin: 0 0 0.75rem;
+  text-align: center;
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.55rem;
+  color: #f8d030;
+  letter-spacing: 0.12em;
+}
+
+.promote-ceremony__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.promote-ceremony__copy {
+  flex: 1;
+  text-align: center;
+}
+
+.promote-ceremony__name {
+  margin: 0 0 0.45rem;
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.55rem !important;
+  color: #f8f8f8 !important;
+}
+
+.promote-ceremony__path {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  margin: 0;
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.4rem;
+  color: #c8c8f8;
+}
+
+.promote-ceremony__to {
+  color: #58f858;
+}
+
 .title__cta {
   padding: 0.65rem 1.1rem;
   background: var(--gold);
@@ -1485,11 +1781,27 @@
 }
 
 .combat-scene .battler--strike {
-  animation: battler-strike-frames 0.42s steps(3) both, battler-lunge 0.38s ease-out;
+  animation: battler-strike-frames 0.55s steps(5) both, battler-lunge 0.5s ease-out;
 }
-@keyframes battler-strike-frames {
-  from { background-position-y: 0; }
-  to { background-position-y: calc(var(--battler-cell, 48px) * -3); }
+
+.combat-scene--shake {
+  animation: combat-scene-in 0.18s steps(3) both, combat-shake 0.35s steps(4);
+}
+
+@keyframes combat-shake {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(-3px, 1px);
+  }
+  50% {
+    transform: translate(3px, -1px);
+  }
+  75% {
+    transform: translate(-2px, 0);
+  }
 }
 .combat-scene__slash,
 .combat-scene__arrow,
@@ -1497,6 +1809,9 @@
   bottom: 4.5rem;
   transform: scale(1.75);
   transform-origin: center bottom;
+}
+.combat-scene .spell-fx {
+  margin-bottom: 4.25rem;
 }
 
 .combat-scene__hp {
@@ -1519,4 +1834,72 @@
 }
 .combat-scene__side--enemy .combat-scene__hp i {
   background: #f85858;
+}
+
+/* NES bank000 combat HUD (HIT/ATC/DEF + digit font) */
+.combat-hud {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+  color: #f8f8f8;
+  font-family: "Press Start 2P", monospace;
+}
+.combat-hud--right {
+  text-align: right;
+  align-items: flex-end;
+}
+.combat-hud__name {
+  margin: 0;
+  font-size: 0.55rem;
+  color: #f8f8f8;
+  letter-spacing: 0.04em;
+}
+.combat-hud__class {
+  margin: 0;
+  font-size: 0.38rem;
+  color: #c8c8f8;
+}
+.combat-hud__hp {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-top: 0.15rem;
+}
+.combat-hud--right .combat-hud__hp {
+  flex-direction: row-reverse;
+}
+.combat-hud__slash {
+  font-size: 0.45rem;
+  color: #a8a8d8;
+  padding: 0 2px;
+}
+.combat-hud__stats {
+  list-style: none;
+  margin: 0.2rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.combat-hud__stats li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.combat-hud--right .combat-hud__stats li {
+  flex-direction: row-reverse;
+}
+.nes-digits,
+.nes-label,
+.nes-hp-pips {
+  display: inline-flex;
+  align-items: center;
+  line-height: 0;
+}
+.nes-digits i,
+.nes-label i,
+.nes-hp-pips i,
+.nes-heart {
+  display: inline-block;
 }
