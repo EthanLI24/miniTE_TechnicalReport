@@ -1,0 +1,112 @@
+From 0f3651b701b43b817ea726500d812eb8cc53f981 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 20:18:22 +0000
+Subject: [PATCH] APU DMC $4012 sample-address register
+
+---
+ scripts/verify-systems.mjs |  4 ++++
+ src/engine/sfx.ts          | 28 +++++++++++++++++++++++++---
+ 2 files changed, 29 insertions(+), 3 deletions(-)
+
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index cddd2b9..8e13ecb 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -2114,6 +2114,10 @@ mustInclude(
+     "$4013 sample length",
+     "(N + 1) × 16",
+     "sampleLength: 1",
++    "nesDmcSampleAddress",
++    "$4012 sample address",
++    "$C000 + N×64",
++    "sampleAddress: 0x00",
+   ],
+   "nes-2a03-dmc-loop-irq",
+ );
+diff --git a/src/engine/sfx.ts b/src/engine/sfx.ts
+index f4350fd..8a28c91 100644
+--- a/src/engine/sfx.ts
++++ b/src/engine/sfx.ts
+@@ -628,9 +628,15 @@ type DmcOpts = {
+   /**
+    * $4013 sample length register (0–255). Hardware bytes = (N + 1) × 16.
+    * When unset, derive a length from `dur` so one-shots still fit the buffer.
+-   * Still WEAK vs authentic NSF sample banks ($4012 address unused).
++   * Still WEAK vs authentic NSF sample banks.
+    */
+   sampleLength?: number;
++  /**
++   * $4012 sample address register (0–255). Hardware start =
++   * $C000 + (N × 64). Tracked for APU register parity; Web Audio still uses
++   * synthetic delta shapes — ROM/NSF sample banks remain WEAK.
++   */
++  sampleAddress?: number;
+ };
+ 
+ /**
+@@ -642,6 +648,15 @@ export function nesDmcSampleBytes(lengthReg: number): number {
+   return (n + 1) * 16;
+ }
+ 
++/**
++ * Map $4012 sample-address register → CPU start address ($C000 + N×64).
++ * Sample payloads from ROM/NSF are still WEAK — address is register parity only.
++ */
++export function nesDmcSampleAddress(addressReg: number): number {
++  const n = Math.max(0, Math.min(255, addressReg | 0));
++  return 0xc000 + n * 64;
++}
++
+ function dmcKick(
+   dur = 0.09,
+   gain = 0.028,
+@@ -666,6 +681,10 @@ function dmcKick(
+   const clocksPerSample = dmcHz / ac.sampleRate;
+   let level = 64; // mid 7-bit counter
+   let clockAcc = 0;
++  // $4012 sample address — register parity only (no ROM bank fetch yet)
++  if (opts.sampleAddress != null) {
++    void nesDmcSampleAddress(opts.sampleAddress);
++  }
+   // $4013 sample length — (N+1)*16 bytes; fallback matches prior dur-derived window
+   const sampleBytes =
+     opts.sampleLength != null
+@@ -992,11 +1011,12 @@ function tickBgm() {
+     });
+   }
+   if (bgmKind === "map" && bgmStep % 8 === 0) {
+-    // Soft DMC footfall — $4013 length ≈ 1 (32 bytes) one-shot IRQ silence
++    // Soft DMC footfall — $4012/$4013 one-shot IRQ silence
+     dmcKick(0.06, 0.012, {
+       rateIndex: 10,
+       loop: false,
+       irq: true,
++      sampleAddress: 0x00,
+       sampleLength: 1,
+     });
+   }
+@@ -1005,6 +1025,7 @@ function tickBgm() {
+       rateIndex: 11,
+       loop: false,
+       irq: true,
++      sampleAddress: 0x10,
+       sampleLength: 2,
+     });
+   }
+@@ -1016,11 +1037,12 @@ function tickBgm() {
+       lengthIndex: 16,
+       lengthHalt: true,
+     });
+-    // Dungeon rumble uses loop bit + $4013 length for a short sustained DMC bed
++    // Dungeon rumble uses loop + $4012/$4013 for a short sustained DMC bed
+     dmcKick(0.1, 0.016, {
+       rateIndex: 9,
+       loop: true,
+       irq: false,
++      sampleAddress: 0x40,
+       sampleLength: 4,
+     });
+   }
+-- 
+2.43.0
+
