@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CHARACTERS } from "../data/characters";
-import { CLASSES } from "../data/classes";
+import { CLASSES, TILE_AVOID, TILE_DEF_BONUS, type TileKind } from "../data/classes";
 import type {
   BattleLogEntry,
   BattleUnit,
@@ -71,6 +71,7 @@ import { SlashFx } from "./SlashFx";
 import { Portrait } from "./Portrait";
 import { SpellFx } from "./SpellFx";
 import { UnitSprite } from "./UnitSprite";
+import { WeaponIcon } from "./WeaponIcon";
 import "./BattleView.css";
 
 const TILE_LABEL: Record<string, string> = {
@@ -1501,6 +1502,18 @@ export function BattleView({
                     · ({hover.x + 1},{hover.y + 1})
                   </span>
                 )}
+                {(() => {
+                  const tk = hoverTile as TileKind;
+                  const defB = TILE_DEF_BONUS[tk] ?? 0;
+                  const avo = TILE_AVOID[tk] ?? 0;
+                  if (!defB && !avo) return null;
+                  return (
+                    <span>
+                      {defB > 0 ? ` · 防御+${defB}` : ""}
+                      {avo > 0 ? ` · 回避+${avo}` : ""}
+                    </span>
+                  );
+                })()}
               </p>
             ) : (
               <p className="panel__muted">
@@ -2064,7 +2077,10 @@ function UnitCard({ unit }: { unit: BattleUnit }) {
             <NesDigits value={unit.hp} scale={2} />
             <span className="unit-card__slash">/</span>
             <NesDigits value={unit.maxHp} scale={2} />
-            <span className="unit-card__wpn"> · {equippedWeapon(unit).name}</span>
+            <span className="unit-card__wpn">
+              <WeaponIcon kind={equippedWeapon(unit).kind} scale={1} />
+              {equippedWeapon(unit).name}
+            </span>
           </p>
         </div>
       </div>

@@ -475,6 +475,28 @@
   line-height: 1.6;
 }
 
+.wmap__shop-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-wrap: wrap;
+}
+
+.wmap__shop-item .weapon-icon {
+  flex-shrink: 0;
+}
+
+.wmap ul:not(.wmap__shop-stock) li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+}
+
+.wmap ul:not(.wmap__shop-stock) .wmap__shop-item {
+  flex: 1;
+}
+
 .wmap__shop-price {
   color: #f8d878;
 }

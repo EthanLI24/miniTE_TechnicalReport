@@ -24,6 +24,7 @@ import { playSfx, startBgm, stopBgm, unlockAudio } from "../engine/sfx";
 import { NesDigits, NesHeart, PromoteCeremony } from "./CombatHud";
 import { Portrait } from "./Portrait";
 import { UnitSprite } from "./UnitSprite";
+import { WeaponIcon } from "./WeaponIcon";
 import {
   addGold,
   advanceWorldTurn,
@@ -1060,9 +1061,13 @@ function ShopPanel({
           const canUse = classCanUseWeapon(classId, wid, buyer);
           return (
             <li key={wid}>
-              <span>
+              <span className="wmap__shop-item">
+                <WeaponIcon kind={w.kind} scale={1} />
                 {w.name}
-                <span className="wmap__shop-price"> · {w.cost}G</span>
+                <span className="wmap__shop-price">
+                  {" "}
+                  · <NesDigits value={w.cost} scale={2} pad={0} />G
+                </span>
               </span>
               <button
                 type="button"
@@ -1088,10 +1093,18 @@ function ShopPanel({
             const sell = Math.floor(w.cost / 2);
             return (
               <li key={wid}>
-                <span>
+                <span className="wmap__shop-item">
+                  <WeaponIcon kind={w.kind} scale={1} />
                   {w.name}
                   {on ? "（装备中）" : ""}
-                  {sell > 0 ? ` · 售价 ${sell}G` : ""}
+                  {sell > 0 ? (
+                    <>
+                      {" "}
+                      · 售价 <NesDigits value={sell} scale={2} pad={0} />G
+                    </>
+                  ) : (
+                    ""
+                  )}
                 </span>
                 <button
                   type="button"

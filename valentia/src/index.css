@@ -12,8 +12,13 @@
   --player-glow: #5ba3c9;
   --enemy: #8b2942;
   --enemy-glow: #d45a72;
-  --move: rgba(42, 98, 133, 0.38);
-  --attack: rgba(196, 92, 38, 0.42);
+  /* NES Gaiden range overlay — stronger blue / red + 1×1 dither */
+  --move: rgba(40, 88, 208, 0.52);
+  --attack: rgba(208, 40, 48, 0.52);
+  --move-dither: repeating-conic-gradient(rgba(248, 248, 248, 0.22) 0% 25%, transparent 0% 50%)
+    50% / 4px 4px;
+  --attack-dither: repeating-conic-gradient(rgba(248, 216, 120, 0.28) 0% 25%, transparent 0% 50%)
+    50% / 4px 4px;
   --tile-plains: #a8bf96;
   --tile-forest: #4d6b48;
   --tile-mountain: #7d8674;

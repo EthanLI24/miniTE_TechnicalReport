@@ -1633,13 +1633,49 @@ for (const art of [
   "public/art/map-cursor.png",
   "public/art/cmd-cursor.png",
   "public/art/arrow-fx.png",
+  "public/art/weapon-icons.png",
 ]) {
   if (!existsSync(join(root, art))) {
     console.error("FAIL missing art", art);
     process.exit(1);
   }
 }
-console.log("OK art-atlases", 19);
+console.log("OK art-atlases", 20);
+mustInclude(
+  "scripts/build-weapon-icons.py",
+  ["bank011", "ICONS", "weapon-icons.png", "COUNT = 8"],
+  "weapon-icons-build",
+);
+mustInclude(
+  "src/components/WeaponIcon.tsx",
+  ["weaponIconIndex", "weapon-icons.png", "COUNT = 8"],
+  "weapon-icon-component",
+);
+mustInclude(
+  "src/components/WorldMapView.tsx",
+  ["WeaponIcon", "wmap__shop-item"],
+  "weapon-icon-shop",
+);
+mustInclude(
+  "src/components/WorldMapView.css",
+  ["wmap__shop-item", "weapon-icon"],
+  "weapon-icon-shop-css",
+);
+mustInclude(
+  "src/components/BattleView.tsx",
+  ["TILE_DEF_BONUS", "TILE_AVOID", "防御+", "回避+", "WeaponIcon"],
+  "terrain-def-avoid-tips",
+);
+mustInclude(
+  "src/index.css",
+  ["--move-dither", "--attack-dither"],
+  "nes-range-dither-vars",
+);
+mustInclude(
+  "src/components/BattleView.css",
+  ["--move-dither", "--attack-dither", "range-blink", "unit-card__wpn"],
+  "nes-range-dither-css",
+);
 mustInclude(
   "scripts/build-slash-fx.py",
   ["bank002", "MELEE", "BOW", "SPARK", "bank007", "ROWS = 3", "FRAMES = 4"],
