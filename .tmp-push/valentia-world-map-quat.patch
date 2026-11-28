@@ -1,0 +1,58 @@
+From 471b9c80565bf8b036f4d5cc9bc9d5af14efbc0f Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 20:10:06 +0000
+Subject: [PATCH] World-map quaternary landmark flag pip densify
+
+Overworld landmark stamps get an SE flag/base pip under tertiary
+roof chrome; full ROM overworld OAM tables remain WEAK.
+---
+ scripts/build-world-map.py | 7 ++++++-
+ scripts/verify-systems.mjs | 3 +++
+ 2 files changed, 9 insertions(+), 1 deletion(-)
+
+diff --git a/scripts/build-world-map.py b/scripts/build-world-map.py
+index 8960c02..ad55844 100644
+--- a/scripts/build-world-map.py
++++ b/scripts/build-world-map.py
+@@ -95,6 +95,8 @@ def main() -> None:
+     fort = tile(sheet, 14, 11)
+     # Dense tertiary landmark roof pip — hand-placed; full ROM overworld OAM still WEAK
+     roof_pip = tile(sheet, 14, 9)
++    # Quaternary landmark flag/base pip — denser overworld OAM (full ROM still WEAK)
++    flag_pip = tile(sheet, 15, 9)
+     for x, y, t in [
+         (7, 21, village),   # Ram
+         (20, 14, castle),   # Zofia
+@@ -108,11 +110,14 @@ def main() -> None:
+         if 0 <= x < W and 0 <= y < H:
+             composed = t.copy()
+             composed.paste(roof_pip, (0, 0), roof_pip)
++            # Quaternary SE flag/base pip
++            flag = flag_pip.crop((TW // 2, TW // 2, TW, TW))
++            composed.paste(flag, (TW // 2, TW // 2), flag)
+             out.paste(composed, (x * TW, y * TW))
+ 
+     OUT.parent.mkdir(parents=True, exist_ok=True)
+     out.save(OUT)
+-    print(f"wrote {OUT} {out.size} tertiary-pip=True")
++    print(f"wrote {OUT} {out.size} tertiary-pip=True quaternary-flag-pip=True")
+ 
+ 
+ if __name__ == "__main__":
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 21cab01..9387c0f 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -2668,6 +2668,9 @@ mustInclude(
+     "Dense tertiary landmark roof pip",
+     "full ROM overworld OAM still WEAK",
+     "roof_pip",
++    "flag_pip",
++    "Quaternary SE flag/base pip",
++    "quaternary-flag-pip=True",
+   ],
+   "world-map-tertiary-pip",
+ );
+-- 
+2.43.0
+
