@@ -7,7 +7,7 @@ Steps:
 1. Clone or cd into Valentia. Fetch and checkout:
    git fetch origin cursor/battle-terrain-tiles-5367
    git checkout -B cursor/battle-terrain-tiles-5367 origin/cursor/battle-terrain-tiles-5367
-   Confirm HEAD already includes "Map-cursor quaternary SE tip pip densify" (or tip newer). If map-cursor quat is missing, STOP and report — do not apply on older tip.
+   Confirm HEAD starts at d00f8c1 (Map-cursor quaternary SE tip pip densify) or newer tip that already includes map-cursor quat.
 2. Download the patch (raw from mirror):
    curl -fsSL -o /tmp/valentia-cmd-cursor-quat.patch \
      "https://raw.githubusercontent.com/EthanLI24/miniTE_TechnicalReport/cursor/duty-landmarks-crt-5367/.tmp-push/valentia-cmd-cursor-quat.patch"
