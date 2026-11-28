@@ -1,0 +1,55 @@
+From 7d4a34f127fd7e7551d0cc2f159837160110ec9e Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 20:43:01 +0000
+Subject: [PATCH] APU noise $400E bits 0-3 period register map
+
+---
+ scripts/verify-systems.mjs | 10 ++++++++++
+ src/engine/sfx.ts          | 10 ++++++++++
+ 2 files changed, 20 insertions(+)
+
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 3e10b7b..1618334 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -1970,6 +1970,16 @@ mustInclude(
+   ],
+   "nes-2a03-status-read",
+ );
++mustInclude(
++  "src/engine/sfx.ts",
++  [
++    "nesNoisePeriodFromReg",
++    "$400E bits 0–3",
++    "NES_NOISE_NTSC_PERIODS",
++  ],
++  "nes-2a03-noise-period-register",
++);
++
+ mustInclude(
+   "scripts/build-battler-atlases.py",
+   [
+diff --git a/src/engine/sfx.ts b/src/engine/sfx.ts
+index 8a0fb44..65bcac3 100644
+--- a/src/engine/sfx.ts
++++ b/src/engine/sfx.ts
+@@ -206,6 +206,16 @@ export const NES_NOISE_NTSC_PERIODS = [
+   4, 8, 16, 32, 64, 96, 128, 160, 202, 254, 380, 508, 762, 1016, 2034, 4068,
+ ] as const;
+ 
++/**
++ * Map $400E bits 0–3 (noise period select) to the NTSC timer-period table.
++ * Hardware clocks the LFSR every N CPU cycles from this index. Still WEAK
++ * vs authentic NSF — no ROM phrase / noise-instrument tables.
++ */
++export function nesNoisePeriodFromReg(bits03: number): number {
++  const i = Math.max(0, Math.min(15, bits03 | 0));
++  return NES_NOISE_NTSC_PERIODS[i]!;
++}
++
+ /** Map a 2A03 noise period index (0–15) → WebAudio sample hold count. */
+ export function nesNoiseHoldSamples(
+   periodIndex: number,
+-- 
+2.43.0
+
