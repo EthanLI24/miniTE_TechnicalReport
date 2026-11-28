@@ -1,0 +1,117 @@
+From 01b97e48a1fb2115d83aa06b904711164bf84a09 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 20:47:37 +0000
+Subject: [PATCH] Talk-window + combat-ui senary densify
+
+---
+ scripts/build-combat-ui.py   | 10 +++++++++-
+ scripts/build-talk-window.py |  8 +++++++-
+ scripts/verify-systems.mjs   |  7 +++++++
+ 3 files changed, 23 insertions(+), 2 deletions(-)
+
+diff --git a/scripts/build-combat-ui.py b/scripts/build-combat-ui.py
+index 10a3f6a..ba5cf7f 100644
+--- a/scripts/build-combat-ui.py
++++ b/scripts/build-combat-ui.py
+@@ -74,9 +74,12 @@ def main() -> None:
+     DIGIT_EDGE = to_white(tile8(bank, 2, 14))
+     # Quinary digit NW pip — denser HUD OAM (full ROM tables still WEAK)
+     DIGIT_NW = to_white(tile8(bank, 3, 14))
++    # Senary digit SE pip — denser HUD OAM (full ROM tables still WEAK)
++    DIGIT_SE = to_white(tile8(bank, 4, 14))
+     for d in digits:
+         d.paste(DIGIT_EDGE, (6, 6), DIGIT_EDGE)
+         d.paste(DIGIT_NW, (0, 0), DIGIT_NW)
++        d.paste(DIGIT_SE, (6, 0), DIGIT_SE)
+     heart = to_red(tile8(bank, 13, 14))
+     # Dense tertiary heart pip — hand-placed; full ROM HUD OAM still WEAK
+     HEART_PIP = (12, 14)
+@@ -104,6 +107,10 @@ def main() -> None:
+     CARET_MID = (6, 12)
+     caret_mid = to_lime(tile8(bank, *CARET_MID))
+     caret.paste(caret_mid, (2, 2), caret_mid)
++    # Senary caret base pip (full ROM HUD OAM still WEAK)
++    CARET_BASE = (7, 12)
++    caret_base = to_lime(tile8(bank, *CARET_BASE))
++    caret.paste(caret_base, (0, 4), caret_base)
+     kan_def = to_white(tile8(bank, 0, 15))  # 守
+     kan_spd = to_white(tile8(bank, 1, 15))  # 速
+     kan_skl = to_white(tile8(bank, 2, 15))  # 技
+@@ -125,7 +132,8 @@ def main() -> None:
+     print(
+         f"wrote {OUT} {atlas.size[0]}x{atlas.size[1]} rows={ROWS} "
+         "(NES bank000 HUD) tertiary-pip=True quaternary-digit-pip=True "
+-        "quinary-digit-nw-pip=True quinary-caret-mid-pip=True"
++        "quinary-digit-nw-pip=True quinary-caret-mid-pip=True "
++        "senary-digit-se-pip=True senary-caret-base-pip=True"
+     )
+ 
+ 
+diff --git a/scripts/build-talk-window.py b/scripts/build-talk-window.py
+index b0fe7e2..6959544 100644
+--- a/scripts/build-talk-window.py
++++ b/scripts/build-talk-window.py
+@@ -21,6 +21,8 @@ EDGE_PIP = (4, 12)
+ INNER_PIP = (5, 12)
+ # Quinary outer rim pip — denser dialog chrome (full ROM OAM still WEAK)
+ OUTER_PIP = (6, 12)
++# Senary mid-edge pip — denser dialog chrome (full ROM OAM still WEAK)
++MID_PIP = (7, 12)
+ BORDER = (248, 248, 248, 255)
+ INNER = (0, 0, 104, 255)  # matches .talk-box #000068
+ 
+@@ -80,6 +82,7 @@ def main() -> None:
+     edge = tile8(bank, *EDGE_PIP)
+     inner = tile8(bank, *INNER_PIP)
+     outer = tile8(bank, *OUTER_PIP)
++    mid = tile8(bank, *MID_PIP)
+ 
+     def with_pip(base: Image.Image, pip: Image.Image, at=(0, 0)) -> Image.Image:
+         out = base.copy()
+@@ -93,6 +96,8 @@ def main() -> None:
+         out.paste(inner, (4, 4), inner)
+         # Quinary outer rim pip (full ROM dialog OAM still WEAK)
+         out.paste(outer, (2, 2), outer)
++        # Senary mid-edge pip (full ROM dialog OAM still WEAK)
++        out.paste(mid, (0, 4), mid)
+         return out
+ 
+     tiles = {
+@@ -115,7 +120,8 @@ def main() -> None:
+     print(
+         f"wrote {OUT} {atlas.size[0]}x{atlas.size[1]} "
+         "(9-slice talk window) tertiary-pip=True quaternary-inner-pip=True "
+-        "quinary-outer-rim-pip=True"
++        "quinary-outer-rim-pip=True "
++        "senary-mid-edge-pip=True"
+     )
+ 
+ 
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index cf8f7f0..8ed9442 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -2941,6 +2941,10 @@ mustInclude(
+     "Quinary caret mid-shaft pip",
+     "quinary-digit-nw-pip=True",
+     "quinary-caret-mid-pip=True",
++    "Senary digit SE pip",
++    "Senary caret base pip",
++    "senary-digit-se-pip=True",
++    "senary-caret-base-pip=True",
+   ],
+   "combat-ui-tertiary-pip",
+ );
+@@ -3014,6 +3018,9 @@ mustInclude(
+     "OUTER_PIP",
+     "Quinary outer rim pip",
+     "quinary-outer-rim-pip=True",
++    "MID_PIP",
++    "Senary mid-edge pip",
++    "senary-mid-edge-pip=True",
+   ],
+   "talk-window-tertiary-pip",
+ );
+-- 
+2.43.0
+
