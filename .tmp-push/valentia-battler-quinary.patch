@@ -1,0 +1,81 @@
+From 7b40393df8071622402e6e83464fd7aecd040e24 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 20:34:57 +0000
+Subject: [PATCH] Battler quinary cav/armor/infantry/hurt densify
+
+---
+ scripts/build-battler-atlases.py | 12 ++++++++++++
+ scripts/verify-systems.mjs       |  6 ++++++
+ 2 files changed, 18 insertions(+)
+
+diff --git a/scripts/build-battler-atlases.py b/scripts/build-battler-atlases.py
+index 0051e86..5945bb5 100644
+--- a/scripts/build-battler-atlases.py
++++ b/scripts/build-battler-atlases.py
+@@ -328,6 +328,9 @@ def assemble_cavalry_frame(
+         # Quaternary hoof spark OAM under gallop (full ROM tables still WEAK)
+         hoof = tile8(bank, 14, 19)
+         canvas.paste(hoof, (12, max(0, 12 + bob)), hoof)
++        # Quinary mane flash OAM on gallop (full ROM tables still WEAK)
++        flash = tile8(bank, 15, 19)
++        canvas.paste(flash, (4, max(0, bob)), flash)
+     return canvas
+ 
+ 
+@@ -368,6 +371,9 @@ def assemble_armor_frame(
+         # Quaternary crest flash OAM on thrust (full ROM tables still WEAK)
+         crest = tile8(bank, 10, 18)
+         canvas.paste(crest, (12, 0), crest)
++        # Quinary pauldron spark OAM on thrust (full ROM tables still WEAK)
++        pad = tile8(bank, 11, 18)
++        canvas.paste(pad, (0, 0), pad)
+     return canvas
+ 
+ 
+@@ -455,6 +461,9 @@ def assemble_infantry_frame(
+         # Quaternary foot-dust OAM under swing (full ROM tables still WEAK)
+         dust = tile8(bank, 15, 4)
+         canvas.paste(dust, (0, 12), dust)
++        # Quinary blade-trail OAM on swing (full ROM tables still WEAK)
++        trail = tile8(bank, 15, 3)
++        canvas.paste(trail, (min(8, blade_x + 6), max(0, blade_y + 1)), trail)
+     return canvas
+ 
+ 
+@@ -615,6 +624,9 @@ def assemble_hurt_flash(
+     # Quaternary impact dust — denser hurt OAM (full ROM tables still WEAK)
+     dust = tile8(flash_bank, 1, 18)
+     canvas.paste(dust, (1, 12), dust)
++    # Quinary recoil shard OAM on hurt (full ROM tables still WEAK)
++    shard = tile8(flash_bank, 0, 18)
++    canvas.paste(shard, (12, 6), shard)
+     return canvas
+ 
+ 
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 1595878..feb3cbf 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -2212,6 +2212,10 @@ mustInclude(
+     "Quaternary bless-spark OAM on raise",
+     "Quaternary bowtip glint OAM on draw",
+     "Quaternary step-dust OAM under carry",
++    "Quinary mane flash OAM on gallop",
++    "Quinary pauldron spark OAM on thrust",
++    "Quinary blade-trail OAM on swing",
++    "Quinary recoil shard OAM on hurt",
+   ],
+   "dense-oam-cavalry-armor-monster-caster",
+ );
+@@ -2231,6 +2235,8 @@ mustInclude(
+     "bank002 slash/flash OAM pips",
+     "Quaternary impact dust",
+     "Quaternary foot-dust OAM under swing",
++    "Quinary recoil shard OAM on hurt",
++    "Quinary blade-trail OAM on swing",
+   ],
+   "dense-oam-hurt-flash",
+ );
+-- 
+2.43.0
+

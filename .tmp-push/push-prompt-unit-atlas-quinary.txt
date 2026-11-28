@@ -7,7 +7,7 @@ Steps:
 1. Clone or cd into Valentia. Fetch and checkout:
    git fetch origin cursor/battle-terrain-tiles-5367
    git checkout -B cursor/battle-terrain-tiles-5367 origin/cursor/battle-terrain-tiles-5367
-   Confirm HEAD includes the APU envelope start flag ($4003/$400F) commit (or tip after accef41 that already has that commit). If tip is still only accef41 without the envelope-start commit, WAIT — do not apply until that tip lands, or rebase: pull tip then apply.
+   Confirm HEAD starts at 5275238 (APU envelope start flag ($4003/$400F)) or newer tip that already includes that commit.
 2. Download the patch (raw from mirror):
    curl -fsSL -o /tmp/valentia-unit-atlas-quinary.patch \
      "https://raw.githubusercontent.com/EthanLI24/miniTE_TechnicalReport/cursor/duty-landmarks-crt-5367/.tmp-push/valentia-unit-atlas-quinary.patch"
