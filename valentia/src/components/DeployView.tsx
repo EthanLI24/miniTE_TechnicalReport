@@ -3,6 +3,7 @@ import { CHARACTERS } from "../data/characters";
 import { CLASSES } from "../data/classes";
 import type { ChapterDef, RosterUnitState } from "../data/types";
 import { Portrait } from "./Portrait";
+import { UnitSprite } from "./UnitSprite";
 import "./BattleView.css";
 
 interface Props {
@@ -76,7 +77,22 @@ export function DeployView({ chapter, roster, units, onConfirm, onCancel }: Prop
             const lock = forced.includes(id);
             return (
               <li key={id} className={on ? "deploy__row deploy__row--on" : "deploy__row"}>
-                <Portrait characterId={id} classId={st?.classId ?? c.classId} name={c.name} size={40} />
+                <span className="deploy__sprites" aria-hidden>
+                  <UnitSprite
+                    name={c.name}
+                    classId={st?.classId ?? c.classId}
+                    team="player"
+                    hp={st?.maxHp ?? c.maxHp}
+                    maxHp={st?.maxHp ?? c.maxHp}
+                    selected={on}
+                  />
+                  <Portrait
+                    characterId={id}
+                    classId={st?.classId ?? c.classId}
+                    name={c.name}
+                    size={40}
+                  />
+                </span>
                 <div className="deploy__meta">
                   <strong>{c.name}</strong>
                   <span>

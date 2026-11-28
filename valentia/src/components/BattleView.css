@@ -85,6 +85,109 @@
   background: #400000;
 }
 
+/* NES Gaiden PLAYER / ENEMY PHASE wipe */
+.phase-banner {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-content: center;
+  gap: 0.55rem;
+  pointer-events: none;
+  animation: phase-banner-wipe 0.9s steps(6) both;
+}
+
+.phase-banner--player {
+  background: #000080;
+}
+
+.phase-banner--enemy {
+  background: #880000;
+}
+
+.phase-banner__label {
+  font-family: "Press Start 2P", monospace;
+  font-size: clamp(0.85rem, 3.5vw, 1.35rem);
+  letter-spacing: 0.18em;
+  color: #f8f8f8;
+  text-align: center;
+  text-shadow: 3px 0 #000, -3px 0 #000, 0 3px #000, 0 -3px #000;
+}
+
+.phase-banner__sub {
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.55rem;
+  letter-spacing: 0.2em;
+  color: #f8d030;
+  text-align: center;
+}
+
+@keyframes phase-banner-wipe {
+  0% {
+    opacity: 0;
+    clip-path: inset(50% 0 50% 0);
+  }
+  20% {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+  75% {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+  100% {
+    opacity: 0;
+    clip-path: inset(50% 0 50% 0);
+  }
+}
+
+.combat-triangle {
+  position: absolute !important;
+  left: 50%;
+  top: 10%;
+  z-index: 6 !important;
+  transform: translateX(-50%);
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.55rem;
+  letter-spacing: 0.08em;
+  color: #f8d030;
+  text-shadow: 2px 0 #000, -2px 0 #000, 0 2px #000, 0 -2px #000;
+  animation: combat-triangle-flash 0.7s steps(4) both;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+@keyframes combat-triangle-flash {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) scale(0.6);
+  }
+  35% {
+    opacity: 1;
+    transform: translateX(-50%) scale(1.15);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+  }
+}
+
+.combat-scene--triangle .combat-scene__arena {
+  box-shadow: inset 0 0 0 3px #f8d030;
+}
+
+.combat-scene__hit-spark--tri-b {
+  right: 28% !important;
+  top: 28% !important;
+  animation-delay: 0.06s;
+}
+
+.combat-scene__hit-spark--tri-c {
+  right: 16% !important;
+  top: 42% !important;
+  animation-delay: 0.12s;
+}
+
 .battle__objective {
   margin: 0;
   font-size: 0.72rem;
@@ -602,6 +705,12 @@
   padding: 0.3rem 0.4rem;
   border: 2px solid #f8f8f8;
   background: transparent;
+}
+
+.deploy__sprites {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
 }
 
 .deploy__row--on {

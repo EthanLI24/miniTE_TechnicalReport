@@ -195,7 +195,13 @@ export function BattleView({
     double?: boolean;
     /** 1 or 2 — remounts strike FX for a second swing. */
     swing?: number;
+    /** Whitewing Triangle Attack — guaranteed crit + △ banner. */
+    triangle?: boolean;
   } | null>(null);
+  /** Full-bleed NES PLAYER/ENEMY PHASE wipe. */
+  const [phaseBanner, setPhaseBanner] = useState<"player" | "enemy" | null>(
+    null,
+  );
   const [log, setLog] = useState<BattleLogEntry[]>([
     { id: 0, text: `${chapter.title} · ${chapter.subtitle}——${map.objective}` },
   ]);
@@ -382,11 +388,29 @@ export function BattleView({
     pushLog("—— 敌方回合 ——");
   }, [pushLog]);
 
+  // Gaiden full-screen PLAYER PHASE banner at battle start.
+  useEffect(() => {
+    setPhaseBanner("player");
+    playSfx("ok");
+    const t = window.setTimeout(() => setPhaseBanner(null), 900);
+    return () => clearTimeout(t);
+  }, []);
+
   // Advance player-turn counter when returning to the player phase.
+  // Gaiden PLAYER PHASE / ENEMY PHASE wipe on flip.
   const prevPhase = useRef(phase);
   useEffect(() => {
-    if (prevPhase.current === "enemy" && phase === "player") {
+    const prev = prevPhase.current;
+    if (prev === phase) return;
+    if (prev === "enemy" && phase === "player") {
       setPlayerTurn((t) => t + 1);
+    }
+    if (phase === "player" || phase === "enemy") {
+      setPhaseBanner(phase);
+      playSfx(phase === "player" ? "ok" : "combat");
+      const t = window.setTimeout(() => setPhaseBanner(null), 900);
+      prevPhase.current = phase;
+      return () => clearTimeout(t);
     }
     prevPhase.current = phase;
   }, [phase]);
@@ -491,6 +515,7 @@ export function BattleView({
           if (enemyBossQuote) pushLog(`「${atk.name}」${enemyBossQuote}`);
           const hud = combatHudStats(atk, def, map, playerTurn);
           const willDouble = forecastDamage(atk, def, map, playerTurn).double;
+          const tri = triangleAttackReady(next, atk, def);
           setCombatFx({
             atkId: atk.id,
             defId: def.id,
@@ -509,6 +534,7 @@ export function BattleView({
             terrain: tileAt(map, def.x, def.y) ?? "plains",
             double: willDouble,
             swing: 1,
+            triangle: tri,
             ...hud,
           });
           await wait(180);
@@ -891,6 +917,12 @@ export function BattleView({
             const bq = bossBattleQuoteFor(previewDef);
             if (bq) pushLog(`「${previewDef.name}」${bq}`);
             playSfx("combat");
+            const tri = triangleAttackReady(
+              unitsRef.current,
+              previewAtk,
+              previewDef,
+            );
+            if (tri) playSfx("fanfare");
             setCombatFx({
               atkId,
               defId,
@@ -909,6 +941,7 @@ export function BattleView({
               terrain: tileAt(map, previewDef.x, previewDef.y) ?? "plains",
               double: willDouble,
               swing: 1,
+              triangle: tri,
               ...combatHudStats(previewAtk, previewDef, map, playerTurn),
             });
           }
@@ -1626,6 +1659,20 @@ export function BattleView({
         </div>
       )}
 
+      {phaseBanner && (
+        <div
+          className={`phase-banner phase-banner--${phaseBanner}`}
+          aria-hidden
+        >
+          <span className="phase-banner__label">
+            {phaseBanner === "player" ? "PLAYER PHASE" : "ENEMY PHASE"}
+          </span>
+          <span className="phase-banner__sub">
+            {phaseBanner === "player" ? "我方回合" : "敌方回合"}
+          </span>
+        </div>
+      )}
+
       {combatFx && !talk && (
         <div
           className={[
@@ -1634,6 +1681,7 @@ export function BattleView({
             `combat-scene--${combatFx.style}`,
             `combat-scene--spell-${spellPalette(combatFx.spellId)}`,
             `combat-scene--terrain-${combatFx.terrain}`,
+            combatFx.triangle ? "combat-scene--triangle" : "",
             combatFx.popup?.crit && !combatFx.popup.miss
               ? "combat-scene--crt-flash"
               : "",
@@ -1655,6 +1703,11 @@ export function BattleView({
               className={`combat-scene__floor combat-scene__floor--${combatFx.terrain}`}
               aria-hidden
             />
+            {combatFx.triangle ? (
+              <span className="combat-triangle" aria-hidden>
+                △ 三角形攻击
+              </span>
+            ) : null}
             <BattlerSprite
               key={`atk-${combatFx.swing ?? 1}`}
               classId={combatFx.atkClass}
@@ -1684,6 +1737,22 @@ export function BattleView({
                 size={48}
                 className="combat-scene__hit-spark"
               />
+            ) : null}
+            {combatFx.triangle && combatFx.popup && !combatFx.popup.miss ? (
+              <>
+                <SlashFx
+                  key={`spark-b-${combatFx.swing ?? 1}`}
+                  kind="spark"
+                  size={36}
+                  className="combat-scene__hit-spark combat-scene__hit-spark--tri-b"
+                />
+                <SlashFx
+                  key={`spark-c-${combatFx.swing ?? 1}`}
+                  kind="spark"
+                  size={36}
+                  className="combat-scene__hit-spark combat-scene__hit-spark--tri-c"
+                />
+              </>
             ) : null}
             <BattlerSprite
               key={`def-${combatFx.swing ?? 1}`}

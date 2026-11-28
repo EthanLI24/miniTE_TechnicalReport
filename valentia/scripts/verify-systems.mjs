@@ -371,6 +371,33 @@ mustInclude(
   "triangle-attack",
 );
 mustInclude(
+  "src/components/BattleView.tsx",
+  [
+    "phase-banner",
+    "PLAYER PHASE",
+    "ENEMY PHASE",
+    "combat-triangle",
+    "triangle: tri",
+    "combat-scene--triangle",
+  ],
+  "nes-phase-banner-triangle-fx",
+);
+mustInclude(
+  "src/components/BattleView.css",
+  [
+    "phase-banner-wipe",
+    "phase-banner--player",
+    "phase-banner--enemy",
+    "combat-triangle-flash",
+  ],
+  "nes-phase-banner-css",
+);
+mustInclude(
+  "src/components/DeployView.tsx",
+  ["UnitSprite", "deploy__sprites", "Portrait"],
+  "nes-deploy-unit-sprites",
+);
+mustInclude(
   "src/data/weapons.ts",
   [
     "blessed_ring",
