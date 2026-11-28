@@ -1,0 +1,57 @@
+From 7a418fe9cda278d5ec1451952b9e21444003b003 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 21:45:09 +0000
+Subject: [PATCH] APU sweep channel mute gate (nesSweepChannelMute)
+
+---
+ scripts/verify-systems.mjs |  9 +++++++++
+ src/engine/sfx.ts          | 13 +++++++++++++
+ 2 files changed, 22 insertions(+)
+
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 062176f..3eb9186 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -1901,6 +1901,15 @@ mustInclude(
+   ],
+   "nes-2a03-noise-lfsr-clock",
+ );
++mustInclude(
++  "src/engine/sfx.ts",
++  [
++    "nesSweepChannelMute",
++    "nesSweepStep",
++    "null",
++  ],
++  "nes-2a03-sweep-channel-mute",
++);
+ mustInclude(
+   "src/engine/sfx.ts",
+   [
+diff --git a/src/engine/sfx.ts b/src/engine/sfx.ts
+index 7e4f69d..7297d15 100644
+--- a/src/engine/sfx.ts
++++ b/src/engine/sfx.ts
+@@ -540,6 +540,19 @@ export function nesSweepStep(
+   return next;
+ }
+ 
++/**
++ * Hardware sweep mute gate: channel is silenced when the sweep target would
++ * fall outside [8, 0x7ff] (nesSweepStep returns null). Still WEAK vs NSF.
++ */
++export function nesSweepChannelMute(
++  timerPeriod: number,
++  shift: number,
++  negate: boolean,
++  pulse1 = true,
++): boolean {
++  return nesSweepStep(timerPeriod, shift, negate, pulse1) === null;
++}
++
+ /**
+  * One sweep divider clock (2A03 half-frame). Counts `divider` down from
+  * `period` (0–7 → period+1); when it underflows, reloads and returns
+-- 
+2.43.0
+
