@@ -1,0 +1,115 @@
+From d5ba3fa4a9f543ecffc0287feacdf7b9fa67d5b6 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 21:05:37 +0000
+Subject: [PATCH] Cursor septenary densify (map SW mid + cmd tip-edge)
+
+---
+ scripts/build-cmd-cursor.py |  4 ++++
+ scripts/build-map-cursor.py | 11 ++++++++---
+ scripts/verify-systems.mjs  |  4 ++++
+ 3 files changed, 16 insertions(+), 3 deletions(-)
+
+diff --git a/scripts/build-cmd-cursor.py b/scripts/build-cmd-cursor.py
+index 9607305..cb0095c 100644
+--- a/scripts/build-cmd-cursor.py
++++ b/scripts/build-cmd-cursor.py
+@@ -23,6 +23,8 @@ CARET_QUAT = (6, 12)
+ CARET_QUIN = (7, 12)
+ # Senary caret base pip — denser blink OAM (full ROM UI tables still WEAK)
+ CARET_SEN = (5, 13)
++# Septenary caret tip-edge pip — denser blink OAM (full ROM UI tables still WEAK)
++CARET_SEPT = (6, 13)
+ 
+ 
+ def tile8(im: Image.Image, tx: int, ty: int) -> Image.Image:
+@@ -85,6 +87,7 @@ def main() -> None:
+     quat = colorize_caret(tile8(bank000, *CARET_QUAT), dark, mid, hi)
+     quin = colorize_caret(tile8(bank000, *CARET_QUIN), dark, mid, hi)
+     sen = colorize_caret(tile8(bank000, *CARET_SEN), dark, mid, hi)
++    sept = colorize_caret(tile8(bank000, *CARET_SEPT), dark, mid, hi)
+     composed = caret_on.copy()
+     composed.paste(tip, (0, 0), tip)
+     # Dense tertiary caret edge pip (brightens ▶ blink)
+@@ -114,6 +117,7 @@ def main() -> None:
+         "quaternary-tip-pip=True",
+         "quinary-mid-shaft-pip=True",
+         "senary-caret-base-pip=True",
++        "septenary-caret-tip-edge-pip=True",
+         "frames=2",
+     )
+ 
+diff --git a/scripts/build-map-cursor.py b/scripts/build-map-cursor.py
+index 69f5beb..7752ec5 100644
+--- a/scripts/build-map-cursor.py
++++ b/scripts/build-map-cursor.py
+@@ -27,6 +27,9 @@ FRAME_OFF_QUIN = (1, 13)
+ # Senary SE mid pip — denser blink OAM (full ROM cursor tables still WEAK)
+ FRAME_ON_SEN = (5, 13)
+ FRAME_OFF_SEN = (2, 13)
++# Septenary SW mid pip — denser blink OAM (full ROM cursor tables still WEAK)
++FRAME_ON_SEPT = (6, 13)
++FRAME_OFF_SEPT = (3, 13)
+ 
+ 
+ def meta16_chr(im: Image.Image, mx: int, my: int) -> Image.Image:
+@@ -52,6 +55,7 @@ def compose_frame(
+     quat_xy: tuple[int, int],
+     quin_xy: tuple[int, int],
+     sen_xy: tuple[int, int],
++    sept_xy: tuple[int, int],
+ ) -> Image.Image:
+     base = meta16_chr(bank, *base_xy)
+     overlay = meta16_chr(bank, *over_xy)
+@@ -77,10 +81,10 @@ def main() -> None:
+         raise SystemExit(f"missing {BANK}")
+     bank = Image.open(BANK).convert("RGBA")
+     on = compose_frame(
+-        bank, FRAME_ON, FRAME_ON_OVERLAY, FRAME_ON_PIP, FRAME_ON_QUAT, FRAME_ON_QUIN, FRAME_ON_SEN
++        bank, FRAME_ON, FRAME_ON_OVERLAY, FRAME_ON_PIP, FRAME_ON_QUAT, FRAME_ON_QUIN, FRAME_ON_SEN, FRAME_ON_SEPT
+     )
+     off = compose_frame(
+-        bank, FRAME_OFF, FRAME_OFF_OVERLAY, FRAME_OFF_PIP, FRAME_OFF_QUAT, FRAME_OFF_QUIN, FRAME_OFF_SEN
++        bank, FRAME_OFF, FRAME_OFF_OVERLAY, FRAME_OFF_PIP, FRAME_OFF_QUAT, FRAME_OFF_QUIN, FRAME_OFF_SEN, FRAME_OFF_SEPT
+     )
+     atlas = Image.new("RGBA", (CELL, CELL * 2), (0, 0, 0, 0))
+     atlas.paste(on, (0, 0))
+@@ -91,7 +95,8 @@ def main() -> None:
+         f"wrote {OUT.relative_to(ROOT)} ({atlas.size[0]}x{atlas.size[1]}) "
+         "frames=2 dense-overlay=True tertiary-pip=True quaternary-tip-pip=True "
+         "quinary-nw-tip-pip=True "
+-        "senary-se-mid-pip=True"
++        "senary-se-mid-pip=True "
++        "septenary-sw-mid-pip=True"
+     )
+ 
+ 
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 90322bc..0cfe4cc 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -2522,9 +2522,11 @@ mustInclude(
+     "Quinary NW tip pip",
+     "quinary-nw-tip-pip=True",
+     "FRAME_ON_SEN",
++    "FRAME_ON_SEPT",
+     "FRAME_OFF_SEN",
+     "Senary SE mid pip",
+     "senary-se-mid-pip=True",
++    "septenary-sw-mid-pip=True",
+   ],
+   "map-cursor-tertiary-pip",
+ );
+@@ -2546,8 +2548,10 @@ mustInclude(
+     "Quinary caret mid-shaft pip",
+     "quinary-mid-shaft-pip=True",
+     "CARET_SEN",
++    "CARET_SEPT",
+     "Senary caret base pip",
+     "senary-caret-base-pip=True",
++    "septenary-caret-tip-edge-pip=True",
+   ],
+   "cmd-cursor-tertiary-pip",
+ );
+-- 
+2.43.0
+
