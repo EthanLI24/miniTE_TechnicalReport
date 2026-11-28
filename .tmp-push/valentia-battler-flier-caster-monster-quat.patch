@@ -1,0 +1,61 @@
+From b1763e160da8d7a69b7f1b9b00b35e1ce7cb7926 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 20:17:02 +0000
+Subject: [PATCH] Battler quaternary flier/caster/monster densify
+
+---
+ scripts/build-battler-atlases.py | 9 +++++++++
+ scripts/verify-systems.mjs       | 3 +++
+ 2 files changed, 12 insertions(+)
+
+diff --git a/scripts/build-battler-atlases.py b/scripts/build-battler-atlases.py
+index 5ce2f56..fd813e1 100644
+--- a/scripts/build-battler-atlases.py
++++ b/scripts/build-battler-atlases.py
+@@ -243,6 +243,9 @@ def assemble_flier_frame(bank: Image.Image, phase: int, gargoyle: bool = False)
+         if p >= 2:
+             lance = tile8(bank, 15, 20)
+             canvas.paste(lance, (10, 4), lance)
++            # Quaternary wing-edge spark OAM on flap (full ROM tables still WEAK)
++            edge = tile8(bank, 15, wing_row)
++            canvas.paste(edge, (12, max(0, oy)), edge)
+     return canvas
+ 
+ 
+@@ -272,6 +275,9 @@ def assemble_caster_frame(bank: Image.Image, phase: int, witch: bool = False) ->
+         canvas.paste(glow, (max(0, staff_x - 2), max(0, staff_y - 1)), glow)
+         orb = tile8(bank, 15, 4)
+         canvas.paste(orb, (max(0, staff_x + 2), max(0, staff_y)), orb)
++        # Quaternary staff-flare OAM on cast (full ROM tables still WEAK)
++        flare = tile8(bank, 14, 5)
++        canvas.paste(flare, (max(0, staff_x), max(0, staff_y + 2)), flare)
+     # Head accent for witch (denser CHR at 14,6)
+     if witch:
+         hood = tile8(bank, 14, 6)
+@@ -401,6 +407,9 @@ def assemble_monster_frame(
+         canvas.paste(claw, (min(8, 8 + lean), max(0, 4 + bob)), claw)
+         jaw = tile8(bank, 15, 24)
+         canvas.paste(jaw, (min(8, 6 + lean), max(0, 8 + bob)), jaw)
++        # Quaternary fang-glint OAM on lurch (full ROM tables still WEAK)
++        fang = tile8(bank, 14, 25)
++        canvas.paste(fang, (min(8, 10 + lean), max(0, 10 + bob)), fang)
+     return canvas
+ 
+ 
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 1309cdd..ee19937 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -2169,6 +2169,9 @@ mustInclude(
+     "Dense OAM: sleeve fold under robe",
+     "Quaternary hoof spark OAM under gallop",
+     "Quaternary crest flash OAM on thrust",
++    "Quaternary wing-edge spark OAM on flap",
++    "Quaternary staff-flare OAM on cast",
++    "Quaternary fang-glint OAM on lurch",
+   ],
+   "dense-oam-cavalry-armor-monster-caster",
+ );
+-- 
+2.43.0
+
