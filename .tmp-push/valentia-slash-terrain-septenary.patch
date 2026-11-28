@@ -1,0 +1,493 @@
+From 4835a5ca3e510d0b79f39d07aff082546b6280f2 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 21:11:32 +0000
+Subject: [PATCH] Slash + battle-terrain septenary densify
+
+---
+ public/art/battle-terrain.png   | Bin 2460 -> 2356 bytes
+ public/art/slash-fx.png         | Bin 1696 -> 1688 bytes
+ public/art/terrain/forest.png   | Bin 404 -> 385 bytes
+ public/art/terrain/fort.png     | Bin 388 -> 351 bytes
+ public/art/terrain/mountain.png | Bin 205 -> 222 bytes
+ public/art/terrain/plains.png   | Bin 277 -> 262 bytes
+ public/art/terrain/swamp.png    | Bin 396 -> 373 bytes
+ public/art/terrain/village.png  | Bin 410 -> 365 bytes
+ public/art/terrain/water.png    | Bin 262 -> 262 bytes
+ scripts/build-battle-terrain.py |  16 +++++++++++++-
+ scripts/build-slash-fx.py       |  36 +++++++++++++++++++++++++++-----
+ scripts/verify-systems.mjs      |   9 ++++++++
+ 12 files changed, 55 insertions(+), 6 deletions(-)
+
+diff --git a/public/art/battle-terrain.png b/public/art/battle-terrain.png
+index 7b929f0b18688d78e4a549945e9e021c772cfbc4..0bcc19264d21faa3632d5f18c7afa697049aabd7 100644
+GIT binary patch
+delta 2346
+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
+QV*mgE07*qoM6N<$f&`$j%m4rY
+
+delta 2451
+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
+R<O~1+002ovPDHLkV1k-H<;Va4
+
+diff --git a/public/art/slash-fx.png b/public/art/slash-fx.png
+index fc34fdf95fbbb9dabfa27feef822a9d64c347f15..08505e32df95de2df66388306a93a0d033712e54 100644
+GIT binary patch
+delta 1672
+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
+S(zyTt002ovPDHLkU;%=q<4n2$
+
+delta 1680
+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
+a!hhB2!*Z$m7M}nB00{s|MNUMnLSTXr4NE})
+
+diff --git a/public/art/terrain/forest.png b/public/art/terrain/forest.png
+index ed944e700e765be4e54f8202b34eea331ccac58c..d77c114f08d407dae6745abaf4aa6e3297bac4cf 100644
+GIT binary patch
+delta 358
+zcmV-s0h#`k1AzmOB!5UrL_t(|oQ0F2Zo@DThQCe)0fW_0NQX{Eeu%)JqP##+HD>K8
+zj5ZaOPeVh7L4!kvK?^A?nl{NA$v|p1PTTdQ$mc))@BTZVCnC~0=KxSjG4_>GT(aG|
+zVS4fJz>G0x@v1Gk8H06Q16<7x@H)4tf<OvoT(Y7lV(^KGbbo;iT+KSRM8RyEkt4~0
+zVf|HGl5YfK3|ec9F?|o-AAfuDMsUv2EE=41C#CFH{=9<wpU+5EN@0y9%Q8fS-MS&)
+z^s092h8#g_eT*O?-SD&4#x?lf`_6kGeU@~G-gPH)5TYkp{;^~ZLc@k@=)-KA9S^<@
+zNav&vv9bJd313_y4)?dubSyarfQV1E*2&n8=RWS|kYyR(r&l?Je*VXI9^ORNmJzeo
+z^7XQa`|pQC6N{pVB&8H}T}KT1N3&mfs<!0g?kP$12Z49y4E-QTZvX%Q07*qoM6N<$
+Ef<4%*-2eap
+
+delta 377
+zcmV-<0fzp81C#@hB!62;L_t(|oSl=cZo@DXg}+t<mNr-og|z6Z$PZB%R1}RDMPt#P
+z!e~=brNODF$gpT|$Y=^`NYGR?b&@rbfh<mwwW_p(uC9HK&;9X0L@MVT09tGMvDTV%
+zDASy)v!_Qe#+=M2Ma;0D+-|o37heZhk8RgMLu$%6huLfv#D51OQZ;1Y;;Vgh9E?_q
+z2<conu0JVaqNQMrA<Ht1F?A1KAHHkyQgF_ZPjj4ee@fXe{AmZ1uU#N(t+B?UltM%(
+z)0}8oyDHP12qDX|RzXCnkLO9{y{|;1^4@piQ#s~TzrCx5jf4MU2(Y`JgoL_NKs^<u
+zROrKKrCQdeCvwm@aLys`?G!}Xxako9^H$)`D(BNYG!W{&DASz7^ytzC5V(2j2?XNN
+zDug{4*XQ1MM;Qc0tD4-@-XJOB5L;{cd}*y5?rA?$XAi9H^k6-<>=&M-h<Uqx>^S%V
+X4a%z=+JGAb00000NkvXXu0mjfD#W%n
+
+diff --git a/public/art/terrain/fort.png b/public/art/terrain/fort.png
+index a037566be1946cfc0ebd427de87fa6356e83229b..34b010c5e603565e5d757dfb55476ca4542ad7b4 100644
+GIT binary patch
+delta 324
+zcmV-K0lWT$1K$FWB!4DJL_t(|oPAO|mcuXz9J%sQD1C@jtI}ukac~+Xl@H<4M<H8i
+zw%DN6CvSO=ho1)q0RuB*N{J#uGb1yb2!LirRV_Ip!j#f4?jH^UATz0|WM&}%KoKD`
+zOH3&dW=3}rApojs@%{zgpb&fKnxJ<t=v_pJdglKK>X90Ez<;0XNuQFLIp7lj?DrjR
+z`+Wy9OYE)20U*5Di>Yc;u&!$%3R7tCbzL!;8B$6R5tvy4+?k2T^MTj*3nJ2xGZWKs
+z9Jt+X4N!LpQ$YNRSe9iN2LQrbBmjVAS#Vv~&?QWvbl<kEW$1NK3kcm+`ZKHQpOEV4
+zMKzf#aS&er(>+Cn4?^mTMTEi3=nFc}696#JbE5&jd5q&Sn<cu<^E}*JRS{zxuJ8li
+Wkh@yyz>CTN0000<MNUMnLSTZ6+>KcP
+
+delta 361
+zcmV-v0ha#X0)zvQB!5duL_t(|oOO~xZo)teMc+hSu;3u3s~mz=BO#TX0rfzvatH^h
+zg03RYz^ZTv4q&>7y9g6930ShM@gIMC{0B4h{eJHv;%4U63a?f;JffMos=A0cq*&H8
+z4a?<{XkXtvwX!S$s8*c=G)KV9Ji3VV6EsKqZm%Y&Ryc9=A%8)<6iK}GY2p2hx9(=<
+z-nxs3tLg*fL7=J$QST9mh0h3vM3E%M44~fClV!cKdRODE_c7erd-JwChAceIscJ%)
+z&9^Y$f|(&A)Vq38eE2zV`@10`N%8t~O$Kn?7<r!ez_3fm0>wv>;6r;GC&oMQ)(Kgd
+zbcb#q6N1=%Ok#BYJ+pXUBzaZsexisZ9wk!MMBa!GKi*`5)9EyMPLyqk$DIT-OJvOR
+zoXh3XOBde?P!!W;hWWPp2iJ}D$=Pg{C{dOrs!CB5<AM1HCp0u{b-y?@00000NkvXX
+Hu0mjfeVMMM
+
+diff --git a/public/art/terrain/mountain.png b/public/art/terrain/mountain.png
+index 305cb68e91079b5276fea9088f5ed86e661b6f0a..f42a836beb2a3c0bc9d0e78b3a7ebf235bc12d1e 100644
+GIT binary patch
+delta 194
+zcmV;z06qWB0p0<SB!8tzL_t(|oXwEC5dtv`L>B_i1yF<wQRX_RiZ-lFC0zk~BqoyQ
+zY;J6rOV}9)*5_%Z3(10k%xsj#b(sA^e+ZcEJOzlzIl!+v4M2>s<eUr1LbCLKe@8Kr
+zW$NJm3;;fF<Hw!?)&~Iqs@gO<umN~cFEc|*sWvXRrRExd7d!RZ+gDX=uk9ExlDpdv
+wF|#=!gisrOe}{?47@(>kS*Q6b?!wIQ221a5xWRG6#{d8T07*qoM6N<$f-~S&S^xk5
+
+delta 177
+zcmV;i08anj0nGuBB!84iL_t(|oXwH35yLPDMZaBpEUl7>Jcl~eF;WKjP7zX(Qxqg6
+z=f>R8@Zs^17LtZRsOm_@I#hp%3j$_0PXQ^VbAW&2G+^0w*!{+7qpHT|ku-ankqmR&
+z5!OY-NZJYj$KyaLCEV=pT=!pkyQ!%;=ixTb+A-SZ9;By#0V;Zss3syYpdJA5G0?)g
+ffVQ!H2d}*VvgU$bSn}Hq00000NkvXXu0mjf7)Mjy
+
+diff --git a/public/art/terrain/plains.png b/public/art/terrain/plains.png
+index 33361dda9db30918de0c50186109b86c5b071888..0e8df6ff6224029f78325427fba42bf9439fa8c5 100644
+GIT binary patch
+delta 234
+zcmV<G02Tk00)_&RB!A6GL_t(|oQ+bk4Z}bPyjU(X$d?SkNFKvoR{7FHFwS+P2^K~;
+z$w|mO$ALkBq|Z5hjNv5x`GS*dEpo;fKIe3jj&OnuKP>avqVa>I;{y?anc+ANWT+}c
+z<PtM80KgiejBVRaf8Tf9K}4{2L@oG@U%pkZqf{OM9wfaR17pBhKvi3@nc=d;Dz3r~
+zOC;wl*Nw-YL_CkT)=rV6s+SS6IP>itbUV4bgQXHx^ow8eqw5~At~>BqViv{su5;zj
+kJE)aw;T+4jy@P-82Hm64t}uNr)&Kwi07*qoM6N<$g1InnG5`Po
+
+delta 249
+zcmV<V00#et0+j-gB!ApVL_t(|oQ09St-~-3gwIBb6fQG_N)EwQvVq5N=Q3-k^bi~*
+z16;?~JO;8tIR_9R_=$faNP4Z+ODRs$mmN+rwRlrX@mi~sbc7Qy{IHg{7L6y8j(>>=
+z%nZkIpp~jZL{2d?0|4A2snxo!AAj36j3gqsWuPy3#pkQ){c<Wj2Y`vBXKMiX6j0SP
+z+01bI#6G!C%rrk<cRXJAQ|120W0ICfY+82s`^of7?Fu8FULo{r1yvniAx7;x_k13W
+z-}+blYl48I&OQG+<5jnePs<JmfcKMW$6xvb7jePyn?B3(00000NkvXXu0mjf>TPrH
+
+diff --git a/public/art/terrain/swamp.png b/public/art/terrain/swamp.png
+index a521c1ae2357cce1f02bd9b6ec7306b3fede23ee..253b0ac9c14bdbb09347fde007d7cf7db47431da 100644
+GIT binary patch
+delta 346
+zcmV-g0j2(o1N8!sB!4_fL_t(|oRv{KPQySDeX&wf`UI)AoC4^P_6SJOLy-fdLCOIr
+zQdpvi1O+7r*m5fBMA|ARaA_&+>xRPFjcsfqo;31|=k1#x$l5{(=A1K<cJ&4$IckaH
+zoU;%<jjRnJ1S4rxwYI8SXF^K~S^WIC%zg;LW+V+KhzMegP=8g7!Fvx80ni}E2%rR<
+zb9Oj<8(H^SobI6S&jDbuxINWq0N|v4Mn7(Paj{(9cZf9rKvf|k5Rp7i`nH@hi_J)y
+zs$#WT^(qecaGt-#X0w6!9w6(<b9F6UYiI>fLiH=FU%Eu%rTkn~;r%0k*IzAnMZEW;
+z`59STT1rwMUQ=PLgBT<ByCVt_|0g-w7@nT*P_%9{S!pT;fSc=wR$#l`=AW0^@8;h>
+sUfLa`F~%NuD-ZJ`(qH0#vELo>19EIOc>~ZzkN^Mx07*qoM6N<$f{GcPlmGw#
+
+delta 369
+zcmV-%0gnFl0*nKYB!5#$L_t(|oP|;`OT$nQ{t`MmSjgzq>5T`i?qYTqp+CSD3LWht
+zbnj9jA|0d-{)ii27tu}OP5lJ{mw@X{o<sXylaSO8j=W3mzVEwtfk>{*ti~7>5j}Z=
+zib!Ml8e@zyzp6;CU}hB&&9b>>**p~Nia3xTnv-y5W{pHdv3~~<!8r$OEt-&~DToL_
+z0p}cm1Te<vcKfCxdBtM8gX*~h0KMMDUZVhjJ^KOGyr|^yWO7p~%mDz_S`ZP4D2(Hu
+zyP71BMIxfsTFhp%iemj94)gD@TrQEODIk)!uB#k=TlI*O^%;iGcY*o8O?VgKyZ>>@
+zH(OTq(d3SqwQ6(qI}LM}XY_Noxp2;*d)h~56R!X~9JT8O>bM<UA}+>)@n~_hxhV&L
+z^T7~t{biF<-MYv6<sQ+;`?vN7-J?xy<V1w%`f;k8c!gpttt4&u`uxEk46$4CQ8|P$
+P00000NkvXXu0mjfxJ$E)
+
+diff --git a/public/art/terrain/village.png b/public/art/terrain/village.png
+index 772d28bb9ffbe62f35cec1641d8e0b91c7ca1204..2823d42afb89b7f9765f94f61b76997d7dc60137 100644
+GIT binary patch
+delta 338
+zcmV-Y0j>U;1MLEkB!4tXL_t(|oOM$>ZiO%q98d%t#U+QJ%MH>;N*T#?5ow}ySdTI%
+z;1y{h=Wywxxbmc7{cJufS!;HeWoC8(04~cyr4+sQWFP_1dmp_Vr4$(${Z@mROdBYr
+zD9t4=F$Qurnha!#&8)R(+g2Vijw7z@e(R%uI!n$*qwo9627fQwWX~DL*=PcYN4N_2
+zGzWks0|5YaRl_-V3b(Fm+;2UcbC7!RWm<3sFXb$E21Z{1;B0h!Q92i8ams%-IuA^P
+zKJWrSiF@y}QSLP=w!+NbzaD7TzZG5A#SwqLKIc@YK{G`mcZsJHI-5e=gK5}t+mQVH
+zuCUe~G`K_{D@&cOw|rfWtov;AQG>USZvcp#_bYC#MP1d8DeV!6@+pG-ABk;48JHsw
+k^#Q<pf6zp%X_~0TKN8Sk;HxEO=Kufz07*qoM6N<$f^W5!TL1t6
+
+delta 383
+zcmV-_0f7GP0-6JmB!6K^L_t(|oPCo$Zo)tig+E&ebBB~^w)7#~MdASI6H;0-T|^p`
+z(t<Kv0E%?Tq_Q}}mfPeWTX|BLS=KnoNTZ#7o}GE~V*qKIMvO7yy_fck?B-YX-Ul_t
+z1RVM^1t^LFmG5mZxi6t@TLAJr2VikzAgLPG+Tf&*f0Nz3KY!bEA8c~#pc!_T``z<6
+z$l?eb`yc>=8l@AFP6UvBU5Rue-g}Ww#26#{x)LC0DxCn3O*5Qx95zdmG(qvhW=S^9
+zIBb?U=SFPO*ddnq9@~#qJ@A_-aQoq}2g)o-lOEWvhBc`w?!A|$X+n=~dyrfl2U4!<
+zknQw!q9}?m;&`{Ghat1=s*;$6+KR^$GRBOUhCSG>s!{#ry5{5agtazc`?~s{f&LSk
+zHO{UY@5!hKFR$;wb@y*q+*(UE&B7Ey3EH@FU1N+HloFSa=Q+-~>o{Wu8U(<5KkA9f
+dY&HwM_yIl96;7|7bY1`e002ovPDHLkV1g)^xn%$V
+
+diff --git a/public/art/terrain/water.png b/public/art/terrain/water.png
+index 732f491a587e6362616bbafd6fb5d281c3dc5b65..bce21f2c9c5d40085a54ff863fcbc05f62393f43 100644
+GIT binary patch
+delta 227
+zcmV<90382@0)_&RD}S9*!3~2j3_K7LtMK#?o~7yl83r*2PY>a7uCMe#jc7`sa8eX0
+z7hlf4fMh0_0c4VS7>2J!GSBn8a<Ru*3jk&Yk`NJ;Ff*v?%Ehj#Ff+726$MgCRZdmU
+z1>C*Li3qw-Iw~w%+j8p+wxqj5M0RHq#lbZsa|nbJ5vf`)MO>RtgtyTFOA9Hb)%qFS
+z9n;tY0NTj;3Pc2t=W7v&;&}Ziwmr1}SUy5mBT6T=hjs<_hFRtx?KULymE5=Yrm?^G
+d4<bSUcmojDkI{rtw@Ls2002ovPDHLkV1iTqVC?_^
+
+delta 227
+zcmV<90382@0)_&RD}SX@!41MN47^sAx=NoO!n0Hi&_NI{#2kHk2#<5T!UG(offQ6u
+zilX>*C)*d0Oe7P4L^4g&v^gZxx~`dvJ8C@um>EbyL{P)bpsJaRTUB9Z=-(6-mSt&j
+zs`}l)-J6_<U<ju@VLe*O<sFoyyF)}i?j*#)btF?5L?<HBY+SuI?OqWc#&Eli`7xjF
+zAKR|s?g(8@;a4&69AiG+w+2V?x53aN>J(bzy&2Rwx9SmfcR8mVV=Sip2YbKpb{)3{
+drO6)3=pR|9hg{BMf=B=W002ovPDHLkV1iHBXGQ=3
+
+diff --git a/scripts/build-battle-terrain.py b/scripts/build-battle-terrain.py
+index 5705369..c45918a 100644
+--- a/scripts/build-battle-terrain.py
++++ b/scripts/build-battle-terrain.py
+@@ -41,6 +41,11 @@ PLAINS_SEN = (6, 13)
+ FOREST_SEN = (2, 17)
+ WATER_SEN = (4, 13)
+ MOUNTAIN_SEN = (5, 21)
++# Septenary SW mid pips (8×8) — denser map OAM (full ROM still WEAK)
++PLAINS_SEPT = (7, 13)
++FOREST_SEPT = (3, 17)
++WATER_SEPT = (5, 13)
++MOUNTAIN_SEPT = (4, 21)
+ 
+ # world-landmarks.png pick indices (see build-world-landmarks.py PICKS)
+ LANDMARK_VILLAGE = 4
+@@ -175,6 +180,8 @@ def main() -> None:
+     plains.paste(tile8(bank15, *PLAINS_QUIN), (0, 0), tile8(bank15, *PLAINS_QUIN))
+     # Senary plains SE mid pip (full ROM map OAM still WEAK)
+     plains.paste(tile8(bank15, *PLAINS_SEN), (8, 0), tile8(bank15, *PLAINS_SEN))
++    # Septenary plains SW mid pip (full ROM map OAM still WEAK)
++    plains.paste(tile8(bank15, *PLAINS_SEPT), (0, 8), tile8(bank15, *PLAINS_SEPT))
+     water = tile(nes, 1, 6).copy()
+     # Dense water: nes water + bank015 ripple overlay
+     ripple = meta16_chr(bank15, *WATER_OVERLAY_CHR)
+@@ -185,6 +192,8 @@ def main() -> None:
+     water.paste(tile8(bank15, *WATER_QUIN), (0, 0), tile8(bank15, *WATER_QUIN))
+     # Senary water SE mid pip (full ROM map OAM still WEAK)
+     water.paste(tile8(bank15, *WATER_SEN), (8, 0), tile8(bank15, *WATER_SEN))
++    # Septenary water SW mid pip (full ROM map OAM still WEAK)
++    water.paste(tile8(bank15, *WATER_SEPT), (0, 8), tile8(bank15, *WATER_SEPT))
+     shrine_tile = meta16_chr(bank15, *SHRINE_CHR)
+     # Dense shrine: base + glow accent
+     shrine_glow = meta16_chr(bank15, *SHRINE_GLOW_CHR)
+@@ -199,6 +208,8 @@ def main() -> None:
+     forest.paste(tile8(bank15, *FOREST_QUIN), (0, 0), tile8(bank15, *FOREST_QUIN))
+     # Senary forest SE mid pip (full ROM map OAM still WEAK)
+     forest.paste(tile8(bank15, *FOREST_SEN), (8, 0), tile8(bank15, *FOREST_SEN))
++    # Septenary forest SW mid pip (full ROM map OAM still WEAK)
++    forest.paste(tile8(bank15, *FOREST_SEPT), (0, 8), tile8(bank15, *FOREST_SEPT))
+     # Dense mountain: worldtile base + bank015 ridge overlay
+     mountain = tile(world, 0, 10).copy()
+     ridge = meta16_chr(bank15, *MOUNTAIN_OVERLAY_CHR)
+@@ -209,6 +220,8 @@ def main() -> None:
+     mountain.paste(tile8(bank15, *MOUNTAIN_QUIN), (0, 0), tile8(bank15, *MOUNTAIN_QUIN))
+     # Senary mountain SE mid pip (full ROM map OAM still WEAK)
+     mountain.paste(tile8(bank15, *MOUNTAIN_SEN), (8, 0), tile8(bank15, *MOUNTAIN_SEN))
++    # Septenary mountain SW mid pip (full ROM map OAM still WEAK)
++    mountain.paste(tile8(bank15, *MOUNTAIN_SEPT), (0, 8), tile8(bank15, *MOUNTAIN_SEPT))
+     # Dense castle: bank015 castle + parapet overlay
+     castle = meta16_chr(bank15, *CASTLE_CHR)
+     parapet = meta16_chr(bank15, *CASTLE_OVERLAY_CHR)
+@@ -264,7 +277,8 @@ def main() -> None:
+     atlas.save(out)
+     print(
+         f"wrote {out} ({atlas.size[0]}x{atlas.size[1]}) kinds={len(tiles)}; "
+-        f"also {terrain_dir}/*.png quaternary-tip-pip=True quinary-nw-tip-pip=True senary-se-mid-pip=True"
++        f"also {terrain_dir}/*.png quaternary-tip-pip=True quinary-nw-tip-pip=True "
++        f"senary-se-mid-pip=True septenary-sw-mid-pip=True"
+     )
+ 
+ 
+diff --git a/scripts/build-slash-fx.py b/scripts/build-slash-fx.py
+index c1f10b4..67bffaf 100644
+--- a/scripts/build-slash-fx.py
++++ b/scripts/build-slash-fx.py
+@@ -130,6 +130,25 @@ SPARK_SEN = [
+     ("bank007", 14, 9),
+     ("bank007", 15, 9),
+ ]
++# Septenary SW mid pips (8×8) — denser slash OAM (full ROM still WEAK)
++MELEE_SEPT = [
++    ("bank002", 12, 18),
++    ("bank002", 13, 18),
++    ("bank002", 12, 26),
++    ("bank002", 13, 26),
++]
++BOW_SEPT = [
++    ("bank001", 12, 14),
++    ("bank001", 13, 14),
++    ("bank001", 3, 15),
++    ("bank011", 15, 5),
++]
++SPARK_SEPT = [
++    ("bank007", 8, 9),
++    ("bank007", 9, 9),
++    ("bank007", 10, 9),
++    ("bank007", 11, 9),
++]
+ 
+ COLORS = {
+     "melee": ((40, 40, 48), (200, 200, 216), (248, 248, 248)),
+@@ -185,11 +204,11 @@ def main() -> None:
+     banks: dict[str, Image.Image] = {}
+     atlas = Image.new("RGBA", (FRAMES * CELL, ROWS * CELL), (0, 0, 0, 0))
+     rows = (
+-        ("melee", MELEE, MELEE_OVERLAY, MELEE_PIP, MELEE_QUAT, MELEE_QUIN, MELEE_SEN),
+-        ("bow", BOW, BOW_OVERLAY, BOW_PIP, BOW_QUAT, BOW_QUIN, BOW_SEN),
+-        ("spark", SPARK, SPARK_OVERLAY, SPARK_PIP, SPARK_QUAT, SPARK_QUIN, SPARK_SEN),
++        ("melee", MELEE, MELEE_OVERLAY, MELEE_PIP, MELEE_QUAT, MELEE_QUIN, MELEE_SEN, MELEE_SEPT),
++        ("bow", BOW, BOW_OVERLAY, BOW_PIP, BOW_QUAT, BOW_QUIN, BOW_SEN, BOW_SEPT),
++        ("spark", SPARK, SPARK_OVERLAY, SPARK_PIP, SPARK_QUAT, SPARK_QUIN, SPARK_SEN, SPARK_SEPT),
+     )
+-    for row, (kind, srcs, overlays, pips, quats, quins, sens) in enumerate(rows):
++    for row, (kind, srcs, overlays, pips, quats, quins, sens, septs) in enumerate(rows):
+         dark, mid, hi = COLORS[kind]
+         for col, (bank, mx, my) in enumerate(srcs):
+             if bank not in banks:
+@@ -225,6 +244,12 @@ def main() -> None:
+             composed.paste(quin, (0, 0), quin)
+             # Senary SE mid pip (full ROM slash OAM still WEAK)
+             composed.paste(sen, (8, 0), sen)
++            zb, zx, zy = septs[col]
++            if zb not in banks:
++                banks[zb] = Image.open(ART / f"{zb}.png").convert("RGBA")
++            sept = tile8(banks[zb], zx, zy)
++            # Septenary SW mid pip (full ROM slash OAM still WEAK)
++            composed.paste(sept, (0, 8), sept)
+             fr = colorize(composed, dark, mid, hi)
+             atlas.paste(fr, (col * CELL, row * CELL))
+     OUT.parent.mkdir(parents=True, exist_ok=True)
+@@ -232,7 +257,8 @@ def main() -> None:
+     print(
+         f"wrote {OUT} {atlas.size[0]}x{atlas.size[1]} melee+bow+spark "
+         "dense-overlay=True tertiary-pip=True quaternary-tip-pip=True "
+-        "quinary-nw-tip-pip=True senary-se-mid-pip=True bank002/001/011/007"
++        "quinary-nw-tip-pip=True senary-se-mid-pip=True "
++        "septenary-sw-mid-pip=True bank002/001/011/007"
+     )
+ 
+ 
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 46babab..3d35aaf 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -2516,6 +2516,10 @@ mustInclude(
+     "Quinary NW tip pip",
+     "quinary-nw-tip-pip=True",
+     "MELEE_SEN",
++    "MELEE_SEPT",
++    "BOW_SEPT",
++    "SPARK_SEPT",
++    "septenary-sw-mid-pip=True",
+     "Senary SE mid pip",
+     "senary-se-mid-pip=True",
+   ],
+@@ -2659,6 +2663,11 @@ mustInclude(
+     "Quinary plains NW tip pip",
+     "quinary-nw-tip-pip=True",
+     "PLAINS_SEN",
++    "PLAINS_SEPT",
++    "FOREST_SEPT",
++    "WATER_SEPT",
++    "MOUNTAIN_SEPT",
++    "septenary-sw-mid-pip=True",
+     "FOREST_SEN",
+     "WATER_SEN",
+     "MOUNTAIN_SEN",
+-- 
+2.43.0
+
