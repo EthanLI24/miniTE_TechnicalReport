@@ -44,10 +44,11 @@
 
 .battle__title {
   margin: 0;
-  font-family: "Schibsted Grotesk", system-ui, sans-serif;
-  font-size: 0.95rem;
-  font-weight: 700;
+  font-family: "Press Start 2P", "Schibsted Grotesk", monospace;
+  font-size: 0.55rem;
+  font-weight: 400;
   letter-spacing: 0.04em;
+  line-height: 1.45;
 }
 
 .battle__title span {
@@ -167,6 +168,76 @@
   }
 }
 
+.battle__hud {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 7;
+  padding: 0.35rem 0.5rem 0.4rem;
+  background: #000080;
+  border-top: 3px solid #f8f8f8;
+  color: #f8f8f8;
+  font-family: "Schibsted Grotesk", system-ui, sans-serif;
+  pointer-events: none;
+}
+
+.battle__hud-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.35rem 0.75rem;
+  align-items: baseline;
+}
+
+.battle__hud-title {
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.48rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+}
+
+.battle__hud-meta {
+  font-size: 0.72rem;
+  color: #c8c8f8;
+}
+
+.battle__hud-stats {
+  margin: 0.2rem 0 0;
+  font-size: 0.72rem;
+  color: #f8f8f8;
+  line-height: 1.35;
+}
+
+.battle__cmd-strip {
+  position: absolute;
+  left: 50%;
+  bottom: 3.1rem;
+  transform: translateX(-50%);
+  z-index: 9;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.3rem;
+  max-width: min(92%, 360px);
+  padding: 0.4rem 0.5rem;
+  background: var(--nes-blue);
+  border: 3px solid var(--nes-ink);
+  box-shadow: 3px 3px 0 #000;
+  font-family: "Press Start 2P", "Schibsted Grotesk", monospace;
+}
+
+.battle__cmd-strip .battle__btn {
+  font-family: inherit;
+  font-size: 0.48rem;
+  letter-spacing: 0.04em;
+  padding: 0.35rem 0.45rem;
+}
+
+.battle__cmd-strip .battle__btn:disabled {
+  opacity: 0.35;
+}
+
 .battle__side {
   position: absolute;
   right: 0.35rem;
@@ -227,8 +298,9 @@
   appearance: none;
   -webkit-appearance: none;
   image-rendering: pixelated;
-  /* battle-terrain.png is a 9×1 strip of authentic NES 16px tiles */
-  --terrain-cols: 9;
+  background-color: transparent;
+  /* battle-terrain.png is an 11×1 strip of authentic NES 16px tiles */
+  --terrain-cols: 11;
   background-image: var(--battle-terrain);
   background-repeat: no-repeat;
   background-size: calc(var(--cell) * var(--terrain-cols)) var(--cell);
@@ -239,47 +311,35 @@
 
 /* background-position = (-index * cell, 0) — index matches build-battle-terrain.py */
 .cell--plains {
-  background-color: var(--tile-plains);
   background-position: calc(0 * var(--cell) * -1) 0;
 }
 .cell--forest {
-  background-color: var(--tile-forest);
   background-position: calc(1 * var(--cell) * -1) 0;
 }
 .cell--mountain {
-  background-color: var(--tile-mountain);
   background-position: calc(2 * var(--cell) * -1) 0;
 }
 .cell--fort {
-  background-color: var(--tile-fort);
   background-position: calc(3 * var(--cell) * -1) 0;
 }
 .cell--village {
-  background-color: var(--tile-village);
   background-position: calc(4 * var(--cell) * -1) 0;
 }
 .cell--water {
-  background-color: var(--tile-water);
   background-position: calc(5 * var(--cell) * -1) 0;
 }
 .cell--sand {
-  background-color: var(--tile-sand);
   background-position: calc(6 * var(--cell) * -1) 0;
 }
 .cell--castle {
-  background-color: var(--tile-castle);
   background-position: calc(7 * var(--cell) * -1) 0;
 }
 .cell--shrine {
-  background-color: var(--tile-shrine);
   background-position: calc(8 * var(--cell) * -1) 0;
 }
 
 .cell--swamp {
-  /* Reuse sand tile graphic with bog tint until atlas gains a dedicated cell */
-  background-color: #3a4a28;
-  background-position: calc(6 * var(--cell) * -1) 0;
-  filter: hue-rotate(55deg) saturate(0.85);
+  background-position: calc(9 * var(--cell) * -1) 0;
 }
 
 .cell--fog {
@@ -319,8 +379,7 @@
 }
 
 .cell--warp {
-  background-color: #5a3a78;
-  background-position: calc(8 * var(--cell) * -1) 0;
+  background-position: calc(10 * var(--cell) * -1) 0;
 }
 
 .battle__trade-cols {
@@ -350,8 +409,28 @@
 }
 
 .cell--hover {
-  filter: brightness(1.12);
   z-index: 1;
+}
+
+/* NES Gaiden-style corner cursor */
+.cell--hover::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  box-shadow:
+    inset 2px 2px 0 #f8f8f8,
+    inset -2px -2px 0 #f8f8f8;
+  background:
+    linear-gradient(#f8f8f8, #f8f8f8) 0 0 / 4px 1px no-repeat,
+    linear-gradient(#f8f8f8, #f8f8f8) 0 0 / 1px 4px no-repeat,
+    linear-gradient(#f8f8f8, #f8f8f8) 100% 0 / 4px 1px no-repeat,
+    linear-gradient(#f8f8f8, #f8f8f8) 100% 0 / 1px 4px no-repeat,
+    linear-gradient(#f8f8f8, #f8f8f8) 0 100% / 4px 1px no-repeat,
+    linear-gradient(#f8f8f8, #f8f8f8) 0 100% / 1px 4px no-repeat,
+    linear-gradient(#f8f8f8, #f8f8f8) 100% 100% / 4px 1px no-repeat,
+    linear-gradient(#f8f8f8, #f8f8f8) 100% 100% / 1px 4px no-repeat;
 }
 
 .cell--seize {
@@ -371,44 +450,54 @@
 
 .unit {
   position: absolute;
-  inset: 2px;
+  inset: 1px;
   z-index: 2;
   display: grid;
   place-items: center;
-  border-radius: 3px;
+  border-radius: 0;
   font-weight: 700;
   font-size: clamp(0.55rem, 1.2vw, 0.7rem);
   color: #fff;
   animation: unit-pop 0.35s ease both;
-  overflow: hidden;
+  overflow: visible;
+  background: transparent;
 }
 
 .unit--player {
-  background:
-    linear-gradient(160deg, color-mix(in srgb, var(--unit-class) 45%, #2a6285), var(--unit-class));
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25);
+  /* NES map units are bare CHR sprites — no gradient card chrome. */
+  background: transparent;
+  box-shadow: none;
   color: #f4fafc;
 }
 
 .unit--enemy {
-  background:
-    linear-gradient(160deg, color-mix(in srgb, var(--unit-class) 35%, #4a1520), var(--unit-class));
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12);
+  background: transparent;
+  box-shadow: none;
   color: #fff5f5;
 }
 
 .unit__atlas {
   position: absolute;
-  inset: 2px 2px 8px;
+  inset: 0 0 4px;
   background-repeat: no-repeat;
   image-rendering: pixelated;
   filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.45));
-  animation: sprite-bob 1.8s ease-in-out infinite;
+  /* NES Gaiden: 2-frame map-unit cycle (bank012 / bank013). */
+  animation: unit-walk 0.5s steps(2) infinite;
   z-index: 1;
 }
 
 .unit--enemy .unit__atlas {
-  animation-duration: 2.2s;
+  animation-duration: 0.55s;
+}
+
+@keyframes unit-walk {
+  from {
+    background-position-y: 0;
+  }
+  to {
+    background-position-y: -32px; /* 2 × 16px frames */
+  }
 }
 
 .unit__svg {
@@ -458,6 +547,8 @@
 }
 
 .unit__glyph {
+  display: none;
+
   position: absolute;
   left: 2px;
   top: 1px;
@@ -470,15 +561,29 @@
 }
 
 .deploy {
-  max-width: min(520px, 94vw);
+  max-width: min(420px, 94vw);
   max-height: min(86vh, 720px);
   overflow: auto;
+  background: #000080 !important;
+  border: 4px solid #f8f8f8 !important;
+  box-shadow: 4px 4px 0 #000 !important;
+  border-radius: 0 !important;
+  font-family: "Press Start 2P", "Schibsted Grotesk", monospace;
+}
+
+.deploy h2 {
+  font-family: inherit;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  font-weight: 400;
+  color: #f8d030;
 }
 
 .deploy__hint {
   margin: 0.35rem 0 0.75rem;
-  color: rgba(228, 238, 230, 0.72);
-  font-size: 0.9rem;
+  color: #c8c8f8;
+  font-size: 0.48rem;
+  line-height: 1.55;
 }
 
 .deploy__list {
@@ -486,21 +591,22 @@
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 0.45rem;
+  gap: 0.35rem;
 }
 
 .deploy__row {
   display: grid;
   grid-template-columns: auto 1fr auto;
-  gap: 0.65rem;
+  gap: 0.5rem;
   align-items: center;
-  padding: 0.35rem 0.45rem;
-  border: 1px solid rgba(228, 238, 230, 0.12);
+  padding: 0.3rem 0.4rem;
+  border: 2px solid #f8f8f8;
+  background: transparent;
 }
 
 .deploy__row--on {
-  border-color: rgba(212, 175, 55, 0.55);
-  background: rgba(212, 175, 55, 0.08);
+  border-color: #f8d030;
+  background: rgba(248, 208, 48, 0.12);
 }
 
 .deploy__meta {
@@ -509,37 +615,49 @@
 }
 
 .deploy__meta strong {
-  font-weight: 600;
+  font-weight: 400;
+  font-size: 0.52rem;
+  color: #f8f8f8;
 }
 
 .deploy__meta span {
-  font-size: 0.82rem;
-  color: rgba(228, 238, 230, 0.65);
+  font-size: 0.42rem;
+  color: #c8c8f8;
+  line-height: 1.4;
 }
 
 .deploy__actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.55rem;
+  gap: 0.45rem;
   justify-content: flex-end;
-  margin-top: 1rem;
+  margin-top: 0.85rem;
 }
 
 .unit__hp {
   position: absolute;
-  left: 2px;
-  right: 2px;
-  bottom: 2px;
-  height: 3px;
-  background: rgba(0, 0, 0, 0.35);
-  border-radius: 1px;
+  left: 1px;
+  right: 1px;
+  bottom: 1px;
+  height: 2px;
+  background: #000;
+  border-radius: 0;
   overflow: hidden;
+  image-rendering: pixelated;
 }
 
 .unit__hp i {
   display: block;
   height: 100%;
-  background: #e8f5e9;
+  background: #58f858;
+}
+
+.unit__hp[data-pct="mid"] i {
+  background: #f8f800;
+}
+
+.unit__hp[data-pct="low"] i {
+  background: #f83030;
 }
 
 .battle__side {
@@ -806,99 +924,248 @@
 }
 
 .combat-scene {
+  /* NES Gaiden: combat replaces the map with a full battle plane. */
   position: absolute;
-  left: 50%;
-  bottom: 1.25rem;
-  transform: translateX(-50%);
-  z-index: 8;
+  inset: 0;
+  z-index: 12;
   pointer-events: none;
-  animation: combat-scene-in 0.2s ease-out;
+  animation: combat-scene-in 0.18s steps(3) both;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 0.45rem;
+  align-items: stretch;
+  justify-content: flex-end;
+  gap: 0;
+  background: #000;
 }
 
 .combat-scene__arena {
   position: relative;
+  flex: 1 1 auto;
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  gap: 1.75rem;
-  padding: 0.55rem 1.25rem 0.35rem;
-  min-width: min(92vw, 280px);
-  background:
-    linear-gradient(180deg, rgba(18, 36, 28, 0.15) 0%, rgba(10, 20, 16, 0.92) 55%),
-    repeating-linear-gradient(
-      90deg,
-      #2a4a32 0 8px,
-      #243e2c 8px 16px
-    );
-  border: 2px solid #d4a017;
-  border-bottom: 0;
-  box-shadow: 0 0 24px rgba(0, 0, 0, 0.4);
+  gap: clamp(2.5rem, 12vw, 5rem);
+  padding: 1.5rem 1.25rem 0.75rem;
+  min-height: 55%;
+  width: 100%;
+  /* Fallback grass if floor layer fails */
+  background: #489038;
+  border: 0;
+  box-shadow: none;
   image-rendering: pixelated;
+  overflow: hidden;
+  z-index: 0;
+}
+
+/* NES Gaiden sky band above the fight floor */
+.combat-scene__sky {
+  position: absolute;
+  inset: 0 0 42% 0;
+  z-index: 0;
+  background:
+    linear-gradient(#78b8f8 0%, #58a0e8 55%, #4890d0 100%);
+  pointer-events: none;
+}
+
+/* Per-kind NES 16px tiles (public/art/terrain/*.png), pixel-scaled & tiled */
+.combat-scene__floor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 48%;
+  z-index: 0;
+  pointer-events: none;
+  image-rendering: pixelated;
+  --floor-tile: 48px;
+  background-image: url("/art/terrain/plains.png");
+  background-repeat: repeat;
+  background-size: var(--floor-tile) var(--floor-tile);
+  background-position: 0 0;
+  box-shadow: inset 0 4px 0 rgba(0, 0, 0, 0.25);
+}
+
+.combat-scene__floor--plains {
+  background-image: url("/art/terrain/plains.png");
+}
+.combat-scene__floor--forest {
+  background-image: url("/art/terrain/forest.png");
+}
+.combat-scene__floor--mountain {
+  background-image: url("/art/terrain/mountain.png");
+}
+.combat-scene__floor--fort {
+  background-image: url("/art/terrain/fort.png");
+}
+.combat-scene__floor--village {
+  background-image: url("/art/terrain/village.png");
+}
+.combat-scene__floor--water {
+  background-image: url("/art/terrain/water.png");
+}
+.combat-scene__floor--sand {
+  background-image: url("/art/terrain/sand.png");
+}
+.combat-scene__floor--castle {
+  background-image: url("/art/terrain/castle.png");
+}
+.combat-scene__floor--shrine {
+  background-image: url("/art/terrain/shrine.png");
+}
+.combat-scene__floor--swamp {
+  background-image: url("/art/terrain/swamp.png");
+}
+.combat-scene__floor--warp {
+  background-image: url("/art/terrain/warp.png");
+}
+
+.combat-scene__arena > .battler,
+.combat-scene__arena > .combat-scene__slash,
+.combat-scene__arena > .combat-scene__arrow,
+.combat-scene__arena > .combat-scene__bolt {
+  position: relative;
+  z-index: 1;
+}
+
+/* Indoor / night-ish skies for castle / shrine / warp */
+.combat-scene__arena--castle .combat-scene__sky,
+.combat-scene__arena--shrine .combat-scene__sky {
+  background: linear-gradient(#281848 0%, #181030 60%, #100818 100%);
+}
+.combat-scene__arena--warp .combat-scene__sky {
+  background: linear-gradient(#183068 0%, #102048 60%, #081028 100%);
+}
+.combat-scene__arena--swamp .combat-scene__sky {
+  background: linear-gradient(#689070 0%, #487058 60%, #385848 100%);
+}
+.combat-scene__arena--water .combat-scene__sky {
+  background: linear-gradient(#68b0f0 0%, #4890d8 60%, #3878c0 100%);
+}
+.combat-scene__arena--sand .combat-scene__sky {
+  background: linear-gradient(#f0d090 0%, #e0b868 60%, #d0a050 100%);
+}
+.combat-scene__arena--forest .combat-scene__sky {
+  background: linear-gradient(#5890c8 0%, #4078b0 60%, #306098 100%);
+}
+.combat-scene__arena--mountain .combat-scene__sky {
+  background: linear-gradient(#a8c8e8 0%, #88a8d0 60%, #6888b8 100%);
 }
 
 .combat-scene__slash {
   position: absolute;
   left: 50%;
   bottom: 1.4rem;
-  width: 36px;
-  height: 36px;
-  margin-left: -18px;
-  background: linear-gradient(
-    135deg,
-    transparent 40%,
-    #f0e6c8 46%,
-    #d4a017 50%,
-    #f0e6c8 54%,
-    transparent 60%
-  );
-  animation: combat-slash 0.38s ease-out;
+  width: 28px;
+  height: 28px;
+  margin-left: -14px;
+  background:
+    linear-gradient(
+      135deg,
+      transparent 42%,
+      #f8f8f8 46%,
+      #f8f800 50%,
+      #f8f8f8 54%,
+      transparent 58%
+    );
+  animation: combat-slash 0.38s steps(4) both;
   opacity: 0.95;
   pointer-events: none;
+  image-rendering: pixelated;
 }
 
 .combat-scene__arrow {
   position: absolute;
   left: 22%;
   bottom: 1.55rem;
-  width: 28px;
-  height: 6px;
-  background: linear-gradient(90deg, #c9a66b 0%, #f0e6c8 55%, #fff6d8 100%);
-  clip-path: polygon(0 40%, 78% 40%, 78% 0, 100% 50%, 78% 100%, 78% 60%, 0 60%);
-  animation: combat-arrow 0.48s ease-out forwards;
+  width: 24px;
+  height: 4px;
+  background: #f8d030;
+  box-shadow: 2px 0 0 #f8f8f8;
+  clip-path: polygon(0 25%, 72% 25%, 72% 0, 100% 50%, 72% 100%, 72% 75%, 0 75%);
+  animation: combat-arrow 0.48s steps(6) forwards;
   pointer-events: none;
   z-index: 2;
+  image-rendering: pixelated;
 }
 
 .combat-scene__bolt {
   position: absolute;
   left: 28%;
   bottom: 1.35rem;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: radial-gradient(circle, #e8f0ff 0%, #7ab0ff 45%, #3a5cff 100%);
+  width: 12px;
+  height: 12px;
+  border-radius: 0;
+  background: #f8f8f8;
   box-shadow:
-    0 0 10px rgba(120, 170, 255, 0.85),
-    0 0 2px #fff;
-  animation: combat-bolt 0.5s ease-out forwards;
+    0 0 0 2px #58a8f8,
+    4px -4px 0 #58a8f8,
+    -3px 3px 0 #f8f8f8;
+  animation: combat-bolt 0.5s steps(5) forwards;
   pointer-events: none;
   z-index: 2;
+  image-rendering: pixelated;
 }
 
-.combat-scene--magic .combat-scene__arena {
-  background:
-    linear-gradient(180deg, rgba(40, 28, 64, 0.35) 0%, rgba(10, 16, 28, 0.92) 55%),
-    repeating-linear-gradient(90deg, #2a3450 0 8px, #222a42 8px 16px);
+/* Spell flash tints the sky — floor stays NES terrain. */
+.combat-scene--magic .combat-scene__sky {
+  background: linear-gradient(#5858b0 0%, #404098 55%, #303080 100%) !important;
 }
 
-.combat-scene--bow .combat-scene__arena {
-  background:
-    linear-gradient(180deg, rgba(28, 40, 24, 0.2) 0%, rgba(10, 20, 16, 0.92) 55%),
-    repeating-linear-gradient(90deg, #3a5238 0 8px, #324830 8px 16px);
+.combat-scene--bow .combat-scene__sky {
+  filter: saturate(1.1);
+}
+
+/* Gaiden spell palettes — flat NES colors, no glow. */
+.combat-scene__bolt--fire {
+  background: #f86818;
+  box-shadow:
+    0 0 0 2px #f8d030,
+    4px -4px 0 #f86818,
+    -3px 3px 0 #f8f8f8;
+}
+.combat-scene--spell-fire .combat-scene__sky {
+  background: linear-gradient(#c86838 0%, #a84828 55%, #883818 100%) !important;
+}
+
+.combat-scene__bolt--thunder {
+  background: #f8f800;
+  box-shadow:
+    0 0 0 2px #f8f8f8,
+    4px -6px 0 #f8f800,
+    -2px 4px 0 #58a8f8;
+}
+.combat-scene--spell-thunder .combat-scene__sky {
+  background: linear-gradient(#4868b8 0%, #3858a0 55%, #284888 100%) !important;
+}
+
+.combat-scene__bolt--holy {
+  background: #f8f8f8;
+  box-shadow:
+    0 0 0 2px #f8d030,
+    4px -4px 0 #f8f8f8,
+    -3px 3px 0 #f8d030;
+}
+.combat-scene--spell-holy .combat-scene__sky {
+  background: linear-gradient(#c0b068 0%, #a09048 55%, #807030 100%) !important;
+}
+
+.combat-scene__bolt--dark {
+  background: #a050c8;
+  box-shadow:
+    0 0 0 2px #281848,
+    4px -4px 0 #c870e8,
+    -3px 3px 0 #581868;
+}
+.combat-scene--spell-dark .combat-scene__sky {
+  background: linear-gradient(#682888 0%, #481868 55%, #300848 100%) !important;
+}
+
+.combat-scene__bolt--arcane {
+  background: #f8f8f8;
+  box-shadow:
+    0 0 0 2px #58a8f8,
+    4px -4px 0 #58a8f8,
+    -3px 3px 0 #f8f8f8;
 }
 
 @keyframes combat-slash {
@@ -958,7 +1225,7 @@
 }
 
 .battler--strike {
-  animation: battler-lunge 0.38s ease-out;
+  animation: battler-strike-frames 0.42s steps(3) both, battler-lunge 0.38s ease-out;
 }
 
 .battler--hit {
@@ -967,6 +1234,11 @@
 
 .battler--face-left.battler--hit {
   animation: battler-recoil-left 0.38s ease-out;
+}
+
+@keyframes battler-strike-frames {
+  from { background-position-y: 0; }
+  to { background-position-y: -144px; /* 3 × 48px */ }
 }
 
 @keyframes battler-lunge {
@@ -1005,21 +1277,23 @@
 }
 
 .combat-scene__strip {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  padding: 0.55rem 0.85rem;
-  background: linear-gradient(180deg, #1a2a22 0%, #0e1813 100%);
-  border: 2px solid #d4a017;
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
-  min-width: min(92vw, 420px);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: stretch;
+  gap: 0;
+  width: 100%;
+  background: #000080;
+  border-top: 4px solid #f8f8f8;
+  padding: 0.55rem 0.75rem 0.65rem;
+  font-family: "Press Start 2P", monospace;
 }
 
 .combat-scene__side {
   display: flex;
   align-items: center;
   gap: 0.55rem;
-  flex: 1;
+  min-width: 0;
+  color: #f8f8f8;
 }
 
 .combat-scene__side--enemy {
@@ -1029,34 +1303,38 @@
 
 .combat-scene__side strong {
   display: block;
-  font-family: var(--font-display);
-  font-size: 1.15rem;
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.48rem;
   font-weight: 400;
-  color: #e8f0ea;
+  color: #f8f8f8;
+  line-height: 1.5;
 }
 
 .combat-scene__side span {
   display: block;
-  font-size: 0.75rem;
-  color: #9bb0a2;
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.38rem;
+  color: #c8c8f8;
+  line-height: 1.6;
 }
 
 .combat-scene__vs {
   margin: 0;
-  font-family: var(--font-display);
-  font-size: 1.4rem;
-  color: #d4a017;
-  letter-spacing: 0.08em;
+  align-self: center;
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.7rem;
+  color: #f8d030;
+  letter-spacing: 0.12em;
 }
 
 @keyframes combat-scene-in {
   from {
     opacity: 0;
-    transform: translate(-50%, 12px);
+    transform: translateY(12px);
   }
   to {
     opacity: 1;
-    transform: translate(-50%, 0);
+    transform: none;
   }
 }
 
@@ -1110,33 +1388,68 @@
 
 .battle__overlay--level,
 .battle__overlay--talk {
-  background: rgba(10, 18, 14, 0.55);
+  background: rgba(0, 0, 0, 0.72);
 }
 
 .talk__line {
   margin: 0.35rem 0 1rem;
-  font-size: 1.05rem;
-  line-height: 1.55;
-  color: rgba(228, 238, 230, 0.92);
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.55rem;
+  line-height: 1.85;
+  color: #f8f8f8;
 }
 
 .battle__modal--level {
-  border-color: rgba(212, 160, 23, 0.55);
+  border: 4px solid #f8f8f8 !important;
+  box-shadow: 6px 6px 0 #000;
+  text-align: left;
+  background: #000080 !important;
+  color: #f8f8f8;
+}
+.battle__modal--level .title__cta {
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.48rem;
+  background: #000080;
+  color: #f8f8f8;
+  border: 2px solid #f8f8f8;
+  border-radius: 0;
+  font-weight: 400;
+}
+.battle__modal--level .title__cta:hover,
+.battle__modal--level .title__cta:focus-visible {
+  background: #f8f8f8;
+  color: #000080;
+}
+
+.battle__modal--level .battle__brand {
+  color: #f8d030;
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.5rem;
+  letter-spacing: 0.08em;
+}
+
+.battle__modal--level h2 {
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.65rem;
+  line-height: 1.6;
 }
 
 .level-gains {
   list-style: none;
-  margin: 0;
+  margin: 0.5rem 0 0;
   padding: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.35rem 0.75rem;
   width: 100%;
-  font-size: 0.9rem;
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.45rem;
+  line-height: 1.7;
+  color: #f8f8f8;
 }
 
 .level-gains strong {
-  color: var(--gold);
+  color: #58f858;
 }
 
 .title__cta {
@@ -1161,10 +1474,49 @@
 }
 .battle__modal h2 {
   color: #f8d030 !important;
-  font-family: "Schibsted Grotesk", system-ui, sans-serif !important;
+  font-family: "Press Start 2P", "Schibsted Grotesk", monospace !important;
+  font-size: 0.7rem !important;
+  font-weight: 400 !important;
 }
 .deploy {
   background: #000080;
   border: 4px solid #f8f8f8;
   color: #f8f8f8;
+}
+
+.combat-scene .battler--strike {
+  animation: battler-strike-frames 0.42s steps(3) both, battler-lunge 0.38s ease-out;
+}
+@keyframes battler-strike-frames {
+  from { background-position-y: 0; }
+  to { background-position-y: calc(var(--battler-cell, 48px) * -3); }
+}
+.combat-scene__slash,
+.combat-scene__arrow,
+.combat-scene__bolt {
+  bottom: 4.5rem;
+  transform: scale(1.75);
+  transform-origin: center bottom;
+}
+
+.combat-scene__hp {
+  display: block;
+  position: relative;
+  margin-top: 0.35rem;
+  padding: 0.15rem 0 0.35rem;
+  font-size: 0.42rem;
+  line-height: 1.4;
+  color: #c8c8f8;
+  min-width: 7rem;
+}
+.combat-scene__hp i {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 4px;
+  background: #58f858;
+  box-shadow: 0 0 0 1px #000;
+}
+.combat-scene__side--enemy .combat-scene__hp i {
+  background: #f85858;
 }
