@@ -1,0 +1,61 @@
+From ec8d9b3731af74ede07bbc8ce77475ad5ae2b645 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 20:19:13 +0000
+Subject: [PATCH] Battler quaternary cleric/archer/villager densify
+
+---
+ scripts/build-battler-atlases.py | 9 +++++++++
+ scripts/verify-systems.mjs       | 3 +++
+ 2 files changed, 12 insertions(+)
+
+diff --git a/scripts/build-battler-atlases.py b/scripts/build-battler-atlases.py
+index fd813e1..0051e86 100644
+--- a/scripts/build-battler-atlases.py
++++ b/scripts/build-battler-atlases.py
+@@ -491,6 +491,9 @@ def assemble_cleric_frame(
+         canvas.paste(glow, (max(0, staff_x - 1), max(0, staff_y - 1)), glow)
+         halo = tile8(bank, 14, 0)
+         canvas.paste(halo, (max(0, staff_x - 2), max(0, staff_y - 2)), halo)
++        # Quaternary bless-spark OAM on raise (full ROM tables still WEAK)
++        spark = tile8(bank, 15, 0)
++        canvas.paste(spark, (min(8, staff_x + 2), max(0, staff_y)), spark)
+     return canvas
+ 
+ 
+@@ -523,6 +526,9 @@ def assemble_archer_frame(
+         # Drawn string flash
+         string = tile8(bank, 15, 12)
+         canvas.paste(string, (max(0, 4 + draw), 3), string)
++        # Quaternary bowtip glint OAM on draw (full ROM tables still WEAK)
++        tip = tile8(bank, 15, 13)
++        canvas.paste(tip, (max(0, draw), 2), tip)
+     return canvas
+ 
+ 
+@@ -547,6 +553,9 @@ def assemble_villager_frame(bank: Image.Image, phase: int) -> Image.Image:
+     if p >= 2:
+         sack = tile8(bank, 14, 10)
+         canvas.paste(sack, (10, max(0, 6 + bob)), sack)
++        # Quaternary step-dust OAM under carry (full ROM tables still WEAK)
++        dust = tile8(bank, 15, 8)
++        canvas.paste(dust, (0, max(0, 12 + bob)), dust)
+         tool = tile8(bank, 15, 10)
+         canvas.paste(tool, (0, max(0, 8 + bob)), tool)
+     return canvas
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index f07dd6c..acfea7e 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -2175,6 +2175,9 @@ mustInclude(
+     "Quaternary wing-edge spark OAM on flap",
+     "Quaternary staff-flare OAM on cast",
+     "Quaternary fang-glint OAM on lurch",
++    "Quaternary bless-spark OAM on raise",
++    "Quaternary bowtip glint OAM on draw",
++    "Quaternary step-dust OAM under carry",
+   ],
+   "dense-oam-cavalry-armor-monster-caster",
+ );
+-- 
+2.43.0
+
