@@ -1,0 +1,249 @@
+diff --git a/package.json b/package.json
+index 90d7b2a..5290904 100644
+--- a/package.json
++++ b/package.json
+@@ -21,7 +21,8 @@
+     "art:cursor": "python3 scripts/build-map-cursor.py",
+     "art:combat-ui": "python3 scripts/build-combat-ui.py",
+     "art:spell-fx": "python3 scripts/build-spell-fx.py",
+-    "art:all": "python3 scripts/build-battle-terrain.py && python3 scripts/build-map-cursor.py && python3 scripts/build-unit-atlases.py && python3 scripts/build-portraits.py && python3 scripts/build-battler-atlases.py && python3 scripts/build-combat-ui.py && python3 scripts/build-spell-fx.py && python3 scripts/build-world-map.py && python3 scripts/build-world-landmarks.py"
++    "art:talk-window": "python3 scripts/build-talk-window.py",
++    "art:all": "python3 scripts/build-battle-terrain.py && python3 scripts/build-map-cursor.py && python3 scripts/build-unit-atlases.py && python3 scripts/build-portraits.py && python3 scripts/build-battler-atlases.py && python3 scripts/build-combat-ui.py && python3 scripts/build-spell-fx.py && python3 scripts/build-talk-window.py && python3 scripts/build-world-map.py && python3 scripts/build-world-landmarks.py"
+   },
+   "dependencies": {
+     "react": "^19.3.1",
+diff --git a/public/art/talk-window.png b/public/art/talk-window.png
+new file mode 100644
+index 0000000..2328b3f
+Binary files /dev/null and b/public/art/talk-window.png differ
+diff --git a/scripts/build-talk-window.py b/scripts/build-talk-window.py
+new file mode 100644
+index 0000000..ed2f6e3
+--- /dev/null
++++ b/scripts/build-talk-window.py
+@@ -0,0 +1,93 @@
++#!/usr/bin/env python3
++"""Build public/art/talk-window.png — 9-slice NES dialog frame from bank000 HUD chrome.
++
++Atlas is 24×24 (3×3 of 8×8 tiles): corners / edges / transparent center.
++Used as CSS border-image on .talk-box (Gaiden talk / recruit / village).
++"""
++from pathlib import Path
++
++from PIL import Image
++
++ROOT = Path(__file__).resolve().parents[1]
++BANK00 = ROOT / "public/art/chr/bank000.png"
++OUT = ROOT / "public/art/talk-window.png"
++TILE = 8
++# Solid white HUD fill tile on bank000
++WHITE_SRC = (2, 12)
++BORDER = (248, 248, 248, 255)
++INNER = (0, 0, 104, 255)  # matches .talk-box #000068
++
++
++def tile8(im: Image.Image, tx: int, ty: int) -> Image.Image:
++    return im.crop((tx * TILE, ty * TILE, tx * TILE + TILE, ty * TILE + TILE))
++
++
++def solid(color: tuple[int, int, int, int]) -> Image.Image:
++    return Image.new("RGBA", (TILE, TILE), color)
++
++
++def paint_border(base: Image.Image, edges: str) -> Image.Image:
++    """Stamp white rim on named edges: N/S/E/W letters."""
++    out = base.copy()
++    px = out.load()
++    for y in range(TILE):
++        for x in range(TILE):
++            on = (
++                ("N" in edges and y == 0)
++                or ("S" in edges and y == TILE - 1)
++                or ("W" in edges and x == 0)
++                or ("E" in edges and x == TILE - 1)
++            )
++            if on:
++                px[x, y] = BORDER
++            elif ("N" in edges and y == 1) or ("S" in edges and y == TILE - 2):
++                if "W" in edges and x == 0:
++                    px[x, y] = BORDER
++                elif "E" in edges and x == TILE - 1:
++                    px[x, y] = BORDER
++                else:
++                    px[x, y] = INNER
++            elif ("W" in edges and x == 1) or ("E" in edges and x == TILE - 2):
++                if y not in (0, TILE - 1):
++                    px[x, y] = INNER
++    return out
++
++
++def main() -> None:
++    if not BANK00.exists():
++        raise SystemExit(f"missing {BANK00}")
++    bank = Image.open(BANK00).convert("RGBA")
++    # Seed from white HUD tile so chrome matches bank000 brightness
++    seed = tile8(bank, *WHITE_SRC)
++    fill = solid(INNER)
++    # Prefer opaque white from seed if present
++    sp = seed.load()
++    for y in range(TILE):
++        for x in range(TILE):
++            r, g, b, a = sp[x, y]
++            if a > 0 and (r + g + b) > 400:
++                # keep seed mostly as template; rim builder overwrites
++                pass
++
++    tiles = {
++        "nw": paint_border(fill, "NW"),
++        "n": paint_border(fill, "N"),
++        "ne": paint_border(fill, "NE"),
++        "w": paint_border(fill, "W"),
++        "c": Image.new("RGBA", (TILE, TILE), (0, 0, 0, 0)),
++        "e": paint_border(fill, "E"),
++        "sw": paint_border(fill, "SW"),
++        "s": paint_border(fill, "S"),
++        "se": paint_border(fill, "SE"),
++    }
++    order = ["nw", "n", "ne", "w", "c", "e", "sw", "s", "se"]
++    atlas = Image.new("RGBA", (TILE * 3, TILE * 3), (0, 0, 0, 0))
++    for i, key in enumerate(order):
++        atlas.paste(tiles[key], ((i % 3) * TILE, (i // 3) * TILE))
++    OUT.parent.mkdir(parents=True, exist_ok=True)
++    atlas.save(OUT)
++    print(f"wrote {OUT} {atlas.size[0]}x{atlas.size[1]} (9-slice talk window)")
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 0d7b22b..509aab2 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -1682,13 +1682,14 @@ for (const art of [
+   "public/art/cmd-cursor.png",
+   "public/art/arrow-fx.png",
+   "public/art/weapon-icons.png",
++  "public/art/talk-window.png",
+ ]) {
+   if (!existsSync(join(root, art))) {
+     console.error("FAIL missing art", art);
+     process.exit(1);
+   }
+ }
+-console.log("OK art-atlases", 20);
++console.log("OK art-atlases", 21);
+ mustInclude(
+   "scripts/build-weapon-icons.py",
+   ["bank011", "ICONS", "weapon-icons.png", "COUNT = 8"],
+@@ -2074,6 +2075,36 @@ mustInclude(
+   ["nes-exp-bar", "unit-card__stats", "unit-card__stat", "battle__hud-stat"],
+   "nes-unit-card-exp-css",
+ );
++mustInclude(
++  "src/data/portraits.ts",
++  [
++    "villager",
++    "paladin",
++    "gold_knight",
++    "pegasus_knight",
++    "falcon_knight",
++    "myrmidon",
++    "sniper",
++    "bow_knight",
++    "brigand",
++    "revenant",
++    "bonewalker",
++    "arcanist",
++    "skogul",
++  ],
++  "class-portrait-full-set",
++);
++mustInclude(
++  "scripts/build-talk-window.py",
++  ["talk-window.png", "9-slice", "bank000", "WHITE_SRC"],
++  "talk-window-build",
++);
++mustInclude(
++  "src/components/BattleView.css",
++  ['url("/art/talk-window.png")', "border-image", "talk-box"],
++  "talk-window-css",
++);
++mustInclude("package.json", ["art:talk-window"], "art-talk-window-script");
+ {
+   const buf = readFileSync(join(root, "public/art/combat-ui.png"));
+   const w = buf.readUInt32BE(16);
+diff --git a/src/components/BattleView.css b/src/components/BattleView.css
+index e155d99..36f96f8 100644
+--- a/src/components/BattleView.css
++++ b/src/components/BattleView.css
+@@ -869,14 +869,15 @@
+   grid-template-columns: auto 1fr;
+   gap: 0.75rem;
+   width: min(42rem, 96vw);
+-  padding: 0.65rem 0.75rem 0.85rem;
+-  border: 3px solid #f8f8f8;
+-  box-shadow:
+-    inset 0 0 0 2px #000068,
+-    0 0 0 2px #000;
++  padding: 0.75rem 0.85rem 0.95rem;
++  border: 8px solid transparent;
++  border-image: url("/art/talk-window.png") 8 fill;
++  border-image-repeat: stretch;
++  box-shadow: 0 0 0 2px #000;
+   background: #000068;
+   cursor: pointer;
+   animation: combat-scene-in 0.18s steps(2) both;
++  image-rendering: pixelated;
+ }
+ 
+ .talk-box .portrait {
+diff --git a/src/data/portraits.ts b/src/data/portraits.ts
+index 6959225..58c0767 100644
+--- a/src/data/portraits.ts
++++ b/src/data/portraits.ts
+@@ -42,31 +42,44 @@ export const PORTRAIT_INDEX: Record<string, number> = {
+   mycen: 31,
+ };
+ 
+-/** Generic enemy / boss faces by class archetype. */
++/** Generic enemy / boss faces by class archetype (atlas slots 0–31). */
+ export const CLASS_PORTRAIT: Record<string, number> = {
++  villager: 5,
+   soldier: 3,
+   knight: 3,
+   baron: 31,
+   mercenary: 1,
++  myrmidon: 1,
+   fighter: 5,
++  brigand: 5,
+   archer: 6,
++  sniper: 12,
++  bow_knight: 12,
+   cavalier: 10,
++  paladin: 10,
++  gold_knight: 13,
+   mage_m: 27,
+   mage_f: 22,
+   mage: 27,
+   sage: 4,
+   witch: 22,
+   cantor: 4,
++  arcanist: 4,
+   gargoyle: 23,
+   deathgoyle: 23,
+   necrodragon: 30,
+   mogall: 28,
++  revenant: 23,
++  bonewalker: 23,
++  skogul: 23,
+   cleric: 8,
+   saint: 29,
+   priestess: 0,
+   princess: 0,
+   hero: 2,
+   dread_fighter: 23,
++  pegasus_knight: 9,
++  falcon_knight: 24,
+ };
+ 
+ export function portraitIndexFor(

@@ -42,31 +42,44 @@ export const PORTRAIT_INDEX: Record<string, number> = {
   mycen: 31,
 };
 
-/** Generic enemy / boss faces by class archetype. */
+/** Generic enemy / boss faces by class archetype (atlas slots 0–31). */
 export const CLASS_PORTRAIT: Record<string, number> = {
+  villager: 5,
   soldier: 3,
   knight: 3,
   baron: 31,
   mercenary: 1,
+  myrmidon: 1,
   fighter: 5,
+  brigand: 5,
   archer: 6,
+  sniper: 12,
+  bow_knight: 12,
   cavalier: 10,
+  paladin: 10,
+  gold_knight: 13,
   mage_m: 27,
   mage_f: 22,
   mage: 27,
   sage: 4,
   witch: 22,
   cantor: 4,
+  arcanist: 4,
   gargoyle: 23,
   deathgoyle: 23,
   necrodragon: 30,
   mogall: 28,
+  revenant: 23,
+  bonewalker: 23,
+  skogul: 23,
   cleric: 8,
   saint: 29,
   priestess: 0,
   princess: 0,
   hero: 2,
   dread_fighter: 23,
+  pegasus_knight: 9,
+  falcon_knight: 24,
 };
 
 export function portraitIndexFor(

@@ -869,14 +869,15 @@
   grid-template-columns: auto 1fr;
   gap: 0.75rem;
   width: min(42rem, 96vw);
-  padding: 0.65rem 0.75rem 0.85rem;
-  border: 3px solid #f8f8f8;
-  box-shadow:
-    inset 0 0 0 2px #000068,
-    0 0 0 2px #000;
+  padding: 0.75rem 0.85rem 0.95rem;
+  border: 8px solid transparent;
+  border-image: url("/art/talk-window.png") 8 fill;
+  border-image-repeat: stretch;
+  box-shadow: 0 0 0 2px #000;
   background: #000068;
   cursor: pointer;
   animation: combat-scene-in 0.18s steps(2) both;
+  image-rendering: pixelated;
 }
 
 .talk-box .portrait {

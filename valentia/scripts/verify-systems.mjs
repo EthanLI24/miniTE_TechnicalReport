@@ -1682,13 +1682,14 @@ for (const art of [
   "public/art/cmd-cursor.png",
   "public/art/arrow-fx.png",
   "public/art/weapon-icons.png",
+  "public/art/talk-window.png",
 ]) {
   if (!existsSync(join(root, art))) {
     console.error("FAIL missing art", art);
     process.exit(1);
   }
 }
-console.log("OK art-atlases", 20);
+console.log("OK art-atlases", 21);
 mustInclude(
   "scripts/build-weapon-icons.py",
   ["bank011", "ICONS", "weapon-icons.png", "COUNT = 8"],
@@ -2074,6 +2075,36 @@ mustInclude(
   ["nes-exp-bar", "unit-card__stats", "unit-card__stat", "battle__hud-stat"],
   "nes-unit-card-exp-css",
 );
+mustInclude(
+  "src/data/portraits.ts",
+  [
+    "villager",
+    "paladin",
+    "gold_knight",
+    "pegasus_knight",
+    "falcon_knight",
+    "myrmidon",
+    "sniper",
+    "bow_knight",
+    "brigand",
+    "revenant",
+    "bonewalker",
+    "arcanist",
+    "skogul",
+  ],
+  "class-portrait-full-set",
+);
+mustInclude(
+  "scripts/build-talk-window.py",
+  ["talk-window.png", "9-slice", "bank000", "WHITE_SRC"],
+  "talk-window-build",
+);
+mustInclude(
+  "src/components/BattleView.css",
+  ['url("/art/talk-window.png")', "border-image", "talk-box"],
+  "talk-window-css",
+);
+mustInclude("package.json", ["art:talk-window"], "art-talk-window-script");
 {
   const buf = readFileSync(join(root, "public/art/combat-ui.png"));
   const w = buf.readUInt32BE(16);
