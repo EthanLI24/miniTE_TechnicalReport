@@ -1,0 +1,122 @@
+From 14d5ce134b8108ab9fa33c609153d8fa061553bf Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 19:46:03 +0000
+Subject: [PATCH] Weapon-icon tertiary edge pip densify
+
+Hand-place bank011 tertiary pips on equip glyphs; full ROM item OAM
+tables still WEAK.
+---
+ public/art/weapon-icons.png   | Bin 746 -> 849 bytes
+ scripts/build-weapon-icons.py |  26 ++++++++++++++++++++++++--
+ scripts/verify-systems.mjs    |  10 ++++++++++
+ 3 files changed, 34 insertions(+), 2 deletions(-)
+
+diff --git a/public/art/weapon-icons.png b/public/art/weapon-icons.png
+index 111d42b4a9bbcb53e493ff523707b396e8862097..f6ce8da3964ec94cd40ef1472020fea189b79add 100644
+GIT binary patch
+delta 827
+zcmV-B1H}C51<?kOBYy)JNkl<Zc%02xOR}Rd43tw@_-HJBgm5xA0!xm@&To-w=+Vf3
+zm^WQTg@BRdwtludju>SS-aB_3F@`XUh{(RLZkj%E+ZOTOxoP^GI<{>&zr%RzT`jZ>
+z4VLM>b0Q*l%=v%R-^1Vg4kM=N6H7z@wc|$6N(3DEx9#{141YU-j&KXe2)XBXl4UvB
+zwk>iTF(L{9*#CqRu&(2X@d+mbdilF01C#*bwG-g~zOPPX=_2R*?N>*tq<HU~_v;@z
+zwGBY4BjogJIZu>;%Z5JwZgqfdTO@?}B!daz=qqK67C;spY~R=90^+?zR&N&2`bGYZ
+zM#z0K1N7q6GJja7PmzlNEIweRB#^N0t3%}61=s;c!=?4+WV9|2^Pv}?1AuL6k^e97
+zsx=CcT^gqs-b#adK}I42&V(z3S*Gc8M%&Y*V-EPm!k2geYVFI78{zK_;W;7jWc=#M
+zA^NfHLkZyLma$gdY=PyJASwiDc7mP~aE-spO3Dd(^?$<tyL*TbW_j1tW2>f#j5koD
+zNR=7bBC<p{32f8Oz$v>0xr_+M*8yXVPw~%OT26jPAGK}Ew+GPmJ7rKw7>~vOTohc<
+z+Lr}Fm_^rnjuMv7PSB-Hfp-|NgXhBYuQ@DY85VRyojXvgMF_LJY8DDgK{S)dMDTNK
+zGHj@RpMRP}ZgSAgowzPBEzM@FbLf%?8`$yLz8si;ZF@`q(#v1<E}*sv1oT*|CZ>*v
+zbKmeg09(J5eP|9#q}C8_?R0WZ=Dj<c(;6N6@JQ>j?6BTrOo_iL2jKLo4|S}QHA_aR
+zE4HF4_nf02vU1+ei-566->u-e@L`r!m*JRvMt`EqmW9@BV=sR%Yp?~RsFqBCNu=bq
+zrpVM0Z%&?d^2hu0mLt^M5pzlw_bF@xJ8n+?=r*?4iyTKhjnQe8yHI^^O`_E0vJNc=
+zviP2D)AF><xy$<2vMFVwrLRRlf0N?h;!xkGcpKsG&0eCncbq;@=d4beYisJh23Gpw
+zvor-f<NMkOzK((OH9Pg~NY~BB)Ydy|taUGvZ&Z8u`vD42Kmo==;r##r002ovPDHLk
+FV1hqXqt5^U
+
+delta 723
+zcmV;^0xbQ}2I>WnBYy(1Nkl<Zc%0Q)OK!v<427x-j+P}yn4D~Kge*B)c63o$a$jwD
+ze7dNmk!BL(XFrS$Obj7}<9OBkeutD|3?R=_D?Za=jhT_-c>Tb+?{~=g45eHV{YWWB
+z`MnGOzsoFtAM!Bgvpd-=_~=-~E#-<S#aPM}pQl#Oc`c&neSdcP+>_&YRr$1h*oC#i
+zU(|*|_|6=?s@MuJyCOAi&S$vqcT-;i$oUK*d<V-+rr1p>#^ZQZSs9FPj4q=;$`OOV
+z%HJ<zm{IJ?(%H@gr|si-v~N8VUy+EOjObZ>Fm`(tfVIcq@8a(lus66>T4$30ahV`I
+z{2m6Qr(<CfK!4lCI7G*aXBWQ4Ug6I))&li<>ue<$3Bb!>Z*rLxh%3bN!Nb&JT8ZHK
+zFpIy!-=}3v`fAQ+bG2B#tduL}9O`|)>7MsIwd&r4eQYF|#CP2{#lF_FbgVe!yXCLv
+zgVkSqV^;82`1|l)jBJvuv6=*C0woC9%%JFi%?%9Ti+^uD;t@mZmU2bS1HRuaEBLeg
+zeKM0X8?*qms)1D=t(~ma)9+KdOl&y<?U*oaN4~f2PIgNRAN4{Q<Ik-CB6vT*mSdf{
+zSPeWIy_G#8ny6Jf(h7A|@s3;GQOvu)*oi;GUpE27uwKElNs#mDmNDiG%Zgqx>^*_R
+zg|TVB(0@O?i(uNO;2;Mp_^3A|-tho;q<A!B?dzkFHMWP(_^0i({Ls3sq+oFIl!QmY
+zmVZ6|M(~&UV+r;qkP+*cgp;w704%vW2DUY@{9v5kMbIdJf1L~zfHheoLEtT!HF>j>
+zZ;{pWWh4Q5K6-JsY_Yfu{wjZFKlgU(*#BpDz)X4v%@V?3JrB3*XZtnUW_+^#mFtaJ
+z!C&Uj%4Y1_)|g%Yrdf7$Y14X471%Av!%8{-3;b37z5pWzR;a${?hF6`002ovPDHLk
+FV1i`ZcJ=@O
+
+diff --git a/scripts/build-weapon-icons.py b/scripts/build-weapon-icons.py
+index f5c74ec..70efbb8 100644
+--- a/scripts/build-weapon-icons.py
++++ b/scripts/build-weapon-icons.py
+@@ -20,6 +20,17 @@ ICONS = [
+     ("ring", "bank011", 5, 3),
+     ("item", "bank011", 7, 2),
+ ]
++# Tertiary edge pips — hand-placed; full ROM item OAM still WEAK.
++ICON_PIPS = [
++    ("bank011", 4, 3),
++    ("bank011", 5, 4),
++    ("bank011", 7, 3),
++    ("bank011", 6, 4),
++    ("bank011", 4, 4),
++    ("bank011", 6, 4),
++    ("bank011", 4, 3),
++    ("bank011", 7, 3),
++]
+ 
+ 
+ def meta16(im: Image.Image, mx: int, my: int) -> Image.Image:
+@@ -62,10 +73,21 @@ def main() -> None:
+     for col, (_name, bank, mx, my) in enumerate(ICONS):
+         if bank not in banks:
+             banks[bank] = Image.open(ART / f"{bank}.png").convert("RGBA")
+-        atlas.paste(brighten(meta16(banks[bank], mx, my)), (col * CELL, 0))
++        base = meta16(banks[bank], mx, my)
++        pb, px, py = ICON_PIPS[col]
++        if pb not in banks:
++            banks[pb] = Image.open(ART / f"{pb}.png").convert("RGBA")
++        # Dense tertiary weapon-icon edge pip
++        pip = meta16(banks[pb], px, py)
++        composed = base.copy()
++        composed.paste(pip, (0, 0), pip)
++        atlas.paste(brighten(composed), (col * CELL, 0))
+     OUT.parent.mkdir(parents=True, exist_ok=True)
+     atlas.save(OUT)
+-    print(f"wrote {OUT} {atlas.size[0]}x{atlas.size[1]} weapon-icons COUNT={COUNT}")
++    print(
++        f"wrote {OUT} {atlas.size[0]}x{atlas.size[1]} weapon-icons "
++        f"COUNT={COUNT} tertiary-pip=True"
++    )
+ 
+ 
+ if __name__ == "__main__":
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index b5c4455..b7e8cc6 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -1711,6 +1711,16 @@ mustInclude(
+   ["bank011", "ICONS", "weapon-icons.png", "COUNT = 8"],
+   "weapon-icons-build",
+ );
++mustInclude(
++  "scripts/build-weapon-icons.py",
++  [
++    "ICON_PIPS",
++    "tertiary-pip=True",
++    "Dense tertiary weapon-icon edge pip",
++    "full ROM item OAM still WEAK",
++  ],
++  "weapon-icons-tertiary-pip",
++);
+ mustInclude(
+   "src/components/WeaponIcon.tsx",
+   ["weaponIconIndex", "weapon-icons.png", "COUNT = 8"],
+-- 
+2.43.0
+
