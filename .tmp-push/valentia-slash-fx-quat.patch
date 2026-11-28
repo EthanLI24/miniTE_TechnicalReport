@@ -1,10 +1,8 @@
-From cf86d9c5be1c8f260d7322300490829192d8fcf5 Mon Sep 17 00:00:00 2001
+From e5c0286a79d11627f37b682a4331c135d69a451b Mon Sep 17 00:00:00 2001
 From: Cursor Agent <cursoragent@cursor.com>
-Date: Sat, 28 Nov 2026 20:01:20 +0000
+Date: Sat, 28 Nov 2026 20:01:41 +0000
 Subject: [PATCH] Slash-FX quaternary SE tip pip densify
 
-Melee/bow/spark frames get an SE tip pip under tertiary chrome;
-full ROM slash OAM tables remain WEAK.
 ---
  scripts/build-slash-fx.py  | 40 +++++++++++++++++++++++++++++++++-----
  scripts/verify-systems.mjs |  3 +++
