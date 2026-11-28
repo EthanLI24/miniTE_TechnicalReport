@@ -1,0 +1,85 @@
+From 15a9e6c4f4ce84c732fb70f8ab18e06f8895038c Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 21:00:49 +0000
+Subject: [PATCH] APU pulse $4000 control + noise $400F length-load decode
+
+---
+ scripts/verify-systems.mjs | 14 ++++++++++++++
+ src/engine/sfx.ts          | 36 ++++++++++++++++++++++++++++++++++++
+ 2 files changed, 50 insertions(+)
+
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 38b4bcf..61e37e4 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -1896,6 +1896,20 @@ mustInclude(
+   ],
+   "nes-2a03-length-load-register",
+ );
++mustInclude(
++  "src/engine/sfx.ts",
++  [
++    "nesPulseWrite4000",
++    "nesNoiseWrite400F",
++    "$4000 / $4004 pulse control",
++    "lengthHalt: (v & 0x20) !== 0",
++    "constantVolume: (v & 0x10) !== 0",
++    "volume: v & 0x0f",
++    "$400F noise length-load",
++  ],
++  "nes-2a03-pulse-noise-control-regs",
++);
++
+ 
+ mustInclude(
+   "src/engine/sfx.ts",
+diff --git a/src/engine/sfx.ts b/src/engine/sfx.ts
+index dcd1a46..da18a93 100644
+--- a/src/engine/sfx.ts
++++ b/src/engine/sfx.ts
+@@ -412,6 +412,42 @@ export function nesPulseWrite4003(reg: number): {
+   };
+ }
+ 
++/**
++ * Decode a $4000 / $4004 pulse control write.
++ * Bits 6–7 = duty, bit 5 = length halt / envelope loop, bit 4 = constant
++ * volume, bits 0–3 = volume / envelope period. Still WEAK vs authentic NSF.
++ */
++export function nesPulseWrite4000(reg: number): {
++  duty: DutyCycle;
++  lengthHalt: boolean;
++  constantVolume: boolean;
++  volume: number;
++} {
++  const v = reg & 0xff;
++  return {
++    duty: nesPulseDutyFromReg((v >> 6) & 0x03),
++    lengthHalt: (v & 0x20) !== 0,
++    constantVolume: (v & 0x10) !== 0,
++    volume: v & 0x0f,
++  };
++}
++
++/**
++ * Decode a $400F noise length-load write.
++ * Bits 3–7 = length index; sets envelope start. Bits 0–2 unused on noise.
++ * Still WEAK vs authentic NSF phrase tables.
++ */
++export function nesNoiseWrite400F(reg: number): {
++  lengthIndex: number;
++  envelopeStart: true;
++} {
++  const v = reg & 0xff;
++  return {
++    lengthIndex: nesLengthIndexFromReg(v),
++    envelopeStart: true,
++  };
++}
++
+ /**
+  * NTSC APU frame sequencer (~240 Hz quarter-frames) — $4017 write.
+  * Mode 0: 4-step — envelope every step, length on steps 1 & 3;
+-- 
+2.43.0
+
