@@ -1,0 +1,160 @@
+From 44796192c365f93af25bd207f1fa57a02ddaca86 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <agent@cursor.com>
+Date: Sat, 28 Nov 2026 19:20:30 +0000
+Subject: [PATCH] 2A03 noise stepped envelope + length counter
+
+Noise bursts decay on frame-sequencer clocks like pulse; battle
+hats use a short length-counter cutoff.
+---
+ scripts/verify-systems.mjs |  9 +++++
+ src/engine/sfx.ts          | 75 +++++++++++++++++++++++++++++++-------
+ 2 files changed, 71 insertions(+), 13 deletions(-)
+
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index edf14d4..2486268 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -2154,6 +2154,15 @@ mustInclude(
+   ["FOREST_OVERLAY_CHR", "dense canopy overlay"],
+   "forest-dense-canopy",
+ );
++mustInclude(
++  "src/engine/sfx.ts",
++  [
++    "type NoiseOpts",
++    "Stepped volume envelope like the 2A03 noise envelope unit",
++    "lengthIndex: 2",
++  ],
++  "noise-envelope-length",
++);
+ mustInclude(
+   "src/components/BattleView.tsx",
+   ["combat-scene__hit-spark", 'kind="spark"'],
+diff --git a/src/engine/sfx.ts b/src/engine/sfx.ts
+index 9056281..487ee86 100644
+--- a/src/engine/sfx.ts
++++ b/src/engine/sfx.ts
+@@ -1,8 +1,9 @@
+ /**
+  * NES-like UI/combat blips + looping BGM via Web Audio (no asset files).
+  * Pulse lead + duty-swept harmony + vibrato triangle bass + NTSC-period LFSR
+- * noise + crude DMC delta-counter kick ≈ Gaiden's 2A03 feel. Motifs are
+- * original approximations — not ROM dumps / NSF samples.
++ * noise (stepped envelope + length counter) + crude DMC delta-counter kick ≈
++ * Gaiden's 2A03 feel. Motifs are original approximations — not ROM dumps /
++ * NSF samples.
+  * Failures are silent — browsers may block until a user gesture.
+  */
+ 
+@@ -375,26 +376,45 @@ export function lfsrNoise(mode: "long" | "short" = "long"): number {
+   return bit0 ? 1 : -1;
+ }
+ 
++type NoiseOpts = {
++  /** Raw sample hold, or `{ nesPeriod: 0–15 }` for NTSC noise timer table. */
++  timerPeriod?: number | { nesPeriod: number };
++  /** Stepped volume envelope like the 2A03 noise envelope unit. */
++  envelope?: "decay" | "sustain";
++  /** Length-counter table index — hard-cuts noise when it expires. */
++  lengthIndex?: number;
++};
++
+ function noiseBurst(
+   dur: number,
+   gain = 0.03,
+   cutoff = 1200,
+   mode: "long" | "short" = "long",
+-  /** Raw sample hold, or pass `{ nesPeriod: 0–15 }` for NTSC table. */
+-  timerPeriod: number | { nesPeriod: number } = 1,
++  /** Raw sample hold, `{ nesPeriod }`, or full NoiseOpts. */
++  timerPeriod: number | { nesPeriod: number } | NoiseOpts = 1,
+ ) {
+   const ac = audio();
+   if (!ac) return;
++  const opts: NoiseOpts =
++    typeof timerPeriod === "object" &&
++    timerPeriod !== null &&
++    !("nesPeriod" in timerPeriod)
++      ? (timerPeriod as NoiseOpts)
++      : { timerPeriod: timerPeriod as number | { nesPeriod: number } };
+   const t0 = ac.currentTime;
+-  const len = Math.max(1, Math.floor(ac.sampleRate * dur));
++  const lenCut =
++    opts.lengthIndex != null ? nesLengthSeconds(opts.lengthIndex) : dur;
++  const gate = Math.max(0.02, Math.min(dur, lenCut));
++  const len = Math.max(1, Math.floor(ac.sampleRate * gate));
+   const buf = ac.createBuffer(1, len, ac.sampleRate);
+   const data = buf.getChannelData(0);
+   let sample = lfsrNoise(mode);
+   let hold = 0;
++  const tp = opts.timerPeriod ?? 1;
+   const period =
+-    typeof timerPeriod === "object"
+-      ? nesNoiseHoldSamples(timerPeriod.nesPeriod, ac.sampleRate)
+-      : Math.max(1, Math.floor(timerPeriod));
++    typeof tp === "object"
++      ? nesNoiseHoldSamples(tp.nesPeriod, ac.sampleRate)
++      : Math.max(1, Math.floor(tp));
+   for (let i = 0; i < len; i++) {
+     if (hold <= 0) {
+       sample = lfsrNoise(mode);
+@@ -409,13 +429,38 @@ function noiseBurst(
+   filter.type = "bandpass";
+   filter.frequency.value = cutoff;
+   const g = ac.createGain();
+-  g.gain.setValueAtTime(gain, t0);
+-  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
++  const env = opts.envelope ?? "decay";
++  if (env === "sustain") {
++    g.gain.setValueAtTime(0.0001, t0);
++    g.gain.exponentialRampToValueAtTime(gain, t0 + 0.004);
++    g.gain.setValueAtTime(gain, t0 + Math.max(0.01, gate - 0.015));
++    g.gain.exponentialRampToValueAtTime(0.0001, t0 + gate);
++  } else {
++    // Decay stepped on frame-sequencer envelope clocks (~240 Hz) like pulse
++    const qf = 1 / NES_FRAME_SEQUENCER_HZ;
++    const maxSteps = Math.max(1, Math.floor(gate / qf));
++    let level = gain;
++    let t = t0;
++    g.gain.setValueAtTime(0.0001, t0);
++    g.gain.exponentialRampToValueAtTime(gain, t0 + 0.003);
++    for (let i = 0; i < maxSteps && level > 0.0001; i++) {
++      const clocks = frameSequencerClocks(0);
++      t += qf;
++      if (clocks.envelope) {
++        level = Math.max(0.0001, level - gain / 8);
++        g.gain.setValueAtTime(level, t);
++      }
++      if (clocks.length && opts.lengthIndex != null && t - t0 >= gate) {
++        break;
++      }
++    }
++    g.gain.exponentialRampToValueAtTime(0.0001, Math.max(t, t0 + gate));
++  }
+   src.connect(filter);
+   filter.connect(g);
+   g.connect(ac.destination);
+   src.start(t0);
+-  src.stop(t0 + dur);
++  src.stop(t0 + gate + 0.02);
+ }
+ 
+ /**
+@@ -708,8 +753,12 @@ function tickBgm() {
+     dmcKick(0.085, 0.022, 13);
+   }
+   if (bgmKind === "battle" && bgmStep % 4 === 3) {
+-    // NTSC noise period $0C — metallic short-mode hat
+-    noiseBurst(0.035, 0.011, 2400, "short", { nesPeriod: 12 });
++    // NTSC noise period $0C — metallic short-mode hat + length cut
++    noiseBurst(0.035, 0.011, 2400, "short", {
++      timerPeriod: { nesPeriod: 12 },
++      envelope: "decay",
++      lengthIndex: 2,
++    });
+   }
+   if (bgmKind === "map" && bgmStep % 8 === 0) {
+     // Soft DMC footfall on world-map phrase downbeats
+-- 
+2.43.0
+
