@@ -1,0 +1,61 @@
+From 9629d2cdc4807c5a5606304e9350e25a12538d8e Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 21:38:36 +0000
+Subject: [PATCH] APU pulse timer clock step (nesPulseTimerClockStep)
+
+---
+ scripts/verify-systems.mjs |  9 +++++++++
+ src/engine/sfx.ts          | 17 +++++++++++++++++
+ 2 files changed, 26 insertions(+)
+
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index f15afc3..ad35626 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -1944,6 +1944,15 @@ mustInclude(
+   ],
+   "nes-2a03-pulse-duty-sequencer",
+ );
++mustInclude(
++  "src/engine/sfx.ts",
++  [
++    "nesPulseTimerClockStep",
++    "clockSequencer",
++    "0x7ff",
++  ],
++  "nes-2a03-pulse-timer-clock",
++);
+ mustInclude(
+   "src/engine/sfx.ts",
+   [
+diff --git a/src/engine/sfx.ts b/src/engine/sfx.ts
+index 999f502..5c78842 100644
+--- a/src/engine/sfx.ts
++++ b/src/engine/sfx.ts
+@@ -424,6 +424,23 @@ export function nesPulseTimerFromRegs(low: number, high3: number): number {
+   return ((high3 & 0x07) << 8) | (low & 0xff);
+ }
+ 
++/**
++ * One pulse timer clock (2A03 CPU cycle). Decrements the 11-bit timer; when
++ * it underflows, reloads from `period` and returns `clockSequencer: true` so
++ * the duty sequencer advances. Still WEAK vs authentic NSF — no ROM tables.
++ */
++export function nesPulseTimerClockStep(
++  timer: number,
++  period: number,
++): { timer: number; clockSequencer: boolean } {
++  const p = Math.max(0, Math.min(0x7ff, period | 0));
++  let t = Math.max(0, Math.min(0x7ff, timer | 0));
++  if (t > 0) {
++    return { timer: t - 1, clockSequencer: false };
++  }
++  return { timer: p, clockSequencer: true };
++}
++
+ /** NES triangle timer period from Hz: f = CPU / (32 × (t+1)). */
+ export function nesTriangleTimerFromHz(freq: number): number {
+   return Math.round(NES_CPU_NTSC_HZ / (32 * Math.max(1, freq)) - 1);
+-- 
+2.43.0
+
