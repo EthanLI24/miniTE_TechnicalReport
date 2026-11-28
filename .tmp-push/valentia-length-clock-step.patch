@@ -1,0 +1,71 @@
+From 2f12aaee025b64598b1f91b6f2ad08927f989a09 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 21:15:46 +0000
+Subject: [PATCH] APU length-counter clock step (half-frame)
+
+---
+ scripts/verify-systems.mjs | 11 +++++++++++
+ src/engine/sfx.ts          | 25 +++++++++++++++++++++++++
+ 2 files changed, 36 insertions(+)
+
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 851f910..2420bd1 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -1868,6 +1868,17 @@ mustInclude(
+   ],
+   "nes-2a03-envelope-decay-step",
+ );
++mustInclude(
++  "src/engine/sfx.ts",
++  [
++    "nesLengthClockStep",
++    "NES_LENGTH_COUNTER[i]!",
++    "lengthHalt",
++    "remaining | 0",
++  ],
++  "nes-2a03-length-clock-step",
++);
++
+ 
+ mustInclude(
+   "src/engine/sfx.ts",
+diff --git a/src/engine/sfx.ts b/src/engine/sfx.ts
+index ddbdbb7..c4d7411 100644
+--- a/src/engine/sfx.ts
++++ b/src/engine/sfx.ts
+@@ -509,6 +509,31 @@ export function nesEnvelopeDecayStep(
+  * Hardware loads NES_LENGTH_COUNTER[index] on the write (and sets envelope
+  * start on pulse/noise). Still WEAK vs authentic NSF phrase tables.
+  */
++
++/**
++ * One length-counter clock (2A03 half-frame). Loads from NES_LENGTH_COUNTER
++ * when `load` is set (after a $4003/$4007/$400B/$400F write); otherwise
++ * decrements by 1 unless lengthHalt is set. Returns remaining count (0 = mute).
++ * Still WEAK vs authentic NSF — no per-channel CPU-side length RAM.
++ */
++export function nesLengthClockStep(
++  remaining: number,
++  opts: {
++    load?: boolean;
++    lengthIndex?: number;
++    lengthHalt?: boolean;
++  } = {},
++): number {
++  if (opts.load && opts.lengthIndex != null) {
++    const i = Math.max(0, Math.min(31, opts.lengthIndex | 0));
++    return NES_LENGTH_COUNTER[i]!;
++  }
++  if (opts.lengthHalt) {
++    return Math.max(0, remaining | 0);
++  }
++  return Math.max(0, (remaining | 0) - 1);
++}
++
+ export function nesLengthIndexFromReg(reg: number): number {
+   return (reg >> 3) & 0x1f;
+ }
+-- 
+2.43.0
+
