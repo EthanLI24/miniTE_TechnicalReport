@@ -1,0 +1,74 @@
+From 3c116925d6e61c55efae8556e2412154e241412b Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 20:55:29 +0000
+Subject: [PATCH] APU length-load register decode ($4003/$400F bits 3-7)
+
+---
+ scripts/verify-systems.mjs | 12 ++++++++++++
+ src/engine/sfx.ts          | 27 +++++++++++++++++++++++++++
+ 2 files changed, 39 insertions(+)
+
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 1bebeea..65a0234 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -1873,6 +1873,18 @@ mustInclude(
+   ],
+   "nes-2a03-length-counter",
+ );
++mustInclude(
++  "src/engine/sfx.ts",
++  [
++    "nesLengthIndexFromReg",
++    "nesPulseWrite4003",
++    "$4003 / $4007 / $400B / $400F bits 3–7",
++    "timerHigh",
++    "envelopeStart: true",
++  ],
++  "nes-2a03-length-load-register",
++);
++
+ mustInclude(
+   "src/engine/sfx.ts",
+   [
+diff --git a/src/engine/sfx.ts b/src/engine/sfx.ts
+index 90abda1..8d86b88 100644
+--- a/src/engine/sfx.ts
++++ b/src/engine/sfx.ts
+@@ -368,6 +368,33 @@ export function nesLengthSeconds(index: number): number {
+   return NES_LENGTH_COUNTER[i]! / 120;
+ }
+ 
++/**
++ * Map $4003 / $4007 / $400B / $400F bits 3–7 to a length-counter table index.
++ * Hardware loads NES_LENGTH_COUNTER[index] on the write (and sets envelope
++ * start on pulse/noise). Still WEAK vs authentic NSF phrase tables.
++ */
++export function nesLengthIndexFromReg(reg: number): number {
++  return (reg >> 3) & 0x1f;
++}
++
++/**
++ * Decode a $4003 / $4007 pulse length+timer-high write.
++ * Bits 0–2 = timer high; bits 3–7 = length index. Sets envelope start.
++ * Still WEAK vs NSF — no CPU-side timer reload side channels.
++ */
++export function nesPulseWrite4003(reg: number): {
++  timerHigh: number;
++  lengthIndex: number;
++  envelopeStart: true;
++} {
++  const v = reg & 0xff;
++  return {
++    timerHigh: v & 0x07,
++    lengthIndex: nesLengthIndexFromReg(v),
++    envelopeStart: true,
++  };
++}
++
+ /**
+  * NTSC APU frame sequencer (~240 Hz quarter-frames) — $4017 write.
+  * Mode 0: 4-step — envelope every step, length on steps 1 & 3;
+-- 
+2.43.0
+
