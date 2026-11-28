@@ -1,0 +1,85 @@
+From 83c82596c703a75f87c32c9a4d86f60ed2a08345 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 28 Nov 2026 19:36:13 +0000
+Subject: [PATCH] Cmd cursor tertiary caret pip densify
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Hand-place bank000 tertiary edge pip on ▶ blink; full ROM UI OAM
+tables still WEAK.
+---
+ public/art/cmd-cursor.png   | Bin 152 -> 158 bytes
+ scripts/build-cmd-cursor.py |   6 ++++++
+ scripts/verify-systems.mjs  |   9 +++++++++
+ 3 files changed, 15 insertions(+)
+
+diff --git a/public/art/cmd-cursor.png b/public/art/cmd-cursor.png
+index 942a040882d45d2cbdb6f420a91e11401ab77b4d..293cc3e18f858fb6512ae57b5c07a796223d07a9 100644
+GIT binary patch
+delta 129
+zcmV-{0Dk|N0iFSnBzk2@L_t(|ob8dZ3BWK61V14oXcP^hkv)V)(GE%V5DOOpVMw9t
+z^tSNv2AU%WB67dyh?wq}*>rwZ4XzxhDgeOUmkZ2kRyO$D0dpFX{T*Z@GRD}{0pWks
+jgl2r1lnt7uY5v0l&I2J)yA52000000NkvXXu0mjfrad-W
+
+delta 123
+zcmbQoID>J5N=dw@i(^Q|oa6)v)}9wkN=i!qC;rU8x94C$GtUf-QpPq$H8nLJAbuk4
+zprv5VV`F3UFZd{{&I=}k|MM-2*;cd7IBQ+@CSgezcfm2kGioK%7qoL8)stXdoFLNE
+bbdZ^0%6&=Yi``P!8Gyjk)z4*}Q$iB}2xBdc
+
+diff --git a/scripts/build-cmd-cursor.py b/scripts/build-cmd-cursor.py
+index e284565..266b7b5 100644
+--- a/scripts/build-cmd-cursor.py
++++ b/scripts/build-cmd-cursor.py
+@@ -15,6 +15,8 @@ PALETTE_TILE = (0, 13)
+ CARET_SRC = (3, 12)
+ # Dense secondary caret tip from adjacent UI CHR
+ CARET_OVERLAY = (4, 12)
++# Tertiary caret edge pip — hand-placed; full ROM UI OAM still WEAK
++CARET_PIP = (5, 12)
+ 
+ 
+ def tile8(im: Image.Image, tx: int, ty: int) -> Image.Image:
+@@ -73,8 +75,11 @@ def main() -> None:
+     dark, mid, hi = palette_from_ref(ref)
+     caret_on = colorize_caret(tile8(bank000, *CARET_SRC), dark, mid, hi)
+     tip = colorize_caret(tile8(bank000, *CARET_OVERLAY), dark, mid, hi)
++    pip = colorize_caret(tile8(bank000, *CARET_PIP), dark, mid, hi)
+     composed = caret_on.copy()
+     composed.paste(tip, (0, 0), tip)
++    # Dense tertiary caret edge pip (brightens ▶ blink)
++    composed.paste(pip, (1, 0), pip)
+     caret_off = Image.new("RGBA", (TILE, TILE), (0, 0, 0, 0))
+     # 2-frame vertical atlas for cmd-caret-blink (on / off)
+     atlas = Image.new("RGBA", (CELL, CELL * 2), (0, 0, 0, 0))
+@@ -90,6 +95,7 @@ def main() -> None:
+         "cmd-cursor.png",
+         "caret",
+         "dense-overlay=True",
++        "tertiary-pip=True",
+         "frames=2",
+     )
+ 
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 2319427..9fc51ec 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -2198,6 +2198,15 @@ mustInclude(
+   ["CARET_OVERLAY", "dense-overlay=True"],
+   "cmd-cursor-dense-overlay",
+ );
++mustInclude(
++  "scripts/build-cmd-cursor.py",
++  [
++    "CARET_PIP",
++    "tertiary-pip=True",
++    "Dense tertiary caret edge pip",
++  ],
++  "cmd-cursor-tertiary-pip",
++);
+ mustInclude(
+   "scripts/build-battle-terrain.py",
+   ["FOREST_OVERLAY_CHR", "dense canopy overlay"],
+-- 
+2.43.0
+
