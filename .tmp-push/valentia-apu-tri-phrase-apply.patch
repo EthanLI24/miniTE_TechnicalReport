@@ -1,6 +1,6 @@
-From 01635a67918ae65005e9cc2d9a907cb50f2539b4 Mon Sep 17 00:00:00 2001
+From 2813d7b4febe3f9f675acb203c1bda83d8e0aaae Mon Sep 17 00:00:00 2001
 From: Cursor Agent <cursoragent@cursor.com>
-Date: Sun, 29 Nov 2026 00:13:32 +0000
+Date: Sun, 29 Nov 2026 00:20:21 +0000
 Subject: [PATCH] =?UTF-8?q?APU=20NSF=20triangle=20phrase-apply=20(map=20ba?=
  =?UTF-8?q?ss=20stub=20=E2=86=92=20$4008/$400A/$400B)?=
 MIME-Version: 1.0
@@ -13,25 +13,25 @@ Content-Transfer-Encoding: 8bit
  2 files changed, 31 insertions(+)
 
 diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
-index 60cce53..7552233 100644
+index c64eb5b..39dd95e 100644
 --- a/scripts/verify-systems.mjs
 +++ b/scripts/verify-systems.mjs
-@@ -2014,6 +2014,8 @@ mustInclude(
-     "NES_APU_MAP_PHRASE_STUB",
+@@ -2020,6 +2020,8 @@ mustInclude(
      "nesApuPhraseApplyPulse",
      "NES_APU_BATTLE_PHRASE_STUB",
+     "nesApuPhraseTick",
 +    "nesApuPhraseApplyTriangle",
 +    "NES_APU_MAP_TRI_PHRASE_STUB",
      "Still WEAK vs authentic Gaiden NSF",
      "nesDmcSampleMute",
      "enabled",
 diff --git a/src/engine/sfx.ts b/src/engine/sfx.ts
-index 36ebf24..9dfe46e 100644
+index 9e2badc..177e5dd 100644
 --- a/src/engine/sfx.ts
 +++ b/src/engine/sfx.ts
-@@ -1724,6 +1724,35 @@ export const NES_APU_BATTLE_PHRASE_STUB: readonly NesApuPhraseStep[] = [
-   { period: 0x11c, duty: 2, volume: 7 },
- ];
+@@ -1740,6 +1740,35 @@ export function nesApuPhraseTick(
+   return { applied: nesApuPhraseApplyPulse(step), nextIndex, step };
+ }
  
 +/**
 + * Pack a phrase step into triangle $4008/$400A/$400B-shaped fields.

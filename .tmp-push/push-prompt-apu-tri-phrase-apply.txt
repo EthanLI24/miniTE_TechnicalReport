@@ -7,7 +7,7 @@ Steps:
 1. Clone or cd into Valentia. Fetch and checkout:
    git fetch origin cursor/battle-terrain-tiles-5367
    git checkout -B cursor/battle-terrain-tiles-5367 origin/cursor/battle-terrain-tiles-5367
-   Tip should include Unit-atlas quattuorvigesimal densify (walk-toe + wait-sabaton). If tip is earlier, WAIT or pull tip after that lands.
+   Tip should include Unit-atlas quattuorvigesimal densify (walk-toe + wait-sabaton) OR later densify commits. Patch only touches sfx.ts + verify-systems.mjs — apply when tip is at or past unit quat. If tip is earlier, WAIT.
 2. Download the patch:
    curl -fsSL -o /tmp/valentia-apu-tri-phrase-apply.patch \
      "https://raw.githubusercontent.com/EthanLI24/miniTE_TechnicalReport/cursor/duty-landmarks-crt-5367/.tmp-push/valentia-apu-tri-phrase-apply.patch"

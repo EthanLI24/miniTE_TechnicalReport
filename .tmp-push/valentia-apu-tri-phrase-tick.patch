@@ -1,0 +1,56 @@
+From 6bcdd4be5d5a09fb15c35da6e62ecce6f81ffd3e Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sun, 29 Nov 2026 00:20:21 +0000
+Subject: [PATCH] =?UTF-8?q?APU=20NSF=20triangle=20phrase-tick=20(table=20s?=
+ =?UTF-8?q?tep=20=E2=86=92=20triangle=20apply)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ scripts/verify-systems.mjs |  1 +
+ src/engine/sfx.ts          | 16 ++++++++++++++++
+ 2 files changed, 17 insertions(+)
+
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 39dd95e..2a8fe7b 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -2022,6 +2022,7 @@ mustInclude(
+     "nesApuPhraseTick",
+     "nesApuPhraseApplyTriangle",
+     "NES_APU_MAP_TRI_PHRASE_STUB",
++    "nesApuPhraseTickTriangle",
+     "Still WEAK vs authentic Gaiden NSF",
+     "nesDmcSampleMute",
+     "enabled",
+diff --git a/src/engine/sfx.ts b/src/engine/sfx.ts
+index 177e5dd..bf1dd89 100644
+--- a/src/engine/sfx.ts
++++ b/src/engine/sfx.ts
+@@ -1769,6 +1769,22 @@ export const NES_APU_MAP_TRI_PHRASE_STUB: readonly NesApuPhraseStep[] = [
+   { period: 0x2f8, duty: 0, volume: 6 },
+ ];
+ 
++/**
++ * One music-engine triangle phrase tick: advance the table index and apply the step to triangle.
++ * Still WEAK vs authentic Gaiden NSF — no ROM tempo / transpose / multi-voice bass tables.
++ */
++export function nesApuPhraseTickTriangle(
++  table: NesApuPhraseTable,
++  index: number,
++): {
++  applied: ReturnType<typeof nesApuPhraseApplyTriangle>;
++  nextIndex: number;
++  step: NesApuPhraseStep;
++} {
++  const { step, nextIndex } = nesApuPhraseTableStep(table, index);
++  return { applied: nesApuPhraseApplyTriangle(step), nextIndex, step };
++}
++
+ function dmcKick(
+   dur = 0.09,
+   gain = 0.028,
+-- 
+2.43.0
+
