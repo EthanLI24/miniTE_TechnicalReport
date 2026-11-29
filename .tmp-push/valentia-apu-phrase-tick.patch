@@ -1,0 +1,56 @@
+From abd110f79e4c3632c065a32b9f0489baf7643920 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sun, 29 Nov 2026 00:11:38 +0000
+Subject: [PATCH] =?UTF-8?q?APU=20NSF=20phrase-tick=20(table=20step=20?=
+ =?UTF-8?q?=E2=86=92=20pulse=20apply)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ scripts/verify-systems.mjs |  1 +
+ src/engine/sfx.ts          | 16 ++++++++++++++++
+ 2 files changed, 17 insertions(+)
+
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index b1d03fa..ca015d7 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -2011,6 +2011,7 @@ mustInclude(
+     "NES_APU_MAP_PHRASE_STUB",
+     "nesApuPhraseApplyPulse",
+     "NES_APU_BATTLE_PHRASE_STUB",
++    "nesApuPhraseTick",
+     "Still WEAK vs authentic Gaiden NSF",
+     "nesDmcSampleMute",
+     "enabled",
+diff --git a/src/engine/sfx.ts b/src/engine/sfx.ts
+index 36ebf24..9e2badc 100644
+--- a/src/engine/sfx.ts
++++ b/src/engine/sfx.ts
+@@ -1724,6 +1724,22 @@ export const NES_APU_BATTLE_PHRASE_STUB: readonly NesApuPhraseStep[] = [
+   { period: 0x11c, duty: 2, volume: 7 },
+ ];
+ 
++/**
++ * One music-engine phrase tick: advance the table index and apply the step to pulse.
++ * Still WEAK vs authentic Gaiden NSF — no ROM tempo / transpose / multi-voice tables.
++ */
++export function nesApuPhraseTick(
++  table: NesApuPhraseTable,
++  index: number,
++): {
++  applied: ReturnType<typeof nesApuPhraseApplyPulse>;
++  nextIndex: number;
++  step: NesApuPhraseStep;
++} {
++  const { step, nextIndex } = nesApuPhraseTableStep(table, index);
++  return { applied: nesApuPhraseApplyPulse(step), nextIndex, step };
++}
++
+ function dmcKick(
+   dur = 0.09,
+   gain = 0.028,
+-- 
+2.43.0
+
