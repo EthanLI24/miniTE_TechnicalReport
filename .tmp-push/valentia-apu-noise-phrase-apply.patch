@@ -1,0 +1,69 @@
+From 96aee3fb49b5010af00fe83d453f397284632e91 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sun, 29 Nov 2026 00:21:37 +0000
+Subject: [PATCH] =?UTF-8?q?APU=20NSF=20noise=20phrase-apply=20(map=20perc?=
+ =?UTF-8?q?=20stub=20=E2=86=92=20$400C/$400E/$400F)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ scripts/verify-systems.mjs |  2 ++
+ src/engine/sfx.ts          | 28 ++++++++++++++++++++++++++++
+ 2 files changed, 30 insertions(+)
+
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index a462854..4a7ef93 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -2023,6 +2023,8 @@ mustInclude(
+     "nesApuPhraseApplyTriangle",
+     "NES_APU_MAP_TRI_PHRASE_STUB",
+     "nesApuPhraseTickTriangle",
++    "nesApuPhraseApplyNoise",
++    "NES_APU_MAP_NOISE_PHRASE_STUB",
+     "Still WEAK vs authentic Gaiden NSF",
+     "nesDmcSampleMute",
+     "enabled",
+diff --git a/src/engine/sfx.ts b/src/engine/sfx.ts
+index bf1dd89..a27ce03 100644
+--- a/src/engine/sfx.ts
++++ b/src/engine/sfx.ts
+@@ -1785,6 +1785,34 @@ export function nesApuPhraseTickTriangle(
+   return { applied: nesApuPhraseApplyTriangle(step), nextIndex, step };
+ }
+ 
++/**
++ * Pack a phrase step into noise $400C/$400E/$400F-shaped fields.
++ * Constant-volume + length-halt; period nibble from step.period low bits.
++ * Still WEAK vs authentic Gaiden NSF — no ROM noise-instrument phrase dumps.
++ */
++export function nesApuPhraseApplyNoise(step: NesApuPhraseStep): {
++  ctrl: ReturnType<typeof nesNoiseWrite400C>;
++  period: ReturnType<typeof nesNoiseWrite400E>;
++  length: ReturnType<typeof nesNoiseWrite400F>;
++} {
++  const volume = Math.max(0, Math.min(0x0f, step.volume | 0));
++  // $400C: length-halt | constant-volume | volume
++  const ctrl = nesNoiseWrite400C(0x30 | volume);
++  const periodBits = Math.max(0, Math.min(0x0f, (step.period | 0) & 0x0f));
++  const modeBit = (step.duty & 1) << 7;
++  const period = nesNoiseWrite400E(modeBit | periodBits);
++  const length = nesNoiseWrite400F(0x00);
++  return { ctrl, period, length };
++}
++
++/** Tiny map-BGM noise percussion stub. Still WEAK vs Gaiden NSF. */
++export const NES_APU_MAP_NOISE_PHRASE_STUB: readonly NesApuPhraseStep[] = [
++  { period: 0x0c, duty: 0, volume: 10 },
++  { period: 0x09, duty: 0, volume: 8 },
++  { period: 0x0e, duty: 1, volume: 6 },
++  { period: 0x0a, duty: 0, volume: 9 },
++];
++
+ function dmcKick(
+   dur = 0.09,
+   gain = 0.028,
+-- 
+2.43.0
+
