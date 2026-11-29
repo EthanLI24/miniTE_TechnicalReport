@@ -1,0 +1,336 @@
+From bb32145448f9156c658059794400350884f85067 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sun, 29 Nov 2026 00:15:15 +0000
+Subject: [PATCH] Cursor + UI quattuorvigesimal densify (map/cmd/talk/combat)
+
+---
+ public/art/cmd-cursor.png    | Bin 156 -> 154 bytes
+ public/art/combat-ui.png     | Bin 623 -> 623 bytes
+ public/art/map-cursor.png    | Bin 375 -> 379 bytes
+ public/art/talk-window.png   | Bin 375 -> 379 bytes
+ scripts/build-cmd-cursor.py  |   5 ++++
+ scripts/build-combat-ui.py   |   9 ++++++-
+ scripts/build-map-cursor.py  |  48 +++++++++++++++++++++++++++++++----
+ scripts/build-talk-window.py |   6 ++++-
+ scripts/verify-systems.mjs   |   6 +++++
+ 9 files changed, 67 insertions(+), 7 deletions(-)
+
+diff --git a/public/art/cmd-cursor.png b/public/art/cmd-cursor.png
+index a3f330511cc9f3fd47ea6dfc647b3c3316586ea6..7f11ae3ddd385956954facc287e8c5ea6c6e899c 100644
+GIT binary patch
+delta 56
+zcmbQkIE!(D3S;6#RZpE}#uB@)!Ae#NQ_Nq;bBCBGi1aiCGB7f@Yl-kK?$M8900K`}
+KKbLh*2~7ale-H2g
+
+delta 58
+zcmbQmIEQh93S;s_RZl(V=fP)LB{T(P4}4<d3AoG3oPR(=f^{(i6T|5Su|f`cwbKkh
+N;OXk;vd$@?2>=Y(5h?%x
+
+diff --git a/public/art/combat-ui.png b/public/art/combat-ui.png
+index ed4b857e295a211ca2d9d78a880ae89c6588ffb6..1e30519210f6f9568385da5aab2a0a4949491fff 100644
+GIT binary patch
+delta 590
+zcmV-U0<rz?1n&fpEPt6jl7lb|g`YDVBu7ZO$DpL-7%nMO?h#zN<QOSaZkc1yv6ZsI
+zSh7jTAM0<10W3=-JWEz~%`glj3b)gJ&xXAB0D$&#Hut{YN-}tV1^_h8q1ZKh)VdxO
+zf0*=vie0x$xc%Yo>a^oGsfQQ4Zhr(7UmY=uUAJqrm$PXAHGhjz*=d|RjoQla{;aN?
+z|8BpxNk|E_n~fCSiXzaPV}_slX}^Pd*8>3Rw$8ej#&Y5>iACeN&v_<K73dS;;)Uca
+z1j#>lA&5Uz3sX`rw0C{BAie9a^HWR&T2g{;T^XTYPORJ#6pI}j*Pgqy#PK+fD3v#7
+zkhX6~NCL052Y>N+u~jO?Sn}CpKGOGDgQ!4S-Th=zO@j7fmt=0Nd}#t}L<Q1H!y3G5
+z0o;>85@F`>a+j06VVrQ@OPU02-+5P3`xRZU{@wO=Khl{FKiJU^cGiA7cM@B2vW4dy
+z--3)GA#CTbgU9agzZ`?F)c|e#Wt=;Wbe8OrFJ03dK7XIv32*g3J`&9lGvAMeXAaLG
+zKiDyqHBzReGKk+(oY=vAQsQuXu8{A}4wz<44*bRO6`v||YvL_NegJ=2vlVdwpo;A^
+zw)0ofq!LACEgX-HrO?Ww<P(bFEym^uvn6o=pdvAjT{GE-LXo&rOdM$+$`vg1P5FgF
+zkYHOAsYeQh;n29YY3CqiTL^DBQgdTX0A<mZM5;)HP$+&M>$XDp9J-d~YI{?vtmQTe
+cTj}C{0g$0g%}&Q}i~s-t07*qoM6N<$f>}WwO8@`>
+
+delta 590
+zcmV-U0<rz?1n&fpEPq)!l7lc1Y+O9VPjI-;ASC1&3JD4K2?`bR42KRk^fSoVXza19
+z83|iHpwv|qpw<jWYYyycnx+{AkE8#+8*<J80J`(3diMR+65-ql0MNFF!fSkx&4-#_
+zOuC`M>%0WJKRlhCcKjrE@xtr;D^T;*5kld0UPE_2RV|=KQGYBtYl+|}yw1N8JBj%8
+zL$96B1yP`sn<%`_=Rh_6HE;V48tn)GXu2lpTpCO9zr+`fr(Wlsc&k8b1Q*Xo%0iIr
+zQx}5xp;~Z@*b5!)m@LR>$IJW}ZUkDAf*xHNzFms1)D#r*9U9lJyEMgdKd(rY4@Zzz
+zHzY^`=c+;6Uw>$oN<Nm{d&ow5o*W1Yq~+Z;Bi1BnFLp`fhSHZNu!f*OT58CFPc49F
+zB1nQCIXvB^M6d71pZAd_L9098idem(<LuA2H~X3Pw7JR5ZZdc6x3x#HB`40`r`Q(A
+zs7MIYyUXCvU;pKpT%$VZx}VD0<4k*rmu%^n=J5HPCx1Aj|M*B~2i)1N7Cdrz1i8t~
+zv8a(EB^E*aocx3~ZW9xS^Ql69J9fZr#H4_~IKJXzX)Y(6!OS<{8Z}!H2LS3&tuej3
+zh$f{dN^AajXe<UTJxVsd7|vjB2UJ@U2LNgkW9ZwPI^>JQjY8r`btqLZ-!^9F3qgWy
+zO{CfvhDU?OwW6H@DcXGSh9fpN)C5ozZAqk>MDT^8=xK)`*lqdXbLd!_tJS7hT1#yd
+cw$jD@19?(A@iBgh(*OVf07*qoM6N<$f*)}oc>n+a
+
+diff --git a/public/art/map-cursor.png b/public/art/map-cursor.png
+index 6fb34c561034a9530fa27bf7b91b6fe9d8feef6f..d58508c4642bdb4376cc8e2b9ad31bc8a10f87d2 100644
+GIT binary patch
+delta 352
+zcmV-m0iXW&0{a4xB!5ClL_t(|oTXL4vBV$<B|AB!6ps`^NtQu594*3fxcM(1mo;eI
+z**D|FXnc9#6G2s5)KW@KRhx*klu{Fs-nS+q?SusovG;S%;Ww{wpp>%Wj0yZABKn?y
+zh&suR0%itgeiQgVf2-j1i8A&b5=-i#s%<3M1vA5uQfjkF!+%QAZ5#c<8A>TV+2^>(
+zV#_%{k|E;nA%J<@`~1oOzW?&F{hwFzYpp%ZTM`XE7akVQ)QL~9>~|xHNSH*g#3Y9h
+zk&glrJ$>^<M?~6G!K{E7YOR2X&@0loV8@XF|4y_7`dD`>(+TjdedDP#nUU2EhlsRj
+z3s*;+nLE+6Dp~L5pl@SzFO2^8+iPvAU`(jJkK@y`;6EZFxUTCM=ZNT;fQSGQK~-;t
+yE2RL;?#AejjOLGsc@{=A{zx!eY}it;BL4#nbb-`Pju}1x0000<MNUMnLSTY!0jmE1
+
+delta 348
+zcmV-i0i*u=0`~%tB!50hL_t(|oTXGjlEfegBvU!$DIR%*Px2W&hog`1Io#aCE{1Wy
+zF|}P~#TaQD(gGsVy^&JtBGQ?;r<6J~kGT$J?k6mOh+|$#areCDg<9*1(<iV&Ip^mD
+zIp;yLqkxEjh;9OV@>2z;EtInFkZ4g45$Q9@E{F(@lv0mADt}grK7OMOj8JQZS}PzT
+zoO6)oR!Z3-`*#YU9=AUK=6^eXS=sjFmHgJ)Nb{qJ3R?>cO(%5XH>lNzk(k*nqE(`j
+zT`==o1M!}A*rvnGJyZ}i5JhY4Hj)>xV<G_fCC~!eTz5Ou32^tm`Bth-&+3YUnY;H3
+zS67^f22t3RA63=B!)))U$RWX8(D_{(ad;Qz&DV7ux@NohSAv`~AR>s!Fr1PC{591T
+u0U|<c?JY=2wiHCc+Y093#|olgUH<`Kh$`f;W#Ur+0000<MNUMnLSTYlgQV>M
+
+diff --git a/public/art/talk-window.png b/public/art/talk-window.png
+index d856b8755cef9724cbc023f0b0c49202f6fc0054..68c42c35db78a2fad1a21cea9373e8af6fe06967 100644
+GIT binary patch
+delta 352
+zcmV-m0iXW&0{a4xB!5ClL_t(|ob8r9j>I4gg<nt#j^ffsn1XT+k}|~{gCgY~gfc~r
+zK$)YsV+-VLei(>G+G_VnD4_VWiE#iBQ4*1@?Z?_b+q|<c@qLUD){anx-~j;EjvxZ&
+zdEUk)iPZUCUl1*bG2%RC=7Q7d67U^w6j1FQGBdpQ2S*`14}Z?B9jiP<B!v)?KDDo7
+zVA%3WL<txUt;HLS$jo@XUI235_cO6}#JWDPu8&K)TD$=O=iDKG0N}lcbME4>q#EDr
+zLaM>uX`aP()_b-1PDBzj7e7DitE<m{NJLAK7nxwR&OcQM&+2=l3v-TqS1sPO>b#{E
+z--$>9e#-5d%USjsh)hLZWXfAbj(B!_Up3x*?DeL8KfrmnBwDsAAX<>?{JIBe%Qj`6
+ynPE!5_+G6#Z}I=<!5=seP`jSgt}7+G68{Z<cm(C!yrmHU0000<MNUMnLSTZ>K&h$#
+
+delta 348
+zcmV-i0i*u=0`~%tB!50hL_t(|ob8r9j)X7_g&z?`j^ffsn1YgnP*QLV3d%W1$`l+S
+zB}Z|WEl{Ei<cD2ptKBCd5#rA_#z_DXc@c?MIu7?&o05Hw@11kddPa~jD*!<28AO1!
+zHjZ-=sq=l9All)aLplb4Wmz&#w_CsxuL2On%m5IL*LD4HWPi-~;auyv%6B5-t+g12
+zA(kV(A4da`ErQ4Ky1h+}R{><^SdK86W_cX1oAWf|60btUw0=RuFx;NyRO5T+9GE#8
+zq)yN5?pdd5@tufxX3oC;sdrb;fAU0omKWKeuJ!(|j2Wx*s?_IC)#6pF&s%Eoorrh<
+z#Xf)X4NB`oWK}!2iZkNX@pIL9^<%FO_4@%r?ShE**ahc~IC&!Sz?8khu9@SR8S1*k
+ub6rtWi~m0l{=j*F+V4s2cO_?+<G%nlh^fXc3D5EX0000<MNUMnLSTZ*My&Gy
+
+diff --git a/scripts/build-cmd-cursor.py b/scripts/build-cmd-cursor.py
+index 7b63108..3cf626e 100644
+--- a/scripts/build-cmd-cursor.py
++++ b/scripts/build-cmd-cursor.py
+@@ -57,6 +57,8 @@ CARET_UNV21 = (11, 25)
+ CARET_DUO22 = (0, 13)
+ # Trivigesimal caret NE tip pip — denser blink OAM (full ROM UI tables still WEAK)
+ CARET_TRI23 = (14, 14)
++# Quattuorvigesimal caret SW tip pip — denser blink OAM (full ROM UI tables still WEAK)
++CARET_QUAT24 = (12, 14)
+ 
+ 
+ def tile8(im: Image.Image, tx: int, ty: int) -> Image.Image:
+@@ -136,6 +138,7 @@ def main() -> None:
+     u21p = colorize_caret(tile8(bank000, *CARET_UNV21), dark, mid, hi)
+     d22p = colorize_caret(tile8(bank000, *CARET_DUO22), dark, mid, hi)
+     t23p = colorize_caret(tile8(bank000, *CARET_TRI23), dark, mid, hi)
++    q24p = colorize_caret(tile8(bank000, *CARET_QUAT24), dark, mid, hi)
+     composed = caret_on.copy()
+     composed.paste(tip, (0, 0), tip)
+     # Dense tertiary caret edge pip (brightens ▶ blink)
+@@ -170,6 +173,7 @@ def main() -> None:
+     composed.paste(u21p, (3, 5), u21p)
+     composed.paste(d22p, (0, 7), d22p)
+     composed.paste(t23p, (5, 5), t23p)
++    composed.paste(q24p, (3, 5), q24p)
+     caret_off = Image.new("RGBA", (TILE, TILE), (0, 0, 0, 0))
+     # 2-frame vertical atlas for cmd-caret-blink (on / off)
+     atlas = Image.new("RGBA", (CELL, CELL * 2), (0, 0, 0, 0))
+@@ -206,6 +210,7 @@ def main() -> None:
+         "unvigesimal-caret-ne-tip-pip=True",
+         "duovigesimal-caret-sw-tip-pip=True",
+         "trivigesimal-caret-ne-tip-pip=True",
++        "quattuorvigesimal-caret-sw-tip-pip=True",
+         "frames=2",
+     )
+ 
+diff --git a/scripts/build-combat-ui.py b/scripts/build-combat-ui.py
+index 84ec53e..1225cad 100644
+--- a/scripts/build-combat-ui.py
++++ b/scripts/build-combat-ui.py
+@@ -110,6 +110,8 @@ def main() -> None:
+     DIGIT_NW6 = to_white(tile8(bank, 8, 14))
+     # Trivigesimal digit SE mid pip — denser HUD OAM (full ROM UI tables still WEAK)
+     DIGIT_SE7 = to_white(tile8(bank, 9, 14))
++    # Quattuorvigesimal digit NW mid pip — denser HUD OAM (full ROM UI tables still WEAK)
++    DIGIT_NW7 = to_white(tile8(bank, 10, 14))
+     for d in digits:
+         d.paste(DIGIT_EDGE, (6, 6), DIGIT_EDGE)
+         d.paste(DIGIT_NW, (0, 0), DIGIT_NW)
+@@ -131,6 +133,7 @@ def main() -> None:
+         d.paste(DIGIT_SE6, (6, 3), DIGIT_SE6)
+         d.paste(DIGIT_NW6, (1, 6), DIGIT_NW6)
+         d.paste(DIGIT_SE7, (5, 1), DIGIT_SE7)
++        d.paste(DIGIT_NW7, (3, 5), DIGIT_NW7)
+     heart = to_red(tile8(bank, 13, 14))
+     # Dense tertiary heart pip — hand-placed; full ROM HUD OAM still WEAK
+     HEART_PIP = (12, 14)
+@@ -230,6 +233,10 @@ def main() -> None:
+     CARET_NE7 = (8, 25)
+     caret_ne7 = to_lime(tile8(bank, *CARET_NE7))
+     caret.paste(caret_ne7, (4, 0), caret_ne7)
++    # Quattuorvigesimal caret SW tip pip — denser HUD OAM (full ROM UI tables still WEAK)
++    CARET_SW7 = (10, 25)
++    caret_sw7 = to_lime(tile8(bank, *CARET_SW7))
++    caret.paste(caret_sw7, (0, 6), caret_sw7)
+     kan_def = to_white(tile8(bank, 0, 15))  # 守
+     kan_spd = to_white(tile8(bank, 1, 15))  # 速
+     kan_skl = to_white(tile8(bank, 2, 15))  # 技
+@@ -258,7 +265,7 @@ def main() -> None:
+         "nonary-digit-se-pip=True nonary-caret-ne-tip-pip=True "
+         "denary-digit-nw-pip=True denary-caret-se-tip-pip=True "
+         "undenary-digit-sw-pip=True undenary-caret-nw-tip-pip=True "
+-        "duodenary-digit-ne-pip=True duodenary-caret-se-tip-pip=True tridecary-digit-se-pip=True tridecary-caret-ne-tip-pip=True tetradecary-digit-nw-pip=True tetradecary-caret-se-tip-pip=True quindecary-digit-sw-pip=True quindecary-caret-nw-tip-pip=True sexdecary-digit-ne-pip=True sexdecary-caret-se-tip-pip=True septendecary-digit-se-pip=True septendecary-caret-ne-tip-pip=True octodecary-digit-nw-pip=True octodecary-caret-sw-tip-pip=True novemdecary-digit-se-pip=True novemdecary-caret-ne-tip-pip=True vigesimal-digit-nw-pip=True vigesimal-caret-sw-tip-pip=True unvigesimal-digit-se-pip=True unvigesimal-caret-ne-tip-pip=True duovigesimal-digit-nw-pip=True duovigesimal-caret-sw-tip-pip=True trivigesimal-digit-se-pip=True trivigesimal-caret-ne-tip-pip=True"
++        "duodenary-digit-ne-pip=True duodenary-caret-se-tip-pip=True tridecary-digit-se-pip=True tridecary-caret-ne-tip-pip=True tetradecary-digit-nw-pip=True tetradecary-caret-se-tip-pip=True quindecary-digit-sw-pip=True quindecary-caret-nw-tip-pip=True sexdecary-digit-ne-pip=True sexdecary-caret-se-tip-pip=True septendecary-digit-se-pip=True septendecary-caret-ne-tip-pip=True octodecary-digit-nw-pip=True octodecary-caret-sw-tip-pip=True novemdecary-digit-se-pip=True novemdecary-caret-ne-tip-pip=True vigesimal-digit-nw-pip=True vigesimal-caret-sw-tip-pip=True unvigesimal-digit-se-pip=True unvigesimal-caret-ne-tip-pip=True duovigesimal-digit-nw-pip=True duovigesimal-caret-sw-tip-pip=True trivigesimal-digit-se-pip=True trivigesimal-caret-ne-tip-pip=True quattuorvigesimal-digit-nw-pip=True quattuorvigesimal-caret-sw-tip-pip=True"
+     )
+ 
+ 
+diff --git a/scripts/build-map-cursor.py b/scripts/build-map-cursor.py
+index bc528d8..c0de769 100644
+--- a/scripts/build-map-cursor.py
++++ b/scripts/build-map-cursor.py
+@@ -78,6 +78,9 @@ FRAME_OFF_DUO22_TILE = (15, 25)
+ # Trivigesimal NE tip pip — denser blink OAM (full ROM cursor tables still WEAK)
+ FRAME_ON_TRI23_TILE = (13, 25)
+ FRAME_OFF_TRI23_TILE = (8, 25)
++# Quattuorvigesimal SE tip pip — denser blink OAM (full ROM cursor tables still WEAK)
++FRAME_ON_QUAT24_TILE = (14, 25)
++FRAME_OFF_QUAT24_TILE = (9, 25)
+ 
+ 
+ def meta16_chr(im: Image.Image, mx: int, my: int) -> Image.Image:
+@@ -548,15 +551,49 @@ def compose_frame_tri23(
+     return out
+ 
+ 
++def compose_frame_quat24(
++    bank: Image.Image,
++    base_xy: tuple[int, int],
++    over_xy: tuple[int, int],
++    pip_xy: tuple[int, int],
++    quat_xy: tuple[int, int],
++    quin_xy: tuple[int, int],
++    sen_xy: tuple[int, int],
++    sept_tile: tuple[int, int],
++    oct_tile: tuple[int, int],
++    non_tile: tuple[int, int],
++    den_tile: tuple[int, int],
++    und_tile: tuple[int, int],
++    duo_tile: tuple[int, int],
++    tri_tile: tuple[int, int],
++    tet_tile: tuple[int, int],
++    quin15_tile: tuple[int, int],
++    sex_tile: tuple[int, int],
++    sept17_tile: tuple[int, int],
++    oct18_tile: tuple[int, int],
++    nov19_tile: tuple[int, int],
++    vig20_tile: tuple[int, int],
++    unv21_tile: tuple[int, int],
++    duo22_tile: tuple[int, int],
++    tri23_tile: tuple[int, int],
++    quat24_tile: tuple[int, int],
++) -> Image.Image:
++    out = compose_frame_tri23(bank, base_xy, over_xy, pip_xy, quat_xy, quin_xy, sen_xy, sept_tile, oct_tile, non_tile, den_tile, und_tile, duo_tile, tri_tile, tet_tile, quin15_tile, sex_tile, sept17_tile, oct18_tile, nov19_tile, vig20_tile, unv21_tile, duo22_tile, tri23_tile)
++    # Quattuorvigesimal SE tip pip — denser blink OAM (full ROM cursor tables still WEAK)
++    se = tile8(bank, *quat24_tile)
++    out.paste(se, (10, 8), se)
++    return out
++
++
+ def main() -> None:
+     if not BANK.exists():
+         raise SystemExit(f"missing {BANK}")
+     bank = Image.open(BANK).convert("RGBA")
+-    on = compose_frame_tri23(
+-        bank, FRAME_ON, FRAME_ON_OVERLAY, FRAME_ON_PIP, FRAME_ON_QUAT, FRAME_ON_QUIN, FRAME_ON_SEN, FRAME_ON_SEPT_TILE, FRAME_ON_OCT_TILE, FRAME_ON_NON_TILE, FRAME_ON_DEN_TILE, FRAME_ON_UND_TILE, FRAME_ON_DUO_TILE, FRAME_ON_TRI_TILE, FRAME_ON_TET_TILE, FRAME_ON_QUIN15_TILE, FRAME_ON_SEX_TILE, FRAME_ON_SEPT17_TILE, FRAME_ON_OCT18_TILE, FRAME_ON_NOV19_TILE, FRAME_ON_VIG20_TILE, FRAME_ON_UNV21_TILE, FRAME_ON_DUO22_TILE, FRAME_ON_TRI23_TILE
++    on = compose_frame_quat24(
++        bank, FRAME_ON, FRAME_ON_OVERLAY, FRAME_ON_PIP, FRAME_ON_QUAT, FRAME_ON_QUIN, FRAME_ON_SEN, FRAME_ON_SEPT_TILE, FRAME_ON_OCT_TILE, FRAME_ON_NON_TILE, FRAME_ON_DEN_TILE, FRAME_ON_UND_TILE, FRAME_ON_DUO_TILE, FRAME_ON_TRI_TILE, FRAME_ON_TET_TILE, FRAME_ON_QUIN15_TILE, FRAME_ON_SEX_TILE, FRAME_ON_SEPT17_TILE, FRAME_ON_OCT18_TILE, FRAME_ON_NOV19_TILE, FRAME_ON_VIG20_TILE, FRAME_ON_UNV21_TILE, FRAME_ON_DUO22_TILE, FRAME_ON_TRI23_TILE, FRAME_ON_QUAT24_TILE
+     )
+-    off = compose_frame_tri23(
+-        bank, FRAME_OFF, FRAME_OFF_OVERLAY, FRAME_OFF_PIP, FRAME_OFF_QUAT, FRAME_OFF_QUIN, FRAME_OFF_SEN, FRAME_OFF_SEPT_TILE, FRAME_OFF_OCT_TILE, FRAME_OFF_NON_TILE, FRAME_OFF_DEN_TILE, FRAME_OFF_UND_TILE, FRAME_OFF_DUO_TILE, FRAME_OFF_TRI_TILE, FRAME_OFF_TET_TILE, FRAME_OFF_QUIN15_TILE, FRAME_OFF_SEX_TILE, FRAME_OFF_SEPT17_TILE, FRAME_OFF_OCT18_TILE, FRAME_OFF_NOV19_TILE, FRAME_OFF_VIG20_TILE, FRAME_OFF_UNV21_TILE, FRAME_OFF_DUO22_TILE, FRAME_OFF_TRI23_TILE
++    off = compose_frame_quat24(
++        bank, FRAME_OFF, FRAME_OFF_OVERLAY, FRAME_OFF_PIP, FRAME_OFF_QUAT, FRAME_OFF_QUIN, FRAME_OFF_SEN, FRAME_OFF_SEPT_TILE, FRAME_OFF_OCT_TILE, FRAME_OFF_NON_TILE, FRAME_OFF_DEN_TILE, FRAME_OFF_UND_TILE, FRAME_OFF_DUO_TILE, FRAME_OFF_TRI_TILE, FRAME_OFF_TET_TILE, FRAME_OFF_QUIN15_TILE, FRAME_OFF_SEX_TILE, FRAME_OFF_SEPT17_TILE, FRAME_OFF_OCT18_TILE, FRAME_OFF_NOV19_TILE, FRAME_OFF_VIG20_TILE, FRAME_OFF_UNV21_TILE, FRAME_OFF_DUO22_TILE, FRAME_OFF_TRI23_TILE, FRAME_OFF_QUAT24_TILE
+     )
+     atlas = Image.new("RGBA", (CELL, CELL * 2), (0, 0, 0, 0))
+     atlas.paste(on, (0, 0))
+@@ -584,7 +621,8 @@ def main() -> None:
+         "vigesimal-nw-tip-pip=True "
+         "unvigesimal-se-tip-pip=True "
+         "duovigesimal-sw-tip-pip=True "
+-        "trivigesimal-ne-tip-pip=True"
++        "trivigesimal-ne-tip-pip=True "
++        "quattuorvigesimal-se-tip-pip=True"
+     )
+ 
+ 
+diff --git a/scripts/build-talk-window.py b/scripts/build-talk-window.py
+index 1f2d874..4c35b2f 100644
+--- a/scripts/build-talk-window.py
++++ b/scripts/build-talk-window.py
+@@ -57,6 +57,8 @@ HOOK_PIP = (11, 25)
+ LATCH2_PIP = (13, 25)
+ # Trivigesimal bolt pip — denser dialog chrome (full ROM OAM still WEAK)
+ BOLT2_PIP = (9, 24)
++# Quattuorvigesimal stud pip — denser dialog chrome (full ROM OAM still WEAK)
++STUD2_PIP = (11, 24)
+ BORDER = (248, 248, 248, 255)
+ INNER = (0, 0, 104, 255)  # matches .talk-box #000068
+ 
+@@ -134,6 +136,7 @@ def main() -> None:
+     hook = tile8(bank, *HOOK_PIP)
+     latch2 = tile8(bank, *LATCH2_PIP)
+     bolt2 = tile8(bank, *BOLT2_PIP)
++    stud2 = tile8(bank, *STUD2_PIP)
+ 
+     def with_pip(base: Image.Image, pip: Image.Image, at=(0, 0)) -> Image.Image:
+         out = base.copy()
+@@ -173,6 +176,7 @@ def main() -> None:
+         out.paste(hook, (3, 5), hook)
+         out.paste(latch2, (1, 3), latch2)
+         out.paste(bolt2, (4, 4), bolt2)
++        out.paste(stud2, (6, 2), stud2)
+         return out
+ 
+     tiles = {
+@@ -200,7 +204,7 @@ def main() -> None:
+         "septenary-corner-spark-pip=True "
+         "octonary-rim-pip=True "
+         "nonary-hinge-pip=True "
+-        "denary-latch-pip=True undenary-bolt-pip=True duodenary-stud-pip=True tridecary-rivet-pip=True tetradecary-peg-pip=True quindecary-clip-pip=True sexdecary-pin-pip=True septendecary-bead-pip=True octodecary-knot-pip=True novemdecary-ring-pip=True vigesimal-clasp-pip=True unvigesimal-hook-pip=True duovigesimal-latch-pip=True trivigesimal-bolt-pip=True"
++        "denary-latch-pip=True undenary-bolt-pip=True duodenary-stud-pip=True tridecary-rivet-pip=True tetradecary-peg-pip=True quindecary-clip-pip=True sexdecary-pin-pip=True septendecary-bead-pip=True octodecary-knot-pip=True novemdecary-ring-pip=True vigesimal-clasp-pip=True unvigesimal-hook-pip=True duovigesimal-latch-pip=True trivigesimal-bolt-pip=True quattuorvigesimal-stud-pip=True"
+     )
+ 
+ 
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index b17f694..f4397ed 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -3042,6 +3042,8 @@ mustInclude(
+     "compose_frame_duo22",
+     "compose_frame_tri23",
+     "trivigesimal-ne-tip-pip=True",
++    "compose_frame_quat24",
++    "quattuorvigesimal-se-tip-pip=True",
+     "compose_frame_und",
+     "undenary-se-tip-pip=True",
+     "compose_frame_den",
+@@ -3094,6 +3096,7 @@ mustInclude(
+     "unvigesimal-caret-ne-tip-pip=True",
+     "duovigesimal-caret-sw-tip-pip=True",
+     "trivigesimal-caret-ne-tip-pip=True",
++    "quattuorvigesimal-caret-sw-tip-pip=True",
+     "undenary-caret-nw-tip-pip=True",
+     "denary-caret-se-tip-pip=True",
+     "nonary-caret-ne-tip-pip=True",
+@@ -3810,6 +3813,8 @@ mustInclude(
+     "duovigesimal-digit-nw-pip=True",
+     "trivigesimal-digit-se-pip=True",
+     "trivigesimal-caret-ne-tip-pip=True",
++    "quattuorvigesimal-digit-nw-pip=True",
++    "quattuorvigesimal-caret-sw-tip-pip=True",
+     "tetradecary-caret-se-tip-pip=True",
+     "quindecary-caret-nw-tip-pip=True",
+     "sexdecary-caret-se-tip-pip=True",
+@@ -3931,6 +3936,7 @@ mustInclude(
+     "unvigesimal-hook-pip=True",
+     "duovigesimal-latch-pip=True",
+     "trivigesimal-bolt-pip=True",
++    "quattuorvigesimal-stud-pip=True",
+     "undenary-bolt-pip=True",
+     "denary-latch-pip=True",
+     "nonary-hinge-pip=True",
+-- 
+2.43.0
+
