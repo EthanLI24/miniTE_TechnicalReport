@@ -1,0 +1,390 @@
+From 1f0c61caf5048f0b79391534e4dde26ed34b58f4 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sun, 29 Nov 2026 00:10:40 +0000
+Subject: [PATCH] FX trivigesimal densify (slash/arrow/spell SE tip + tip
+ flare)
+
+---
+ public/art/arrow-fx.png    | Bin 202 -> 203 bytes
+ public/art/slash-fx.png    | Bin 1388 -> 1361 bytes
+ public/art/spell-fx.png    | Bin 2934 -> 3005 bytes
+ scripts/build-arrow-fx.py  |  10 ++++++++--
+ scripts/build-slash-fx.py  |  35 ++++++++++++++++++++++++++++++-----
+ scripts/build-spell-fx.py  |  17 ++++++++++++++++-
+ scripts/verify-systems.mjs |   8 ++++++++
+ 7 files changed, 62 insertions(+), 8 deletions(-)
+
+diff --git a/public/art/arrow-fx.png b/public/art/arrow-fx.png
+index c16d99eec8cb0c8f01da5641ffa0ccbfe76c6551..6484bcbacb3384892c515ae3f9564ced1fb1a934 100644
+GIT binary patch
+delta 175
+zcmV;g08szR0m}i9B!7}gL_t(|oTXB`6@VZN3_c2nZ~)2-!nh7X$p8*vhgEz>UO@7^
+z4mh|^2zTK|4sfpBx}52gGvh~(_$oxiGNSi3>jBPnm;w`&GrindYUJw%f_DTnaIT$z
+zn8HT10keS>Axtc5X=KE=&VM(6saD3I5%Hop)HQj2wHF~BdnnTh>U9SqqIB#HMf6NZ
+dK*QFbKs=MyRyE3=bASK<002ovPDHLkV1mx~ONamf
+
+delta 174
+zcmV;f08#(T0m=c8B!7`fL_t(|oRw0$5x^h_#as%9$N-iM;<ye%=_q!l(&M;?AF3E0
+zzK?_^+-XysD-jV%N%MP@l;q-3S$sGVu(})xxDoVt1KyA(9Eq&(cJ?{}&h^Nphm9<g
+z1NC77Ry88hj>j48Nc!S5i2Bz%fW!=uR)iIg`k@JTyX7cG>nBFLIuYm9YaJj${f0YI
+cjXU}O12}7N7Y9u;Q2+n{07*qoM6N<$g6Zc>;Q#;t
+
+diff --git a/public/art/slash-fx.png b/public/art/slash-fx.png
+index 83a742ad228354e5e7cd4cfafd8f618b892bfe0a..3a812314be79b82783932ad2294a9d15f1913cca 100644
+GIT binary patch
+delta 1342
+zcmV-E1;P643egIXB!3u5L_t(|oW)r&a^pG-1wAfUZt2pcN~TkpGDq1X<On%Jj`GWt
+z>cUc`OP5=+;}*M5ABF&sQtT{dJYI_g@BlslR5p}SYDy#JJQ0_aMk1o+d5kd-5tUME
+zj4_l_s@$LRwCG7)?gzFY76vJ>J<mA|L#o;yV3_B;;N`kf4u6(o`HTl_1<z%kbAZ!f
+zNEM)v41BQ0^`VFF7-O&k(1Oo-qG3pt2X7_!ARpj#EG4XSQ2gX`o|f$68+L{vRqN!e
+zfHWzkRJn%VJP9d{D`rZ)8!E>bZ>YtM$s`Ozs`H!|YHP-2smN2*0+jw>Ln}K=7x-YO
+zn*q`RX9KTWoPU4?2!YCV4g&0uB1-`W(h6ScN(NXMS0#}1w0t<#JODh?+_`Lad@pLB
+z*Lf>I3Ep}R#_%=y8#oS7^b}-w?*Zd=bY8E#F>;$;(`!u&4WsNmu)owY5iOgn=Ev(w
+z8rup=vupJd?DJSC`xp9?hVuq5Ix|KRA5nP5M~YmRdw-=JUc=rxpAZ%Xjs+hcpoU+w
+zf&HbFy7Yk7DW){KeSqup%MN;pntesKj7bEcB}0nY2)(SyQ<o0Cli#wg?X_@7_Vnm#
+z>qxdc$GPyUu*{-&vV2{uOHEpMwCi?{9>)VYdN)4a^fcgF@Y0@G@1pnKhU)2Rmm?zj
+zpH`Bl7Jt3GeX!S}Wlt$=DHD#x!cU|({G*pS+1R{w1g~XZQnqKzd1J5j9-!^9Y^nF`
+zo{6B{*FD`<eR=_J=^tAql=;;)I=;LU5z+MD&s`42m-pSe-{F7tF3<vUPuXJgQT`9T
+z#_w^8d)FW7|L};+_6Yn+|8aQhek;6(|B%i<mVX`~vn;{&o&wk7I;cl0>Hot2kqo&P
+zGo&5QE^k=h<^QG$f_`6hZk<%?1oP$BxBKs&0#aHaHD`M%{Yd|z%&(Q#2CosXUOh)1
+zXbafC^1tc<J<h*!axLlgABVT*C9X#f+}V~cJHEVkjV!ApbJ^oRoqyDO_*bWZ1xTKV
+zc7Fm=Zx36()Bg>PygB_y+HdiHFX}@~25?aPo6qS-CB^fP;K!GD%9meXPR7cBHY(tZ
+zhzK`FD|mTAy>D~Y>2v>>SUvW7{f9EYu9}IL)i}I`RuVJ-kk))|*}S*^Ktxo_R6`t>
+zB&1XP^B*MF5^9;uWI!jKV*R{)tk$2-&wuoJ`JkusGZ7JCkNoY~*K9+-WuxUkUrRX3
+z;JF|XmSDXFq6N?rFZnIMSeO3g@8v4oa%MTm*AlD*_UQKr2kj-a$A|oV(5Sx!U@cSi
+zlGhugB~RyP%GVOKveA+u55r?XEmOUD8T!0@+$5prWJ4TR40t*}tKeF6w1i`7)qj62
+zQ|10!3^;nHmrk*^KyED^D+#<oS*&R#a1YxS255nPmA<h1dHHZ{<!cE<f7pbcVzJ1=
+z2pd~vNr2Wd@!X=3H=Z=Rd_T7f+H$I6od<?z+<z-ctp@7Od5eyGzG~FnI;R&fe|rhX
+z)O%-;`z;;mbM-FJ+nA&wnGnlvYk%%*)R&$A9;FHC`jc2sf4Da=OL}O(McfkDBU=)I
+zy&;YPr_X=Oy+qrtzH+}-x|{we+B4gG8l&8c;E8An-nxVI*t4dN#-2?Hu#9qWyoN&@
+zL(h8xKizbSl`}%FOI;*N`nIq^ptqu$M!%ML6Tq|AGd6J*ZcQtx%k62tmN(>hhWT1L
+z#fp1>EmM`h@yy%D*X48RhyUBM!Ph+7{9DHO8@Jt{?>q#{+yDRo07*qoM6N<$f|t{&
+AaR2}S
+
+delta 1369
+zcmV-f1*ZDZ3hWAyB!4qWL_t(|oW)taR^&VkmFG~n+;Yk(Q<^R%C6BU?z$5SoJj#}o
+z>2NtECFPdx{1tpRD{ds)83xcfb7m4-S64rl5(uS~n$j#eFQO%-Swv*LA7cz6BBhiX
+zV+^H~%KLL(Rz23$c7O%(IIsZwe9mE-Qe}IvnbIuhb6)vsU4NE?XPED4hdt-DoX<JH
+z=rpAYQV0e<SkwB@!*`4^cn(<3=e)=?rK+9xf_vZ_$d0FkbxlfVBIjj|KE8o7O{q>(
+zsvFRTLza|MHrdBs9fXwTO=W7#oR@bnd^AZ!5Z~55kkR{jA7`8K`NQ{t!B`%?=I3GR
+z`yVQROIufiK7Y5!0Plw&+Pto#kLqCIqo4!Ld%2o8ySf4_jyW%~X=a{7qYVoCaOSOk
+z!Ggx<?d>&ai)V~6AV4kr1AcI4*4I|IZ8>C-v+ko`Fgaw-lbn}sLYO00%US``lq$+m
+zM~sCdYJpuM!1WrH-q)&D%}+$!>eEe9ME*5BuUY7Ik$-I?vYHS#An3K$^@Q*^Sj|&A
+z=rudW!2VLozb4qrVoI~y^jKd%?4Vhi(Klqzn1mBnFj%}s*o+!yoej1!zh}KQ2HAFN
+zy!G()I)c4EqIyw+=tp6WVk@(H-8z?+^!Qj0KqGpZ59Frx#E0f2V$WgAdB&slq4K`8
+zp|*6{pMN!o+~~Y=_13wpMoN0*DC{{Vnv2I@#BTUEt;lg>Ypuh1EBairBV(>L_E?|a
+z1FStBRw!lrdOI=^^t#q>^#Y5Sg<<KA_K&?1%K4!QI^REuh{*Ei_eBQg`=^U_zr+6K
+zb+||5nz9G;tLz^}!LN};5A!GOA3hV=Yv?jYoPQq8*W|CVf8ZOQ0gtc;j?ePvx0z|q
+zDAsgO`VRXyCc>bh5!rjr_Z*9B*#FQ3QGPw8UT1FI*V$pouYbSY{_qsANVJGrBs6i5
+z`Dy#1oF6JmPk&=$kK~^2?9Jq#w7=;ABgQ{7l6o>~KTeO`hqw_rXk(*}q5MWhR;%;t
+z`+s}wr_--`4g2O4@Cb26tPHT;CDrns_5;sduk^mM?DyEeR_R0B3ecqVx1Q5q6_l2J
+zI6vP%Nq+tN>0oRCIQqy4W^_9Js!UP~XK3_o&da{GkBK#cH)=nW^TVc@w4xfP$IuIc
+zMF7&8&m)-EwjV@9YFTQC^BRP7jPL&dd4DURmc<PQbkZ@_m)Gab`t9jXUS6N&_H-vA
+zBG|*%Eqn_b`aKNKzUF>l=d~aZo}^=}p7R!2Et;4owJc5SUH~l{xJF{vN8whcTL$u5
+z30?q4^hZQH(F<D72Cml%uu6Xq!CIEu3Z8{A>bS_e!}+ZQtBkE+a5B6K5P9eR;eTc5
+z<@NbP5JoZ^;=HMV+tZy%?$S(ZPQCMA%Tl#{uL6*?n^yMHG1ifD+T1|m1wl7RuR?e~
+zbK6r{khKCVM=t?nfkQ2<{8oa<do`h_cvZx_@EaI=WetGWl`ZnPZjC1kmx=3gygl80
+zD0QrB$FvTQI8S=Vt~uwua@5AH(tq7Mr&lun_Y%!%^qGP8dpc}$^DZ#joEV4$;^DR&
+z;RdF$J-eTkp+AX@^oMH`^JJv#_ek>yTq1h{fxRKl0om8ryjNu3qc88bj_$5MiuPu^
+zMX;4EZh|7RI`2J$jNo}w$Eu!P0q8x|;rwc6M&1*2cGEFdT@k#_x(F28_ENY(ptmVC
+ztNeP>ngA`lk+F$K;oh`jU5#hiT7%O9)@$h)E1vsnSt?)SUTdFT=lg6&|MoESS_@l$
+bvycA)^u=U7?W%7G00000NkvXXu0mjfswK#W
+
+diff --git a/public/art/spell-fx.png b/public/art/spell-fx.png
+index 8702366ca6fe4199c2ed8687e0081e4f09943ab0..ae913a3e649eceea3d4070215bc3bf7698eccc96 100644
+GIT binary patch
+literal 3005
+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
+
+literal 2934
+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
+aOs1qELW1^G1H+o90VZ&BSmkNgnEwEiSHE2V
+
+diff --git a/scripts/build-arrow-fx.py b/scripts/build-arrow-fx.py
+index 0f7a0b8..e9967e1 100644
+--- a/scripts/build-arrow-fx.py
++++ b/scripts/build-arrow-fx.py
+@@ -49,6 +49,8 @@ ARROW_VIG20_TILES = [(14, 13), (15, 13), (8, 14)]
+ ARROW_UNV21_TILES = [(9, 14), (10, 14), (11, 14)]
+ # Duovigesimal shaft-wake pips — denser flight OAM (full ROM arrow tables still WEAK)
+ ARROW_DUO22_TILES = [(12, 14), (13, 14), (14, 14)]
++# Trivigesimal tip-flare pips — denser flight OAM (full ROM arrow tables still WEAK)
++ARROW_TRI23_TILES = [(15, 14), (8, 15), (9, 15)]
+ OUT_W, OUT_H = 32, 8
+ GOLD = ((40, 28, 8), (180, 130, 40), (248, 208, 48))
+ 
+@@ -166,6 +168,10 @@ def main() -> None:
+     for i, (tx, ty) in enumerate(ARROW_DUO22_TILES):
+         d22p = tile8(b3, tx, ty)
+         strip.paste(d22p, (min(i * 8 + 2, strip.size[0] - 8), 0), d22p)
++    # Trivigesimal tip-flare pips (full ROM arrow tables still WEAK)
++    for i, (tx, ty) in enumerate(ARROW_TRI23_TILES):
++        t23p = tile8(b3, tx, ty)
++        strip.paste(t23p, (min(i * 8 + 6, strip.size[0] - 8), 0), t23p)
+     arrow = colorize(strip.resize((OUT_W, OUT_H), Image.NEAREST))
+     OUT.parent.mkdir(parents=True, exist_ok=True)
+     arrow.save(OUT)
+@@ -173,10 +179,10 @@ def main() -> None:
+         f"wrote {OUT.name} size={OUT_W}x{OUT_H} tiles={ARROW_TILES} "
+         f"tertiary-pip=True quaternary-shaft-pip=True "
+         f"quinary-mid-flight-pip=True senary-trail-pip=True "
+-        f"septenary-wake-pip=True octonary-tip-wake-pip=True nonary-tip-flare-pip=True denary-shaft-flare-pip=True undenary-tip-wake-pip=True duodenary-tip-flare-pip=True tridecary-shaft-wake-pip=True tetradecary-tip-flare-pip=True quindecary-shaft-flare-pip=True sexdecary-tip-wake-pip=True septendecary-tip-flare-pip=True octodecary-shaft-wake-pip=True novemdecary-tip-flare-pip=True vigesimal-shaft-wake-pip=True unvigesimal-tip-flare-pip=True duovigesimal-shaft-wake-pip=True "
++        f"septenary-wake-pip=True octonary-tip-wake-pip=True nonary-tip-flare-pip=True denary-shaft-flare-pip=True undenary-tip-wake-pip=True duodenary-tip-flare-pip=True tridecary-shaft-wake-pip=True tetradecary-tip-flare-pip=True quindecary-shaft-flare-pip=True sexdecary-tip-wake-pip=True septendecary-tip-flare-pip=True octodecary-shaft-wake-pip=True novemdecary-tip-flare-pip=True vigesimal-shaft-wake-pip=True unvigesimal-tip-flare-pip=True duovigesimal-shaft-wake-pip=True trivigesimal-tip-flare-pip=True "
+         f"pips={ARROW_PIP_TILES} "
+         f"quats={ARROW_QUAT_TILES} quins={ARROW_QUIN_TILES} sens={ARROW_SEN_TILES} "
+-        f"septs={ARROW_SEPT_TILES} octs={ARROW_OCT_TILES} nons={ARROW_NON_TILES} dens={ARROW_DEN_TILES} unds={ARROW_UND_TILES} duos={ARROW_DUO_TILES} tris={ARROW_TRI_TILES} tets={ARROW_TET_TILES} q15s={ARROW_Q15_TILES} sexs={ARROW_SEX_TILES} s17s={ARROW_SEPT17_TILES} o18s={ARROW_OCT18_TILES} n19s={ARROW_NOV19_TILES} v20s={ARROW_VIG20_TILES} u21s={ARROW_UNV21_TILES} d22s={ARROW_DUO22_TILES}"
++        f"septs={ARROW_SEPT_TILES} octs={ARROW_OCT_TILES} nons={ARROW_NON_TILES} dens={ARROW_DEN_TILES} unds={ARROW_UND_TILES} duos={ARROW_DUO_TILES} tris={ARROW_TRI_TILES} tets={ARROW_TET_TILES} q15s={ARROW_Q15_TILES} sexs={ARROW_SEX_TILES} s17s={ARROW_SEPT17_TILES} o18s={ARROW_OCT18_TILES} n19s={ARROW_NOV19_TILES} v20s={ARROW_VIG20_TILES} u21s={ARROW_UNV21_TILES} d22s={ARROW_DUO22_TILES} t23s={ARROW_TRI23_TILES}"
+     )
+ 
+ 
+diff --git a/scripts/build-slash-fx.py b/scripts/build-slash-fx.py
+index c25a59c..b889fd9 100644
+--- a/scripts/build-slash-fx.py
++++ b/scripts/build-slash-fx.py
+@@ -435,6 +435,25 @@ SPARK_DUO22 = [
+     ("bank007", 14, 14),
+     ("bank007", 15, 14),
+ ]
++# Trivigesimal SE tip pips (8×8) — denser slash OAM (full ROM still WEAK)
++MELEE_TRI23 = [
++    ("bank002", 12, 20),
++    ("bank002", 13, 20),
++    ("bank002", 12, 28),
++    ("bank002", 13, 28),
++]
++BOW_TRI23 = [
++    ("bank011", 14, 8),
++    ("bank011", 15, 8),
++    ("bank011", 14, 8),
++    ("bank011", 15, 8),
++]
++SPARK_TRI23 = [
++    ("bank007", 8, 15),
++    ("bank007", 9, 15),
++    ("bank007", 10, 15),
++    ("bank007", 11, 15),
++]
+ 
+ COLORS = {
+     "melee": ((40, 40, 48), (200, 200, 216), (248, 248, 248)),
+@@ -490,11 +509,11 @@ def main() -> None:
+     banks: dict[str, Image.Image] = {}
+     atlas = Image.new("RGBA", (FRAMES * CELL, ROWS * CELL), (0, 0, 0, 0))
+     rows = (
+-        ("melee", MELEE, MELEE_OVERLAY, MELEE_PIP, MELEE_QUAT, MELEE_QUIN, MELEE_SEN, MELEE_SEPT, MELEE_OCT, MELEE_NON, MELEE_DEN, MELEE_UND, MELEE_DUO, MELEE_TRI, MELEE_TET, MELEE_Q15, MELEE_SEX, MELEE_SEPT17, MELEE_OCT18, MELEE_NOV19, MELEE_VIG20, MELEE_UNV21, MELEE_DUO22),
+-        ("bow", BOW, BOW_OVERLAY, BOW_PIP, BOW_QUAT, BOW_QUIN, BOW_SEN, BOW_SEPT, BOW_OCT, BOW_NON, BOW_DEN, BOW_UND, BOW_DUO, BOW_TRI, BOW_TET, BOW_Q15, BOW_SEX, BOW_SEPT17, BOW_OCT18, BOW_NOV19, BOW_VIG20, BOW_UNV21, BOW_DUO22),
+-        ("spark", SPARK, SPARK_OVERLAY, SPARK_PIP, SPARK_QUAT, SPARK_QUIN, SPARK_SEN, SPARK_SEPT, SPARK_OCT, SPARK_NON, SPARK_DEN, SPARK_UND, SPARK_DUO, SPARK_TRI, SPARK_TET, SPARK_Q15, SPARK_SEX, SPARK_SEPT17, SPARK_OCT18, SPARK_NOV19, SPARK_VIG20, SPARK_UNV21, SPARK_DUO22),
++        ("melee", MELEE, MELEE_OVERLAY, MELEE_PIP, MELEE_QUAT, MELEE_QUIN, MELEE_SEN, MELEE_SEPT, MELEE_OCT, MELEE_NON, MELEE_DEN, MELEE_UND, MELEE_DUO, MELEE_TRI, MELEE_TET, MELEE_Q15, MELEE_SEX, MELEE_SEPT17, MELEE_OCT18, MELEE_NOV19, MELEE_VIG20, MELEE_UNV21, MELEE_DUO22, MELEE_TRI23),
++        ("bow", BOW, BOW_OVERLAY, BOW_PIP, BOW_QUAT, BOW_QUIN, BOW_SEN, BOW_SEPT, BOW_OCT, BOW_NON, BOW_DEN, BOW_UND, BOW_DUO, BOW_TRI, BOW_TET, BOW_Q15, BOW_SEX, BOW_SEPT17, BOW_OCT18, BOW_NOV19, BOW_VIG20, BOW_UNV21, BOW_DUO22, BOW_TRI23),
++        ("spark", SPARK, SPARK_OVERLAY, SPARK_PIP, SPARK_QUAT, SPARK_QUIN, SPARK_SEN, SPARK_SEPT, SPARK_OCT, SPARK_NON, SPARK_DEN, SPARK_UND, SPARK_DUO, SPARK_TRI, SPARK_TET, SPARK_Q15, SPARK_SEX, SPARK_SEPT17, SPARK_OCT18, SPARK_NOV19, SPARK_VIG20, SPARK_UNV21, SPARK_DUO22, SPARK_TRI23),
+     )
+-    for row, (kind, srcs, overlays, pips, quats, quins, sens, septs, octs, nons, dens, unds, duos, tris, tets, q15s, sexs, s17s, o18s, n19s, v20s, u21s, d22s) in enumerate(rows):
++    for row, (kind, srcs, overlays, pips, quats, quins, sens, septs, octs, nons, dens, unds, duos, tris, tets, q15s, sexs, s17s, o18s, n19s, v20s, u21s, d22s, t23s) in enumerate(rows):
+         dark, mid, hi = COLORS[kind]
+         for col, (bank, mx, my) in enumerate(srcs):
+             if bank not in banks:
+@@ -626,6 +645,12 @@ def main() -> None:
+             d22p = tile8(banks[db22], dx22, dy22)
+             # Duovigesimal NW mid pip (full ROM slash OAM still WEAK)
+             composed.paste(d22p, (8, 8), d22p)
++            tb23, tx23, ty23 = t23s[col]
++            if tb23 not in banks:
++                banks[tb23] = Image.open(ART / f"{tb23}.png").convert("RGBA")
++            t23p = tile8(banks[tb23], tx23, ty23)
++            # Trivigesimal SE tip pip (full ROM slash OAM still WEAK)
++            composed.paste(t23p, (12, 0), t23p)
+             fr = colorize(composed, dark, mid, hi)
+             atlas.paste(fr, (col * CELL, row * CELL))
+     OUT.parent.mkdir(parents=True, exist_ok=True)
+@@ -634,7 +659,7 @@ def main() -> None:
+         f"wrote {OUT} {atlas.size[0]}x{atlas.size[1]} melee+bow+spark "
+         "dense-overlay=True tertiary-pip=True quaternary-tip-pip=True "
+         "quinary-nw-tip-pip=True senary-se-mid-pip=True "
+-        "septenary-sw-mid-pip=True octonary-ne-mid-pip=True nonary-sw-tip-pip=True denary-se-tip-pip=True undenary-nw-tip-pip=True duodenary-se-mid-pip=True tridecary-sw-tip-pip=True tetradecary-se-tip-pip=True quindecary-nw-tip-pip=True sexdecary-se-tip-pip=True septendecary-ne-tip-pip=True octodecary-sw-tip-pip=True novemdecary-se-tip-pip=True vigesimal-nw-tip-pip=True unvigesimal-se-tip-pip=True duovigesimal-nw-mid-pip=True "
++        "septenary-sw-mid-pip=True octonary-ne-mid-pip=True nonary-sw-tip-pip=True denary-se-tip-pip=True undenary-nw-tip-pip=True duodenary-se-mid-pip=True tridecary-sw-tip-pip=True tetradecary-se-tip-pip=True quindecary-nw-tip-pip=True sexdecary-se-tip-pip=True septendecary-ne-tip-pip=True octodecary-sw-tip-pip=True novemdecary-se-tip-pip=True vigesimal-nw-tip-pip=True unvigesimal-se-tip-pip=True duovigesimal-nw-mid-pip=True trivigesimal-se-tip-pip=True "
+         "bank002/001/011/007"
+     )
+ 
+diff --git a/scripts/build-spell-fx.py b/scripts/build-spell-fx.py
+index 8348bdb..0879332 100644
+--- a/scripts/build-spell-fx.py
++++ b/scripts/build-spell-fx.py
+@@ -214,6 +214,15 @@ FRAME_DUO22 = [
+     ("bank008", 3, 12),
+     ("bank008", 5, 12),
+ ]
++# Trivigesimal SE tip pip (8×8) — denser spell OAM (full ROM tables still WEAK)
++FRAME_TRI23 = [
++    ("bank008", 7, 12),
++    ("bank008", 0, 13),
++    ("bank008", 1, 13),
++    ("bank008", 2, 13),
++    ("bank008", 7, 12),
++    ("bank008", 1, 13),
++]
+ 
+ # RGB triples: dark, mid, hi
+ COLORS: dict[str, tuple[tuple[int, int, int], tuple[int, int, int], tuple[int, int, int]]] = {
+@@ -405,6 +414,12 @@ def main() -> None:
+         d22p = tile8(banks[db22], dx22, dy22)
+         # Duovigesimal NW mid pip (full ROM spell OAM still WEAK)
+         composed.paste(d22p, (8, 8), d22p)
++        tb23, tx23, ty23 = FRAME_TRI23[i]
++        if tb23 not in banks:
++            banks[tb23] = Image.open(ART / f"{tb23}.png").convert("RGBA")
++        t23p = tile8(banks[tb23], tx23, ty23)
++        # Trivigesimal SE tip pip (full ROM spell OAM still WEAK)
++        composed.paste(t23p, (12, 0), t23p)
+         frames.append(composed)
+ 
+     atlas = Image.new("RGBA", (FRAMES * CELL, len(PALETTES) * CELL), (0, 0, 0, 0))
+@@ -419,7 +434,7 @@ def main() -> None:
+         f"palettes={len(PALETTES)} frames={FRAMES} dense-overlay=True "
+         "tertiary-pip=True quaternary-tip-pip=True quinary-nw-tip-pip=True "
+         "senary-se-mid-pip=True septenary-sw-mid-pip=True octonary-ne-mid-pip=True "
+-        "nonary-sw-tip-pip=True denary-se-tip-pip=True undenary-nw-tip-pip=True duodenary-se-mid-pip=True tridecary-sw-tip-pip=True tetradecary-se-tip-pip=True quindecary-nw-tip-pip=True sexdecary-se-tip-pip=True septendecary-ne-tip-pip=True octodecary-sw-tip-pip=True novemdecary-se-tip-pip=True vigesimal-nw-tip-pip=True unvigesimal-se-tip-pip=True duovigesimal-nw-mid-pip=True "
++        "nonary-sw-tip-pip=True denary-se-tip-pip=True undenary-nw-tip-pip=True duodenary-se-mid-pip=True tridecary-sw-tip-pip=True tetradecary-se-tip-pip=True quindecary-nw-tip-pip=True sexdecary-se-tip-pip=True septendecary-ne-tip-pip=True octodecary-sw-tip-pip=True novemdecary-se-tip-pip=True vigesimal-nw-tip-pip=True unvigesimal-se-tip-pip=True duovigesimal-nw-mid-pip=True trivigesimal-se-tip-pip=True "
+         "bank008=impact"
+     )
+ 
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 8ecbf15..0a13b6b 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -2835,6 +2835,8 @@ mustInclude(
+     "unvigesimal-se-tip-pip=True",
+     "FRAME_DUO22",
+     "duovigesimal-nw-mid-pip=True",
++    "FRAME_TRI23",
++    "trivigesimal-se-tip-pip=True",
+     "nonary-sw-tip-pip=True",
+     "denary-se-tip-pip=True",
+     "octonary-ne-mid-pip=True",
+@@ -2914,6 +2916,10 @@ mustInclude(
+     "BOW_DUO22",
+     "SPARK_DUO22",
+     "duovigesimal-nw-mid-pip=True",
++    "MELEE_TRI23",
++    "BOW_TRI23",
++    "SPARK_TRI23",
++    "trivigesimal-se-tip-pip=True",
+     "nonary-sw-tip-pip=True",
+     "denary-se-tip-pip=True",
+     "BOW_OCT",
+@@ -2963,6 +2969,7 @@ mustInclude(
+     "ARROW_VIG20_TILES",
+     "ARROW_UNV21_TILES",
+     "ARROW_DUO22_TILES",
++    "ARROW_TRI23_TILES",
+     "quindecary-shaft-flare-pip=True",
+     "sexdecary-tip-wake-pip=True",
+     "septendecary-tip-flare-pip=True",
+@@ -2971,6 +2978,7 @@ mustInclude(
+     "vigesimal-shaft-wake-pip=True",
+     "unvigesimal-tip-flare-pip=True",
+     "duovigesimal-shaft-wake-pip=True",
++    "trivigesimal-tip-flare-pip=True",
+     "nonary-tip-flare-pip=True",
+     "denary-shaft-flare-pip=True",
+     "octonary-tip-wake-pip=True",
+-- 
+2.43.0
+
