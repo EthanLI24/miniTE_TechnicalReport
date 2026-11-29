@@ -1,0 +1,70 @@
+From 01635a67918ae65005e9cc2d9a907cb50f2539b4 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sun, 29 Nov 2026 00:13:32 +0000
+Subject: [PATCH] =?UTF-8?q?APU=20NSF=20triangle=20phrase-apply=20(map=20ba?=
+ =?UTF-8?q?ss=20stub=20=E2=86=92=20$4008/$400A/$400B)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ scripts/verify-systems.mjs |  2 ++
+ src/engine/sfx.ts          | 29 +++++++++++++++++++++++++++++
+ 2 files changed, 31 insertions(+)
+
+diff --git a/scripts/verify-systems.mjs b/scripts/verify-systems.mjs
+index 60cce53..7552233 100644
+--- a/scripts/verify-systems.mjs
++++ b/scripts/verify-systems.mjs
+@@ -2014,6 +2014,8 @@ mustInclude(
+     "NES_APU_MAP_PHRASE_STUB",
+     "nesApuPhraseApplyPulse",
+     "NES_APU_BATTLE_PHRASE_STUB",
++    "nesApuPhraseApplyTriangle",
++    "NES_APU_MAP_TRI_PHRASE_STUB",
+     "Still WEAK vs authentic Gaiden NSF",
+     "nesDmcSampleMute",
+     "enabled",
+diff --git a/src/engine/sfx.ts b/src/engine/sfx.ts
+index 36ebf24..9dfe46e 100644
+--- a/src/engine/sfx.ts
++++ b/src/engine/sfx.ts
+@@ -1724,6 +1724,35 @@ export const NES_APU_BATTLE_PHRASE_STUB: readonly NesApuPhraseStep[] = [
+   { period: 0x11c, duty: 2, volume: 7 },
+ ];
+ 
++/**
++ * Pack a phrase step into triangle $4008/$400A/$400B-shaped fields.
++ * Control halt + linear reload so the step holds until the next tick.
++ * Still WEAK vs authentic Gaiden NSF — no ROM bank / bass-phrase dumps.
++ */
++export function nesApuPhraseApplyTriangle(step: NesApuPhraseStep): {
++  linear: number;
++  timerLow: number;
++  timerHigh: number;
++  timer: number;
++} {
++  const period = Math.max(0, Math.min(0x7ff, step.period | 0));
++  const volume = Math.max(0, Math.min(0x7f, (step.volume | 0) * 8));
++  // $4008: halt + linear counter reload value
++  const linear = 0x80 | volume;
++  const timerLow = period & 0xff;
++  const timerHigh = (period >> 8) & 0x07;
++  const timer = nesPulseTimerFromRegs(timerLow, timerHigh);
++  return { linear, timerLow, timerHigh, timer };
++}
++
++/** Tiny map-BGM triangle bass stub. Still WEAK vs Gaiden NSF. */
++export const NES_APU_MAP_TRI_PHRASE_STUB: readonly NesApuPhraseStep[] = [
++  { period: 0x355, duty: 0, volume: 8 },
++  { period: 0x2f8, duty: 0, volume: 7 },
++  { period: 0x2a2, duty: 0, volume: 8 },
++  { period: 0x2f8, duty: 0, volume: 6 },
++];
++
+ function dmcKick(
+   dur = 0.09,
+   gain = 0.028,
+-- 
+2.43.0
+
